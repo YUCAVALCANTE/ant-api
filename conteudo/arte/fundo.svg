@@ -1,0 +1,20 @@
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="solo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2416"/><stop offset="1" stop-color="#1f1b12"/></linearGradient></defs>
+<rect width="1440" height="900" fill="url(#solo)"/>
+<g fill="none" stroke="#f6eedb" stroke-opacity=".035" stroke-width="40"><path d="M0 180c240-40 480 30 720-10s480-30 720 10"/><path d="M0 520c260 40 480-20 720 10s460 30 720-6"/><path d="M0 780c240-30 520 20 720-6s500-24 720 10"/></g>
+<g fill="none" stroke="#e7b04a" stroke-opacity=".10" stroke-width="2" class="redes">
+ <path id="r1" d="M-20 260 C200 240 260 380 460 380 S760 300 900 420 S1200 560 1460 520"/>
+ <path id="r2" d="M120 900 C160 700 300 640 460 380"/>
+ <path id="r3" d="M900 420 C980 300 1120 260 1240 120 S1380 40 1460 60"/>
+ <path id="r4" d="M260 120 C320 200 300 300 460 380"/>
+</g>
+<g fill="#e7b04a" fill-opacity=".16"><circle cx="460" cy="380" r="18"/><circle cx="900" cy="420" r="14"/><circle cx="1240" cy="120" r="12"/></g>
+<g class="pontos">
+ <circle r="3" fill="#e7b04a" fill-opacity=".7"><animateMotion dur="14s" repeatCount="indefinite"><mpath href="#r1"/></animateMotion></circle>
+ <circle r="3" fill="#7fc8a9" fill-opacity=".7"><animateMotion dur="10s" begin="-4s" repeatCount="indefinite"><mpath href="#r2"/></animateMotion></circle>
+ <circle r="3" fill="#e7b04a" fill-opacity=".6"><animateMotion dur="12s" begin="-6s" repeatCount="indefinite"><mpath href="#r3"/></animateMotion></circle>
+ <circle r="2.5" fill="#7fc8a9" fill-opacity=".6"><animateMotion dur="9s" begin="-2s" repeatCount="indefinite"><mpath href="#r4"/></animateMotion></circle>
+ <circle r="2.5" fill="#f6eedb" fill-opacity=".5"><animateMotion dur="18s" begin="-9s" repeatCount="indefinite"><mpath href="#r1"/></animateMotion></circle>
+</g>
+<g fill="#f6eedb" fill-opacity=".05"><circle cx="80" cy="420" r="6"/><circle cx="640" cy="160" r="4"/><circle cx="1100" cy="700" r="7"/><circle cx="1320" cy="380" r="5"/><circle cx="720" cy="620" r="3"/></g>
+</svg>

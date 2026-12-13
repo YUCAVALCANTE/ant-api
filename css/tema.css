@@ -1,0 +1,54 @@
+/* Ant.api · colônia Atlas em corte transversal
+   Paleta: terra escura #2e2a1c, âmbar #e7b04a, marfim #f6eedb (GDD: ilustração em corte, fluxos animados e mapas de serviços).
+   O verde-água #7fc8a9 marca o que flui pelos túneis (pedidos, respostas). */
+:root {
+  --fundo: #1f1b12;
+  --painel: #2b2617;
+  --painel-2: #352e1c;
+  --destaque: #e7b04a;
+  --destaque-txt: #f0c46e;
+  --sobre-destaque: #1f1b12;
+  --segunda: #5fae8c;
+  --segunda-txt: #8fd6b5;
+  --tinta: #f6eedb;
+  --suave: #c9bea3;
+  --linha: rgba(246, 238, 219, .12);
+  --alerta: #ff9f7f;
+  --titulo: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --fonte: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+h1 { font-weight: 800; letter-spacing: -.03em; }
+
+/* Ada anda no lugar: pernas alternadas, corpo balança, antenas tateiam, o pedido sacode de leve */
+.ada { animation: passo .9s ease-in-out infinite; }
+@keyframes passo { 0%, 100% { transform: translate(236px, 232px) scale(1.22); } 50% { transform: translate(236px, 228px) scale(1.22); } }
+.pernas path { transform-box: fill-box; }
+.pernas .p1, .pernas .p3 { transform-origin: top; animation: perna .9s ease-in-out infinite; }
+.pernas .p2 { transform-origin: top; animation: perna .9s ease-in-out infinite reverse; }
+@keyframes perna { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+.antena { transform-box: view-box; transform-origin: 56px -38px; }
+.antena.a1 { animation: tateia 2.6s ease-in-out infinite; }
+.antena.a2 { animation: tateia 2.6s ease-in-out infinite -1.3s; }
+@keyframes tateia { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(7deg); } }
+.olho { transform-box: fill-box; transform-origin: center; animation: pisca 5s infinite; }
+@keyframes pisca { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.carga { transform-box: fill-box; transform-origin: bottom left; animation: sacode 1.8s ease-in-out infinite; }
+@keyframes sacode { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg); } }
+.trilha { animation: corre 1.4s linear infinite; }
+@keyframes corre { to { stroke-dashoffset: -14; } }
+.orbita { transform-box: fill-box; transform-origin: center; animation: gira 60s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.faiscas circle { animation: pulsa 3s ease-in-out infinite; }
+.faiscas circle:nth-child(2) { animation-delay: -1s; } .faiscas circle:nth-child(3) { animation-delay: -2s; }
+
+/* missão de exemplo: o segundo envelope chega e o selo confirma */
+.demo .e2 { animation: chega 4s ease-in-out infinite; }
+@keyframes chega { 0%, 15% { opacity: 0; transform: translate(150px, 86px) rotate(5deg); } 35%, 100% { opacity: 1; transform: translate(110px, 86px) rotate(5deg); } }
+.demo .selo { transform-box: fill-box; transform-origin: center; animation: carimbo 4s ease-in-out infinite; }
+@keyframes carimbo { 0%, 45% { transform: translate(212px, 52px) scale(0); } 55% { transform: translate(212px, 52px) scale(1.15); } 62%, 100% { transform: translate(212px, 52px) scale(1); } }
+
+/* cartões da ementa lembram câmaras da colônia */
+.mundo details { border-radius: 18px 18px 18px 6px; }
+.atos .num { border-radius: 40% 60% 55% 45% / 50% 45% 55% 50%; }

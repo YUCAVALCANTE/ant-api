@@ -1,0 +1,16 @@
+{
+  "name": "Ant.api · Code Fauna",
+  "short_name": "Ant.api",
+  "start_url": "/ant-api/",
+  "scope": "/ant-api/",
+  "display": "standalone",
+  "background_color": "#1f1b12",
+  "theme_color": "#1f1b12",
+  "icons": [
+    {
+      "src": "img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

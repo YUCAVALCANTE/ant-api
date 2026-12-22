@@ -8,142 +8,632 @@
  "linha": "Core Learning Games",
  "versao_css": 1,
  "esquema": "dark",
- "cores": { "fundo": "#1f1b12" },
- "fontes": { "google": "family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600" },
+ "cores": {
+  "fundo": "#1f1b12"
+ },
+ "fontes": {
+  "google": "family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600"
+ },
  "seo": {
-  "titulo": { "pt": "Curso de back-end e APIs grátis, do zero · Ant.api", "en": "Free back-end and API course, from scratch · Ant.api" },
-  "desc": { "pt": "Curso grátis de back-end e APIs, jogando: 12 mundos de HTTP, REST, validação, banco de dados, autenticação, filas, webhooks e resiliência. Em breve, em português e inglês.", "en": "Free back-end and API course, played as a game: 12 worlds of HTTP, REST, validation, databases, authentication, queues, webhooks and resilience. Coming soon, in Portuguese and English." },
-  "ensina": ["APIs REST", "HTTP", "validação de dados", "persistência e transações", "autenticação e autorização", "filas e jobs", "webhooks", "resiliência de serviços"]
+  "titulo": {
+   "pt": "Curso de back-end e APIs grátis, do zero · Ant.api",
+   "en": "Free back-end and API course, from scratch · Ant.api"
+  },
+  "desc": {
+   "pt": "Curso grátis de back-end e APIs, jogando: 12 mundos de HTTP, REST, validação, banco de dados, autenticação, filas, webhooks e resiliência. Em breve, em português e inglês.",
+   "en": "Free back-end and API course, played as a game: 12 worlds of HTTP, REST, validation, databases, authentication, queues, webhooks and resilience. Coming soon, in Portuguese and English."
+  },
+  "ensina": [
+   "APIs REST",
+   "HTTP",
+   "validação de dados",
+   "persistência e transações",
+   "autenticação e autorização",
+   "filas e jobs",
+   "webhooks",
+   "resiliência de serviços"
+  ]
  },
  "hero": {
-  "kicker": { "pt": "Back-end e APIs", "en": "Back-end and APIs" },
-  "lead": { "pt": "A colônia Atlas recebe pedidos de abastecimento o dia inteiro, e cada um precisa chegar a uma resposta confiável. Com a formiga Ada, você desenha contratos, valida dados, guarda o que importa e mantém os serviços de pé quando algo falha.", "en": "The Atlas colony gets supply requests all day long, and every one of them has to reach a reliable response. With Ada the ant, you design contracts, validate data, store what matters and keep services running when something fails." }
+  "kicker": {
+   "pt": "Back-end e APIs",
+   "en": "Back-end and APIs"
+  },
+  "lead": {
+   "pt": "A colônia Atlas recebe pedidos de abastecimento o dia inteiro, e cada um precisa chegar a uma resposta confiável. Com a formiga Ada, você desenha contratos, valida dados, guarda o que importa e mantém os serviços de pé quando algo falha.",
+   "en": "The Atlas colony gets supply requests all day long, and every one of them has to reach a reliable response. With Ada the ant, you design contracts, validate data, store what matters and keep services running when something fails."
+  }
  },
  "widget": {
   "tipo": "terminal",
-  "titulo": { "pt": "Túnel de pedidos · simulado", "en": "Request tunnel · simulated" },
+  "titulo": {
+   "pt": "Túnel de pedidos · simulado",
+   "en": "Request tunnel · simulated"
+  },
   "linhas": [
-   { "t": "08:01", "rotulo": "POST", "nivel": "info", "pt": "/pedidos · 12 sementes para o setor B", "en": "/orders · 12 seeds for sector B" },
-   { "t": "08:01", "rotulo": "201", "nivel": "ok", "pt": "pedido #4512 criado", "en": "order #4512 created" },
-   { "t": "08:02", "rotulo": "POST", "nivel": "info", "pt": "/pedidos · mesma chave, repetido", "en": "/orders · same key, retried" },
-   { "t": "08:02", "rotulo": "200", "nivel": "ok", "pt": "devolve o #4512, sem duplicar", "en": "returns #4512, no duplicate" },
-   { "t": "08:03", "rotulo": "GET", "nivel": "info", "pt": "/estoque?setor=B&pagina=2", "en": "/stock?sector=B&page=2" },
-   { "t": "08:04", "rotulo": "422", "nivel": "alerta", "pt": "quantidade negativa recusada", "en": "negative quantity rejected" },
-   { "t": "08:05", "rotulo": "401", "nivel": "alerta", "pt": "token ausente no túnel C", "en": "missing token in tunnel C" },
-   { "t": "08:06", "rotulo": "QUEUE", "nivel": "info", "pt": "entrega agendada · nova tentativa em 30 s", "en": "delivery queued · retry in 30 s" }
+   {
+    "t": "08:01",
+    "rotulo": "POST",
+    "nivel": "info",
+    "pt": "/pedidos · 12 sementes para o setor B",
+    "en": "/orders · 12 seeds for sector B"
+   },
+   {
+    "t": "08:01",
+    "rotulo": "201",
+    "nivel": "ok",
+    "pt": "pedido #4512 criado",
+    "en": "order #4512 created"
+   },
+   {
+    "t": "08:02",
+    "rotulo": "POST",
+    "nivel": "info",
+    "pt": "/pedidos · mesma chave, repetido",
+    "en": "/orders · same key, retried"
+   },
+   {
+    "t": "08:02",
+    "rotulo": "200",
+    "nivel": "ok",
+    "pt": "devolve o #4512, sem duplicar",
+    "en": "returns #4512, no duplicate"
+   },
+   {
+    "t": "08:03",
+    "rotulo": "GET",
+    "nivel": "info",
+    "pt": "/estoque?setor=B&pagina=2",
+    "en": "/stock?sector=B&page=2"
+   },
+   {
+    "t": "08:04",
+    "rotulo": "422",
+    "nivel": "alerta",
+    "pt": "quantidade negativa recusada",
+    "en": "negative quantity rejected"
+   },
+   {
+    "t": "08:05",
+    "rotulo": "401",
+    "nivel": "alerta",
+    "pt": "token ausente no túnel C",
+    "en": "missing token in tunnel C"
+   },
+   {
+    "t": "08:06",
+    "rotulo": "QUEUE",
+    "nivel": "info",
+    "pt": "entrega agendada · nova tentativa em 30 s",
+    "en": "delivery queued · retry in 30 s"
+   }
   ]
  },
  "sobre": {
-  "texto": { "pt": "Silk.web cuida do que roda no navegador; Tern.net, da rede. Ant.api ensina o que acontece no servidor: contratos, regras de negócio e serviços que conversam entre si sem perder pedidos.", "en": "Silk.web takes care of what runs in the browser; Tern.net, of the network. Ant.api teaches what happens on the server: contracts, business rules and services that talk to each other without losing requests." },
-  "publico": { "pt": "Quem já tem noções de programação e quer entrar no back-end. O HTTP básico é ensinado no próprio jogo.", "en": "People with some programming basics who want to get into back-end. Basic HTTP is taught inside the game." },
-  "lugar": { "pt": "Trilha de Engenharia de Software, depois do Silk.web e antes do Gecko.test.", "en": "Software Engineering track, after Silk.web and before Gecko.test." }
+  "texto": {
+   "pt": "Silk.web cuida do que roda no navegador; Tern.net, da rede. Ant.api ensina o que acontece no servidor: contratos, regras de negócio e serviços que conversam entre si sem perder pedidos.",
+   "en": "Silk.web takes care of what runs in the browser; Tern.net, of the network. Ant.api teaches what happens on the server: contracts, business rules and services that talk to each other without losing requests."
+  },
+  "publico": {
+   "pt": "Quem já tem noções de programação e quer entrar no back-end. O HTTP básico é ensinado no próprio jogo.",
+   "en": "People with some programming basics who want to get into back-end. Basic HTTP is taught inside the game."
+  },
+  "lugar": {
+   "pt": "Trilha de Engenharia de Software, depois do Silk.web e antes do Gecko.test.",
+   "en": "Software Engineering track, after Silk.web and before Gecko.test."
+  }
  },
  "jornada": {
-  "titulo": { "pt": "Quatro atos, do primeiro pedido à colônia inteira", "en": "Four acts, from the first request to the whole colony" },
-  "texto": { "pt": "A dificuldade cresce pela complexidade do problema, nunca pela pressa. Cada ato termina com um desafio em que você explica o seu raciocínio.", "en": "Difficulty grows with the complexity of the problem, never with speed. Each act ends with a challenge where you explain your reasoning." }
+  "titulo": {
+   "pt": "Quatro atos, do primeiro pedido à colônia inteira",
+   "en": "Four acts, from the first request to the whole colony"
+  },
+  "texto": {
+   "pt": "A dificuldade cresce pela complexidade do problema, nunca pela pressa. Cada ato termina com um desafio em que você explica o seu raciocínio.",
+   "en": "Difficulty grows with the complexity of the problem, never with speed. Each act ends with a challenge where you explain your reasoning."
+  }
  },
  "atos": [
-  { "nome": { "pt": "Reconhecer", "en": "Recognise" }, "desc": { "pt": "Ler pedidos e respostas, entender contratos e recusar entradas inválidas com uma boa explicação.", "en": "Read requests and responses, understand contracts and reject invalid input with a clear explanation." } },
-  { "nome": { "pt": "Construir", "en": "Build" }, "desc": { "pt": "Guardar dados sem duplicar, controlar quem pode fazer o quê e separar a regra de negócio do transporte.", "en": "Store data without duplicates, control who can do what and keep business rules apart from transport." } },
-  { "nome": { "pt": "Diagnosticar", "en": "Diagnose" }, "desc": { "pt": "Acelerar sem servir dado errado, processar trabalho em segundo plano e receber eventos de fora com segurança.", "en": "Speed up without serving wrong data, process background work and safely receive events from outside." } },
-  { "nome": { "pt": "Entregar", "en": "Deliver" }, "desc": { "pt": "Escolher a interface certa, investigar falhas entre serviços e publicar um contrato que outras pessoas consigam usar.", "en": "Choose the right interface, investigate failures between services and publish a contract other people can use." } }
+  {
+   "nome": {
+    "pt": "Reconhecer",
+    "en": "Recognise"
+   },
+   "desc": {
+    "pt": "Ler pedidos e respostas, entender contratos e recusar entradas inválidas com uma boa explicação.",
+    "en": "Read requests and responses, understand contracts and reject invalid input with a clear explanation."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Construir",
+    "en": "Build"
+   },
+   "desc": {
+    "pt": "Guardar dados sem duplicar, controlar quem pode fazer o quê e separar a regra de negócio do transporte.",
+    "en": "Store data without duplicates, control who can do what and keep business rules apart from transport."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Diagnosticar",
+    "en": "Diagnose"
+   },
+   "desc": {
+    "pt": "Acelerar sem servir dado errado, processar trabalho em segundo plano e receber eventos de fora com segurança.",
+    "en": "Speed up without serving wrong data, process background work and safely receive events from outside."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Entregar",
+    "en": "Deliver"
+   },
+   "desc": {
+    "pt": "Escolher a interface certa, investigar falhas entre serviços e publicar um contrato que outras pessoas consigam usar.",
+    "en": "Choose the right interface, investigate failures between services and publish a contract other people can use."
+   }
+  }
  ],
  "mundos": [
-  { "n": 1, "nome": "Requests", "ato": 1, "icone": "ida-volta",
-    "comp": { "pt": "Cliente, servidor, HTTP, métodos e status", "en": "Client, server, HTTP, methods and status codes" },
-    "missao": { "pt": "Interpretar pedidos e respostas que chegam à colônia.", "en": "Read the requests and responses reaching the colony." },
-    "sabe": { "pt": "Dizer o que um pedido HTTP pede e o que o código de status responde.", "en": "Say what an HTTP request asks for and what its status code answers." } },
-  { "n": 2, "nome": "Contracts", "ato": 1, "icone": "documento",
-    "comp": { "pt": "Recursos, REST, JSON e contratos", "en": "Resources, REST, JSON and contracts" },
-    "missao": { "pt": "Definir rotas e representações para o estoque da colônia.", "en": "Define routes and representations for the colony's stock." },
-    "sabe": { "pt": "Desenhar rotas e respostas JSON que outra pessoa entende sem perguntar.", "en": "Design routes and JSON responses someone else understands without asking." } },
-  { "n": 3, "nome": "Validation", "ato": 1, "icone": "escudo-ok",
-    "comp": { "pt": "Esquemas, erros, paginação e filtros", "en": "Schemas, errors, pagination and filters" },
-    "missao": { "pt": "Rejeitar entrada inválida com um retorno que ajude a corrigir.", "en": "Reject invalid input with feedback that helps fix it." },
-    "sabe": { "pt": "Validar dados na entrada e responder erros úteis, com paginação e filtros.", "en": "Validate data on the way in and return useful errors, with pagination and filters." } },
-  { "n": 4, "nome": "Storage", "ato": 2, "icone": "banco",
-    "comp": { "pt": "Persistência, transações e idempotência", "en": "Persistence, transactions and idempotency" },
-    "missao": { "pt": "Evitar pedidos duplicados quando o cliente repete a chamada.", "en": "Avoid duplicate orders when the client retries the call." },
-    "sabe": { "pt": "Guardar dados com transações e tornar uma operação segura para repetir.", "en": "Store data with transactions and make an operation safe to retry." } },
-  { "n": 5, "nome": "Identity", "ato": 2, "icone": "cracha",
-    "comp": { "pt": "Autenticação, autorização e escopos", "en": "Authentication, authorisation and scopes" },
-    "missao": { "pt": "Restringir o acesso a recursos de cada setor.", "en": "Restrict access to each sector's resources." },
-    "sabe": { "pt": "Separar quem você é do que você pode fazer, e conferir isso no servidor.", "en": "Separate who you are from what you may do, and check it on the server." } },
-  { "n": 6, "nome": "Architecture", "ato": 2, "icone": "camadas",
-    "comp": { "pt": "Camadas, domínio e dependências", "en": "Layers, domain and dependencies" },
-    "missao": { "pt": "Separar a regra de negócio do transporte HTTP.", "en": "Separate business rules from HTTP transport." },
-    "sabe": { "pt": "Organizar um serviço em camadas que dá para testar e trocar por partes.", "en": "Organise a service into layers you can test and swap piece by piece." } },
-  { "n": 7, "nome": "Performance", "ato": 3, "icone": "raio",
-    "comp": { "pt": "Cache, limites e invalidação", "en": "Caching, limits and invalidation" },
-    "missao": { "pt": "Reduzir chamadas sem servir dado desatualizado.", "en": "Cut calls without serving stale data." },
-    "sabe": { "pt": "Usar cache e limites de uso sabendo quando o dado guardado deixa de valer.", "en": "Use caching and rate limits knowing when stored data stops being valid." } },
-  { "n": 8, "nome": "Async", "ato": 3, "icone": "fila",
-    "comp": { "pt": "Filas, jobs, novas tentativas e dead letter", "en": "Queues, jobs, retries and dead letters" },
-    "missao": { "pt": "Processar solicitações em segundo plano sem perder nenhuma.", "en": "Process requests in the background without losing any." },
-    "sabe": { "pt": "Montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez.", "en": "Build async work with retries and a place for what failed for good." } },
-  { "n": 9, "nome": "Events", "ato": 3, "icone": "sino",
-    "comp": { "pt": "Webhooks, assinatura e deduplicação", "en": "Webhooks, signatures and deduplication" },
-    "missao": { "pt": "Receber eventos de parceiros de forma confiável.", "en": "Receive partner events reliably." },
-    "sabe": { "pt": "Conferir a assinatura de um webhook e ignorar o mesmo evento repetido.", "en": "Check a webhook's signature and ignore the same event delivered twice." } },
-  { "n": 10, "nome": "Alternatives", "ato": 4, "icone": "bifurca",
-    "comp": { "pt": "GraphQL, contratos e trade-offs", "en": "GraphQL, contracts and trade-offs" },
-    "missao": { "pt": "Escolher o tipo de interface pela necessidade de quem usa.", "en": "Choose the kind of interface by what its users need." },
-    "sabe": { "pt": "Comparar REST e GraphQL e defender uma escolha com custos e ganhos.", "en": "Compare REST and GraphQL and defend a choice with its costs and gains." } },
-  { "n": 11, "nome": "Resilience", "ato": 4, "icone": "pulso",
-    "comp": { "pt": "Timeouts, observabilidade e testes", "en": "Timeouts, observability and testing" },
-    "missao": { "pt": "Diagnosticar uma falha que passa por vários serviços.", "en": "Diagnose a failure that crosses several services." },
-    "sabe": { "pt": "Seguir um pedido por logs e métricas e proteger o serviço com timeouts.", "en": "Follow a request through logs and metrics and protect the service with timeouts." } },
-  { "n": 12, "nome": "Delivery", "ato": 4, "icone": "pacote",
-    "comp": { "pt": "Documentação, versionamento e integração", "en": "Documentation, versioning and integration" },
-    "missao": { "pt": "Publicar um contrato simulado para outras colônias.", "en": "Publish a simulated contract for other colonies." },
-    "sabe": { "pt": "Documentar e versionar uma API sem quebrar quem já depende dela.", "en": "Document and version an API without breaking anyone who already relies on it." } }
+  {
+   "n": 1,
+   "nome": "Requests",
+   "ato": 1,
+   "icone": "ida-volta",
+   "comp": {
+    "pt": "Cliente, servidor, HTTP, métodos e status",
+    "en": "Client, server, HTTP, methods and status codes"
+   },
+   "missao": {
+    "pt": "Interpretar pedidos e respostas que chegam à colônia.",
+    "en": "Read the requests and responses reaching the colony."
+   },
+   "sabe": {
+    "pt": "Dizer o que um pedido HTTP pede e o que o código de status responde.",
+    "en": "Say what an HTTP request asks for and what its status code answers."
+   }
+  },
+  {
+   "n": 2,
+   "nome": "Contracts",
+   "ato": 1,
+   "icone": "documento",
+   "comp": {
+    "pt": "Recursos, REST, JSON e contratos",
+    "en": "Resources, REST, JSON and contracts"
+   },
+   "missao": {
+    "pt": "Definir rotas e representações para o estoque da colônia.",
+    "en": "Define routes and representations for the colony's stock."
+   },
+   "sabe": {
+    "pt": "Desenhar rotas e respostas JSON que outra pessoa entende sem perguntar.",
+    "en": "Design routes and JSON responses someone else understands without asking."
+   }
+  },
+  {
+   "n": 3,
+   "nome": "Validation",
+   "ato": 1,
+   "icone": "escudo-ok",
+   "comp": {
+    "pt": "Esquemas, erros, paginação e filtros",
+    "en": "Schemas, errors, pagination and filters"
+   },
+   "missao": {
+    "pt": "Rejeitar entrada inválida com um retorno que ajude a corrigir.",
+    "en": "Reject invalid input with feedback that helps fix it."
+   },
+   "sabe": {
+    "pt": "Validar dados na entrada e responder erros úteis, com paginação e filtros.",
+    "en": "Validate data on the way in and return useful errors, with pagination and filters."
+   }
+  },
+  {
+   "n": 4,
+   "nome": "Storage",
+   "ato": 2,
+   "icone": "banco",
+   "comp": {
+    "pt": "Persistência, transações e idempotência",
+    "en": "Persistence, transactions and idempotency"
+   },
+   "missao": {
+    "pt": "Evitar pedidos duplicados quando o cliente repete a chamada.",
+    "en": "Avoid duplicate orders when the client retries the call."
+   },
+   "sabe": {
+    "pt": "Guardar dados com transações e tornar uma operação segura para repetir.",
+    "en": "Store data with transactions and make an operation safe to retry."
+   }
+  },
+  {
+   "n": 5,
+   "nome": "Identity",
+   "ato": 2,
+   "icone": "cracha",
+   "comp": {
+    "pt": "Autenticação, autorização e escopos",
+    "en": "Authentication, authorisation and scopes"
+   },
+   "missao": {
+    "pt": "Restringir o acesso a recursos de cada setor.",
+    "en": "Restrict access to each sector's resources."
+   },
+   "sabe": {
+    "pt": "Separar quem você é do que você pode fazer, e conferir isso no servidor.",
+    "en": "Separate who you are from what you may do, and check it on the server."
+   }
+  },
+  {
+   "n": 6,
+   "nome": "Architecture",
+   "ato": 2,
+   "icone": "camadas",
+   "comp": {
+    "pt": "Camadas, domínio e dependências",
+    "en": "Layers, domain and dependencies"
+   },
+   "missao": {
+    "pt": "Separar a regra de negócio do transporte HTTP.",
+    "en": "Separate business rules from HTTP transport."
+   },
+   "sabe": {
+    "pt": "Organizar um serviço em camadas que dá para testar e trocar por partes.",
+    "en": "Organise a service into layers you can test and swap piece by piece."
+   }
+  },
+  {
+   "n": 7,
+   "nome": "Performance",
+   "ato": 3,
+   "icone": "raio",
+   "comp": {
+    "pt": "Cache, limites e invalidação",
+    "en": "Caching, limits and invalidation"
+   },
+   "missao": {
+    "pt": "Reduzir chamadas sem servir dado desatualizado.",
+    "en": "Cut calls without serving stale data."
+   },
+   "sabe": {
+    "pt": "Usar cache e limites de uso sabendo quando o dado guardado deixa de valer.",
+    "en": "Use caching and rate limits knowing when stored data stops being valid."
+   }
+  },
+  {
+   "n": 8,
+   "nome": "Async",
+   "ato": 3,
+   "icone": "fila",
+   "comp": {
+    "pt": "Filas, jobs, novas tentativas e dead letter",
+    "en": "Queues, jobs, retries and dead letters"
+   },
+   "missao": {
+    "pt": "Processar solicitações em segundo plano sem perder nenhuma.",
+    "en": "Process requests in the background without losing any."
+   },
+   "sabe": {
+    "pt": "Montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez.",
+    "en": "Build async work with retries and a place for what failed for good."
+   }
+  },
+  {
+   "n": 9,
+   "nome": "Events",
+   "ato": 3,
+   "icone": "sino",
+   "comp": {
+    "pt": "Webhooks, assinatura e deduplicação",
+    "en": "Webhooks, signatures and deduplication"
+   },
+   "missao": {
+    "pt": "Receber eventos de parceiros de forma confiável.",
+    "en": "Receive partner events reliably."
+   },
+   "sabe": {
+    "pt": "Conferir a assinatura de um webhook e ignorar o mesmo evento repetido.",
+    "en": "Check a webhook's signature and ignore the same event delivered twice."
+   }
+  },
+  {
+   "n": 10,
+   "nome": "Alternatives",
+   "ato": 4,
+   "icone": "bifurca",
+   "comp": {
+    "pt": "GraphQL, contratos e trade-offs",
+    "en": "GraphQL, contracts and trade-offs"
+   },
+   "missao": {
+    "pt": "Escolher o tipo de interface pela necessidade de quem usa.",
+    "en": "Choose the kind of interface by what its users need."
+   },
+   "sabe": {
+    "pt": "Comparar REST e GraphQL e defender uma escolha com custos e ganhos.",
+    "en": "Compare REST and GraphQL and defend a choice with its costs and gains."
+   }
+  },
+  {
+   "n": 11,
+   "nome": "Resilience",
+   "ato": 4,
+   "icone": "pulso",
+   "comp": {
+    "pt": "Timeouts, observabilidade e testes",
+    "en": "Timeouts, observability and testing"
+   },
+   "missao": {
+    "pt": "Diagnosticar uma falha que passa por vários serviços.",
+    "en": "Diagnose a failure that crosses several services."
+   },
+   "sabe": {
+    "pt": "Seguir um pedido por logs e métricas e proteger o serviço com timeouts.",
+    "en": "Follow a request through logs and metrics and protect the service with timeouts."
+   }
+  },
+  {
+   "n": 12,
+   "nome": "Delivery",
+   "ato": 4,
+   "icone": "pacote",
+   "comp": {
+    "pt": "Documentação, versionamento e integração",
+    "en": "Documentation, versioning and integration"
+   },
+   "missao": {
+    "pt": "Publicar um contrato simulado para outras colônias.",
+    "en": "Publish a simulated contract for other colonies."
+   },
+   "sabe": {
+    "pt": "Documentar e versionar uma API sem quebrar quem já depende dela.",
+    "en": "Document and version an API without breaking anyone who already relies on it."
+   }
+  }
  ],
  "ciclo": [
-  { "nome": { "pt": "Observar", "en": "Observe" }, "desc": { "pt": "Receber o contexto e achar o problema.", "en": "Get the context and spot the problem." } },
-  { "nome": { "pt": "Prever", "en": "Predict" }, "desc": { "pt": "Registrar a hipótese ou o resultado esperado.", "en": "Write down the hypothesis or expected result." } },
-  { "nome": { "pt": "Construir", "en": "Build" }, "desc": { "pt": "Mexer no contrato, nos dados ou nas regras.", "en": "Change the contract, the data or the rules." } },
-  { "nome": { "pt": "Testar", "en": "Test" }, "desc": { "pt": "Comparar o que aconteceu com os critérios.", "en": "Compare what happened with the criteria." } },
-  { "nome": { "pt": "Refletir", "en": "Reflect" }, "desc": { "pt": "Explicar o erro, a alternativa e o limite.", "en": "Explain the mistake, the alternative and the limit." } },
-  { "nome": { "pt": "Transferir", "en": "Transfer" }, "desc": { "pt": "Resolver um caso novo com menos ajuda.", "en": "Solve a new case with less help." } }
+  {
+   "nome": {
+    "pt": "Observar",
+    "en": "Observe"
+   },
+   "desc": {
+    "pt": "Receber o contexto e achar o problema.",
+    "en": "Get the context and spot the problem."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Prever",
+    "en": "Predict"
+   },
+   "desc": {
+    "pt": "Registrar a hipótese ou o resultado esperado.",
+    "en": "Write down the hypothesis or expected result."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Construir",
+    "en": "Build"
+   },
+   "desc": {
+    "pt": "Mexer no contrato, nos dados ou nas regras.",
+    "en": "Change the contract, the data or the rules."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Testar",
+    "en": "Test"
+   },
+   "desc": {
+    "pt": "Comparar o que aconteceu com os critérios.",
+    "en": "Compare what happened with the criteria."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Refletir",
+    "en": "Reflect"
+   },
+   "desc": {
+    "pt": "Explicar o erro, a alternativa e o limite.",
+    "en": "Explain the mistake, the alternative and the limit."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Transferir",
+    "en": "Transfer"
+   },
+   "desc": {
+    "pt": "Resolver um caso novo com menos ajuda.",
+    "en": "Solve a new case with less help."
+   }
+  }
  ],
  "missao_demo": {
-  "titulo": { "pt": "Pedido duplicado", "en": "Duplicate order" },
-  "cena": { "pt": "Uma estação envia POST /pedidos com a chave de idempotência X. O servidor registra o pedido, mas a resposta se perde no túnel, e o cliente repete a chamada.", "en": "A station sends POST /orders with idempotency key X. The server records the order, but the response gets lost in the tunnel, and the client retries the call." },
-  "acao": { "pt": "Você monta o contrato e compara o estoque nos dois cenários: quando a repetição cria um pedido novo e quando devolve o resultado já registrado.", "en": "You build the contract and compare the stock in both scenarios: when the retry creates a new order and when it returns the result already recorded." },
-  "criterio": { "pt": "Com a mesma chave e o mesmo conteúdo, existe um único pedido efetivo. Mesma chave com conteúdo diferente é um conflito tratado de forma explícita.", "en": "With the same key and the same body, there is a single effective order. Same key with a different body is a conflict handled explicitly." },
-  "transferencia": { "pt": "Agora a falha acontece no meio da gravação, e dois reenvios chegam ao mesmo tempo. O estoque precisa continuar consistente.", "en": "Now the failure happens halfway through the write, and two retries arrive at the same time. The stock has to stay consistent." }
+  "titulo": {
+   "pt": "Pedido duplicado",
+   "en": "Duplicate order"
+  },
+  "cena": {
+   "pt": "Uma estação envia POST /pedidos com a chave de idempotência X. O servidor registra o pedido, mas a resposta se perde no túnel, e o cliente repete a chamada.",
+   "en": "A station sends POST /orders with idempotency key X. The server records the order, but the response gets lost in the tunnel, and the client retries the call."
+  },
+  "acao": {
+   "pt": "Você monta o contrato e compara o estoque nos dois cenários: quando a repetição cria um pedido novo e quando devolve o resultado já registrado.",
+   "en": "You build the contract and compare the stock in both scenarios: when the retry creates a new order and when it returns the result already recorded."
+  },
+  "criterio": {
+   "pt": "Com a mesma chave e o mesmo conteúdo, existe um único pedido efetivo. Mesma chave com conteúdo diferente é um conflito tratado de forma explícita.",
+   "en": "With the same key and the same body, there is a single effective order. Same key with a different body is a conflict handled explicitly."
+  },
+  "transferencia": {
+   "pt": "Agora a falha acontece no meio da gravação, e dois reenvios chegam ao mesmo tempo. O estoque precisa continuar consistente.",
+   "en": "Now the failure happens halfway through the write, and two retries arrive at the same time. The stock has to stay consistent."
+  }
  },
- "personagens_titulo": { "pt": "Quem está com você na colônia", "en": "Who is with you in the colony" },
+ "personagens_titulo": {
+  "pt": "Quem está com você na colônia",
+  "en": "Who is with you in the colony"
+ },
  "personagens": [
-  { "nome": "Ada", "arte": "p-ada", "cor": "#e7b04a",
-    "papel": { "pt": "Guia · formiga engenheira", "en": "Guide · engineer ant" },
-    "desc": { "pt": "Conhece cada túnel da colônia Atlas. Orienta, faz boas perguntas e mostra o mapa dos serviços, mas nunca resolve o desafio por você.", "en": "Knows every tunnel of the Atlas colony. She guides, asks good questions and shows the service map, but never solves the challenge for you." } },
-  { "nome": "Tico", "arte": "p-aprendiz", "cor": "#7fc8a9",
-    "papel": { "pt": "Aprendiz · operário novo", "en": "Apprentice · new worker" },
-    "desc": { "pt": "Chega com hipóteses pela metade e muita vontade. Os erros dele viram ponto de partida para você explicar o que faltou.", "en": "Shows up with half-formed hypotheses and lots of energy. His mistakes become the starting point for you to explain what was missing." } },
-  { "nome": "Dona Ruth", "arte": "p-mentora", "cor": "#d98a5f",
-    "papel": { "pt": "Mentora de campo", "en": "Field mentor" },
-    "desc": { "pt": "Cuida da operação da colônia há anos e questiona todo resultado: funciona com dois pedidos ao mesmo tempo? E se o túnel cair?", "en": "Has run the colony's operations for years and questions every result: does it work with two requests at once? What if the tunnel goes down?" } }
+  {
+   "nome": "Ada",
+   "arte": "p-ada",
+   "cor": "#e7b04a",
+   "papel": {
+    "pt": "Guia · formiga engenheira",
+    "en": "Guide · engineer ant"
+   },
+   "desc": {
+    "pt": "Conhece cada túnel da colônia Atlas. Orienta, faz boas perguntas e mostra o mapa dos serviços, mas nunca resolve o desafio por você.",
+    "en": "Knows every tunnel of the Atlas colony. She guides, asks good questions and shows the service map, but never solves the challenge for you."
+   }
+  },
+  {
+   "nome": "Tico",
+   "arte": "p-aprendiz",
+   "cor": "#7fc8a9",
+   "papel": {
+    "pt": "Aprendiz · joaninha, operário novo",
+    "en": "Apprentice · ladybug, new worker"
+   },
+   "desc": {
+    "pt": "Chega com hipóteses pela metade e muita vontade. Os erros dele viram ponto de partida para você explicar o que faltou.",
+    "en": "Shows up with half-formed hypotheses and lots of energy. His mistakes become the starting point for you to explain what was missing."
+   }
+  },
+  {
+   "nome": "Dona Ruth",
+   "arte": "p-mentora",
+   "cor": "#d98a5f",
+   "papel": {
+    "pt": "Mentora de campo · tatuzinho-de-jardim",
+    "en": "Field mentor · pill bug"
+   },
+   "desc": {
+    "pt": "Cuida da operação da colônia há anos e questiona todo resultado: funciona com dois pedidos ao mesmo tempo? E se o túnel cair?",
+    "en": "Has run the colony's operations for years and questions every result: does it work with two requests at once? What if the tunnel goes down?"
+   }
+  }
  ],
  "projeto": {
-  "titulo": { "pt": "Uma API completa para a colônia", "en": "A complete API for the colony" },
-  "texto": { "pt": "Desenhar a API de uma biblioteca ou de um centro de abastecimento, com contrato, testes de permissão, persistência simulada e recuperação de falhas.", "en": "Design the API for a library or a supply centre, with a contract, permission tests, simulated persistence and failure recovery." }
+  "titulo": {
+   "pt": "Uma API completa para a colônia",
+   "en": "A complete API for the colony"
+  },
+  "texto": {
+   "pt": "Desenhar a API de uma biblioteca ou de um centro de abastecimento, com contrato, testes de permissão, persistência simulada e recuperação de falhas.",
+   "en": "Design the API for a library or a supply centre, with a contract, permission tests, simulated persistence and failure recovery."
+  }
  },
  "rubrica": [
-  { "nome": { "pt": "Compreensão", "en": "Understanding" }, "peso": 20, "ev": { "pt": "Explica conceitos e pré-condições.", "en": "Explains concepts and preconditions." } },
-  { "nome": { "pt": "Aplicação", "en": "Application" }, "peso": 30, "ev": { "pt": "Resolve a tarefa e valida o resultado.", "en": "Solves the task and validates the result." } },
-  { "nome": { "pt": "Transferência", "en": "Transfer" }, "peso": 30, "ev": { "pt": "Adapta o método a um problema que não viu.", "en": "Adapts the method to a problem it has not seen." } },
-  { "nome": { "pt": "Justificativa", "en": "Justification" }, "peso": 20, "ev": { "pt": "Comunica limites, escolhas e riscos.", "en": "Communicates limits, choices and risks." } }
+  {
+   "nome": {
+    "pt": "Compreensão",
+    "en": "Understanding"
+   },
+   "peso": 20,
+   "ev": {
+    "pt": "Explica conceitos e pré-condições.",
+    "en": "Explains concepts and preconditions."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Aplicação",
+    "en": "Application"
+   },
+   "peso": 30,
+   "ev": {
+    "pt": "Resolve a tarefa e valida o resultado.",
+    "en": "Solves the task and validates the result."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Transferência",
+    "en": "Transfer"
+   },
+   "peso": 30,
+   "ev": {
+    "pt": "Adapta o método a um problema que não viu.",
+    "en": "Adapts the method to a problem it has not seen."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Justificativa",
+    "en": "Justification"
+   },
+   "peso": 20,
+   "ev": {
+    "pt": "Comunica limites, escolhas e riscos.",
+    "en": "Communicates limits, choices and risks."
+   }
+  }
  ],
  "mvp": {
-  "texto": { "pt": "O primeiro recorte traz os quatro mundos de base, com diagnóstico inicial, um desafio de transferência, revisão espaçada e feedback em português e inglês.", "en": "The first slice brings the four foundation worlds, with an initial diagnostic, a transfer challenge, spaced review and feedback in Portuguese and English." },
-  "mundos": ["Requests", "Contracts", "Validation", "Storage"]
+  "texto": {
+   "pt": "O primeiro recorte traz os quatro mundos de base, com diagnóstico inicial, um desafio de transferência, revisão espaçada e feedback em português e inglês.",
+   "en": "The first slice brings the four foundation worlds, with an initial diagnostic, a transfer challenge, spaced review and feedback in Portuguese and English."
+  },
+  "mundos": [
+   "Requests",
+   "Contracts",
+   "Validation",
+   "Storage"
+  ]
  },
- "principios_titulo": { "pt": "Simulado, acessível e sem pressa", "en": "Simulated, accessible and unhurried" },
+ "principios_titulo": {
+  "pt": "Simulado, acessível e sem pressa",
+  "en": "Simulated, accessible and unhurried"
+ },
  "principios": [
-  { "t": { "pt": "Tudo simulado", "en": "Everything simulated" }, "d": { "pt": "Nenhum segredo real, nenhuma chave de verdade. Os serviços rodam num ambiente de mentira, feito para errar sem medo.", "en": "No real secrets, no real keys. Services run in a pretend environment, built for making mistakes without fear." } },
-  { "t": { "pt": "Autorização no servidor", "en": "Authorisation on the server" }, "d": { "pt": "O jogo ensina a conferir permissões onde elas importam, e não só na tela.", "en": "The game teaches you to check permissions where they matter, not just on screen." } },
-  { "t": { "pt": "Sem pressa artificial", "en": "No artificial rush" }, "d": { "pt": "Sem cronômetro, sem ranking obrigatório, sem perder progresso por ficar dias fora.", "en": "No timer, no mandatory ranking, no lost progress for being away for days." } },
-  { "t": { "pt": "Acessível", "en": "Accessible" }, "d": { "pt": "Teclado e foco visível, texto ampliável, mapas com alternativa em texto e feedback que não depende só de cor ou som.", "en": "Keyboard and visible focus, scalable text, maps with a text alternative and feedback that never relies on colour or sound alone." } }
+  {
+   "t": {
+    "pt": "Tudo simulado",
+    "en": "Everything simulated"
+   },
+   "d": {
+    "pt": "Nenhum segredo real, nenhuma chave de verdade. Os serviços rodam num ambiente de mentira, feito para errar sem medo.",
+    "en": "No real secrets, no real keys. Services run in a pretend environment, built for making mistakes without fear."
+   }
+  },
+  {
+   "t": {
+    "pt": "Autorização no servidor",
+    "en": "Authorisation on the server"
+   },
+   "d": {
+    "pt": "O jogo ensina a conferir permissões onde elas importam, e não só na tela.",
+    "en": "The game teaches you to check permissions where they matter, not just on screen."
+   }
+  },
+  {
+   "t": {
+    "pt": "Sem pressa artificial",
+    "en": "No artificial rush"
+   },
+   "d": {
+    "pt": "Sem cronômetro, sem ranking obrigatório, sem perder progresso por ficar dias fora.",
+    "en": "No timer, no mandatory ranking, no lost progress for being away for days."
+   }
+  },
+  {
+   "t": {
+    "pt": "Acessível",
+    "en": "Accessible"
+   },
+   "d": {
+    "pt": "Teclado e foco visível, texto ampliável, mapas com alternativa em texto e feedback que não depende só de cor ou som.",
+    "en": "Keyboard and visible focus, scalable text, maps with a text alternative and feedback that never relies on colour or sound alone."
+   }
+  }
  ]
 }

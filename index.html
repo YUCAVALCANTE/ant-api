@@ -10,6 +10,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://yucavalcante.com/ant-api/">
 <link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/ant-api/">
+<link rel="alternate" hreflang="en" href="https://yucavalcante.com/ant-api/?lang=en">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Code Fauna">
 <meta property="og:title" content="Curso de back-end e APIs grátis, do zero · Ant.api">
@@ -133,34 +134,14 @@
 }
 </script>
 </head>
-<body data-titulo-pt="Curso de back-end e APIs grátis, do zero · Ant.api" data-titulo-en="Free back-end and API course, from scratch · Ant.api">
+<body data-titulo-pt="Curso de back-end e APIs grátis, do zero · Ant.api" data-titulo-en="Free back-end and API course, from scratch · Ant.api" class="lado-esquerda">
 <a class="skip" href="#principal"><span data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</span></a>
-<div class="fundo" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="solo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2416"/><stop offset="1" stop-color="#1f1b12"/></linearGradient></defs>
-<rect width="1440" height="900" fill="url(#solo)"/>
-<g fill="none" stroke="#f6eedb" stroke-opacity=".035" stroke-width="40"><path d="M0 180c240-40 480 30 720-10s480-30 720 10"/><path d="M0 520c260 40 480-20 720 10s460 30 720-6"/><path d="M0 780c240-30 520 20 720-6s500-24 720 10"/></g>
-<g fill="none" stroke="#e7b04a" stroke-opacity=".10" stroke-width="2" class="redes">
- <path id="r1" d="M-20 260 C200 240 260 380 460 380 S760 300 900 420 S1200 560 1460 520"/>
- <path id="r2" d="M120 900 C160 700 300 640 460 380"/>
- <path id="r3" d="M900 420 C980 300 1120 260 1240 120 S1380 40 1460 60"/>
- <path id="r4" d="M260 120 C320 200 300 300 460 380"/>
-</g>
-<g fill="#e7b04a" fill-opacity=".16"><circle cx="460" cy="380" r="18"/><circle cx="900" cy="420" r="14"/><circle cx="1240" cy="120" r="12"/></g>
-<g class="pontos">
- <circle r="3" fill="#e7b04a" fill-opacity=".7"><animateMotion dur="14s" repeatCount="indefinite"><mpath href="#r1"/></animateMotion></circle>
- <circle r="3" fill="#7fc8a9" fill-opacity=".7"><animateMotion dur="10s" begin="-4s" repeatCount="indefinite"><mpath href="#r2"/></animateMotion></circle>
- <circle r="3" fill="#e7b04a" fill-opacity=".6"><animateMotion dur="12s" begin="-6s" repeatCount="indefinite"><mpath href="#r3"/></animateMotion></circle>
- <circle r="2.5" fill="#7fc8a9" fill-opacity=".6"><animateMotion dur="9s" begin="-2s" repeatCount="indefinite"><mpath href="#r4"/></animateMotion></circle>
- <circle r="2.5" fill="#f6eedb" fill-opacity=".5"><animateMotion dur="18s" begin="-9s" repeatCount="indefinite"><mpath href="#r1"/></animateMotion></circle>
-</g>
-<g fill="#f6eedb" fill-opacity=".05"><circle cx="80" cy="420" r="6"/><circle cx="640" cy="160" r="4"/><circle cx="1100" cy="700" r="7"/><circle cx="1320" cy="380" r="5"/><circle cx="720" cy="620" r="3"/></g>
-</svg></div>
 
 <header class="topo">
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna" data-aria-pt="Voltar para a Code Fauna" data-aria-en="Back to Code Fauna"><span aria-hidden="true">&lt;</span><span class="voltar-tx" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="32" height="32"><span>Ant<b>.api</b></span></a>
-    <nav aria-label="Seções" data-aria-pt="Seções" data-aria-en="Sections"><a href="#jornada"><span data-pt="Jornada" data-en="Journey">Jornada</span></a><a href="#ementa"><span data-pt="Ementa" data-en="Syllabus">Ementa</span></a><a href="#missao"><span data-pt="Missão" data-en="Mission">Missão</span></a><a href="#personagens"><span data-pt="Personagens" data-en="Characters">Personagens</span></a><a href="#projeto"><span data-pt="Projeto" data-en="Project">Projeto</span></a></nav>
+    <nav aria-label="Seções" data-aria-pt="Seções" data-aria-en="Sections"><a href="#jornada"><span data-pt="Jornada" data-en="Journey">Jornada</span></a><a href="#missao"><span data-pt="Missão" data-en="Mission">Missão</span></a><a href="#personagens"><span data-pt="Personagens" data-en="Characters">Personagens</span></a><a href="#projeto"><span data-pt="Projeto" data-en="Project">Projeto</span></a></nav>
     <div class="ajustes">
       <button type="button" class="ajuste" data-ajuste="movimento" aria-pressed="false" aria-label="Pausar animações" data-aria-pt="Pausar animações" data-aria-en="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
       <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-set-lang="pt" aria-pressed="true">PT</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
@@ -169,76 +150,80 @@
 </header>
 
 <main id="principal">
-  <section class="hero" id="inicio" aria-labelledby="titulo">
-    <div class="wrap hero-in">
-      <div class="hero-txt">
-        <p class="kicker"><a href="/code-fauna/">Code Fauna</a> / <span data-pt="Back-end e APIs" data-en="Back-end and APIs">Back-end e APIs</span></p>
-        <h1 id="titulo">Ant<span>.api</span></h1>
-        <p class="slogan" lang="en">Small requests. Powerful systems.</p>
-        <p class="lead" data-pt="A colônia Atlas recebe pedidos de abastecimento o dia inteiro, e cada um precisa chegar a uma resposta confiável. Com a formiga Ada, você desenha contratos, valida dados, guarda o que importa e mantém os serviços de pé quando algo falha." data-en="The Atlas colony gets supply requests all day long, and every one of them has to reach a reliable response. With Ada the ant, you design contracts, validate data, store what matters and keep services running when something fails.">A colônia Atlas recebe pedidos de abastecimento o dia inteiro, e cada um precisa chegar a uma resposta confiável. Com a formiga Ada, você desenha contratos, valida dados, guarda o que importa e mantém os serviços de pé quando algo falha.</p>
-        <div class="hero-acoes">
-          <a class="btn primario" href="#ementa"><span data-pt="Ver a ementa" data-en="See the syllabus">Ver a ementa</span></a>
-          <span class="status"><i aria-hidden="true"></i><span data-pt="Em desenho · jogo ainda não disponível" data-en="In design · game not available yet">Em desenho · jogo ainda não disponível</span></span>
-        </div>
-        <ul class="stats"><li><b>12</b><span data-pt="mundos" data-en="worlds">mundos</span></li><li><b>4</b><span data-pt="atos" data-en="acts">atos</span></li><li><b>PT/EN</b><span data-pt="bilíngue" data-en="bilingual">bilíngue</span></li><li><b>0</b><span data-pt="custo" data-en="cost">custo</span></li></ul>
-      </div>
-      <div class="hero-arte">
-        <div class="mascote"><svg viewBox="0 0 440 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ada-t"><title id="ada-t">Ada, a formiga engenheira, carrega um pedido por um túnel da colônia</title>
-<defs>
- <radialGradient id="cam" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#4d4028"/><stop offset=".7" stop-color="#3a3020"/><stop offset="1" stop-color="#2a2416"/></radialGradient>
- <clipPath id="camc"><circle cx="220" cy="214" r="176"/></clipPath>
+  <section class="cena" id="inicio" aria-labelledby="titulo">
+    <div class="cena-arte"><svg viewBox="0 0 1440 860" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="anc-t"><title id="anc-t">A colônia Atlas em corte: túneis levam pedidos entre as câmaras e a formiga Ada carrega uma resposta</title>
+<defs><linearGradient id="anc-ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2f4a"/><stop offset="1" stop-color="#d98d4a"/></linearGradient>
+<linearGradient id="anc-terra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3c25"/><stop offset="1" stop-color="#1f1b12"/></linearGradient></defs>
+<rect width="1440" height="200" fill="url(#anc-ceu)"/>
+<circle class="an-sol" cx="1180" cy="150" r="60" fill="#f0c46e" opacity=".85"/>
+<path d="M0 170 C200 150 400 190 640 166 S1100 140 1440 170 V860 H0z" fill="url(#anc-terra)"/>
+<g fill="#5fae8c"><path class="an-grama" d="M0 172 l20 -40 l8 38 l18 -34 l6 36 l22 -44 l6 42z"/><path class="an-grama" d="M520 168 l16 -36 l8 34 l14 -30 l6 32z"/><path class="an-grama" d="M900 156 l18 -42 l8 40 l20 -36 l6 38z"/><path class="an-grama" d="M1300 164 l16 -34 l8 32 l18 -38 l6 40z"/></g>
+<path d="M600 170 C640 120 740 110 790 170z" fill="#6b5534"/><path d="M690 120 v-30" stroke="#1f1b12" stroke-width="4"/><path d="M690 90 l26 8 l-26 8z" fill="#e7b04a"/>
+<g fill="none" stroke="#14110a" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"><path d="M760 250 C820 300 880 330 940 420"/><path d="M1300 300 C1340 380 1360 500 1330 600"/><path d="M700 760 C860 720 1000 790 1180 760 S1360 720 1440 760"/><path d="M900 250 C960 210 1040 220 1120 300"/><path d="M700 170 C700 200 730 230 760 250"/></g>
+<g fill="none" stroke="#e7b04a" stroke-opacity=".25" stroke-width="3" stroke-dasharray="4 14" stroke-linecap="round"><path d="M760 250 C820 300 880 330 940 420"/><path d="M1300 300 C1340 380 1360 500 1330 600"/><path d="M700 760 C860 720 1000 790 1180 760 S1360 720 1440 760"/><path d="M900 250 C960 210 1040 220 1120 300"/></g>
+<g fill="#14110a" stroke="#5a4a30" stroke-width="3"><ellipse cx="760" cy="250" rx="70" ry="44"/><ellipse cx="1300" cy="290" rx="70" ry="44"/><ellipse cx="700" cy="760" rx="80" ry="46"/></g>
+<g fill="#e7b04a" opacity=".5"><rect x="1280" y="290" width="22" height="16" rx="2"/><rect x="1306" y="296" width="22" height="16" rx="2"/><rect x="690" y="770" width="22" height="16" rx="2"/></g>
+<g fill="#4a3d27" opacity=".6"><circle cx="948" cy="837" r="5" style="animation-delay:-1.6s"/><circle cx="381" cy="216" r="5" style="animation-delay:-3.0s"/><circle cx="1238" cy="292" r="5" style="animation-delay:-3.3s"/><circle cx="1262" cy="251" r="7" style="animation-delay:-2.3s"/><circle cx="1440" cy="672" r="7" style="animation-delay:-2.5s"/><circle cx="344" cy="453" r="3" style="animation-delay:-0.7s"/><circle cx="1036" cy="814" r="3" style="animation-delay:-4.6s"/><circle cx="785" cy="314" r="5" style="animation-delay:-1.2s"/><circle cx="459" cy="641" r="3" style="animation-delay:-4.6s"/><circle cx="429" cy="616" r="5" style="animation-delay:-2.0s"/><circle cx="88" cy="414" r="7" style="animation-delay:-5.3s"/><circle cx="842" cy="266" r="5" style="animation-delay:-5.1s"/><circle cx="284" cy="234" r="3" style="animation-delay:-2.5s"/><circle cx="229" cy="821" r="3" style="animation-delay:-0.7s"/><circle cx="1185" cy="412" r="3" style="animation-delay:-2.0s"/><circle cx="171" cy="346" r="7" style="animation-delay:-5.5s"/><circle cx="1025" cy="296" r="7" style="animation-delay:-3.0s"/><circle cx="405" cy="640" r="3" style="animation-delay:-2.4s"/><circle cx="1308" cy="305" r="7" style="animation-delay:-3.5s"/><circle cx="353" cy="833" r="7" style="animation-delay:-5.7s"/><circle cx="110" cy="486" r="7" style="animation-delay:-4.1s"/><circle cx="305" cy="484" r="7" style="animation-delay:-6.0s"/><circle cx="70" cy="334" r="7" style="animation-delay:-2.4s"/><circle cx="484" cy="375" r="7" style="animation-delay:-3.0s"/><circle cx="749" cy="744" r="7" style="animation-delay:-3.4s"/><circle cx="1408" cy="298" r="5" style="animation-delay:-0.7s"/><circle cx="1196" cy="584" r="5" style="animation-delay:-1.3s"/><circle cx="407" cy="798" r="7" style="animation-delay:-0.1s"/><circle cx="1244" cy="546" r="3" style="animation-delay:-2.6s"/><circle cx="437" cy="437" r="5" style="animation-delay:-1.6s"/><circle cx="181" cy="524" r="7" style="animation-delay:-1.7s"/><circle cx="1059" cy="266" r="3" style="animation-delay:-2.3s"/><circle cx="1147" cy="648" r="5" style="animation-delay:-2.1s"/><circle cx="508" cy="789" r="7" style="animation-delay:-0.4s"/><circle cx="1326" cy="446" r="3" style="animation-delay:-5.8s"/><circle cx="821" cy="732" r="5" style="animation-delay:-5.7s"/><circle cx="1147" cy="588" r="3" style="animation-delay:-4.0s"/><circle cx="350" cy="475" r="3" style="animation-delay:-0.3s"/><circle cx="353" cy="479" r="3" style="animation-delay:-5.9s"/><circle cx="1242" cy="361" r="3" style="animation-delay:-0.3s"/><circle cx="922" cy="423" r="5" style="animation-delay:-1.8s"/><circle cx="30" cy="573" r="5" style="animation-delay:-0.8s"/><circle cx="1150" cy="494" r="3" style="animation-delay:-5.8s"/><circle cx="1138" cy="513" r="7" style="animation-delay:-0.7s"/><circle cx="860" cy="672" r="3" style="animation-delay:-4.2s"/><circle cx="784" cy="812" r="3" style="animation-delay:-4.0s"/><circle cx="561" cy="821" r="7" style="animation-delay:-3.0s"/><circle cx="203" cy="259" r="5" style="animation-delay:-3.2s"/><circle cx="354" cy="854" r="3" style="animation-delay:-1.0s"/><circle cx="455" cy="223" r="3" style="animation-delay:-1.1s"/><circle cx="935" cy="815" r="7" style="animation-delay:-3.3s"/><circle cx="170" cy="387" r="7" style="animation-delay:-2.9s"/><circle cx="537" cy="758" r="3" style="animation-delay:-5.6s"/><circle cx="58" cy="804" r="7" style="animation-delay:-5.3s"/><circle cx="1114" cy="526" r="7" style="animation-delay:-3.2s"/><circle cx="1314" cy="277" r="7" style="animation-delay:-3.4s"/><circle cx="615" cy="275" r="7" style="animation-delay:-1.3s"/><circle cx="281" cy="315" r="3" style="animation-delay:-4.2s"/><circle cx="928" cy="271" r="5" style="animation-delay:-5.3s"/><circle cx="108" cy="827" r="3" style="animation-delay:-2.2s"/></g>
+<g class="an-env" style="offset-path:path('M760 250 C820 300 880 330 940 420');animation-delay:-0.0s"><rect x="-11" y="-8" width="22" height="16" rx="2" fill="#f6eedb" stroke="#1f1b12" stroke-width="2"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1f1b12" stroke-width="2"/></g><g class="an-env" style="offset-path:path('M1300 300 C1340 380 1360 500 1330 600');animation-delay:-1.7s"><rect x="-11" y="-8" width="22" height="16" rx="2" fill="#f6eedb" stroke="#1f1b12" stroke-width="2"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1f1b12" stroke-width="2"/></g><g class="an-env" style="offset-path:path('M700 760 C860 720 1000 790 1180 760 S1360 720 1440 760');animation-delay:-3.4s"><rect x="-11" y="-8" width="22" height="16" rx="2" fill="#f6eedb" stroke="#1f1b12" stroke-width="2"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1f1b12" stroke-width="2"/></g><g class="an-env" style="offset-path:path('M900 250 C960 210 1040 220 1120 300');animation-delay:-5.1s"><rect x="-11" y="-8" width="22" height="16" rx="2" fill="#f6eedb" stroke="#1f1b12" stroke-width="2"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1f1b12" stroke-width="2"/></g>
+<ellipse cx="1120" cy="420" rx="200" ry="120" fill="#14110a" stroke="#5a4a30" stroke-width="4"/>
+<g transform="translate(1120 380) scale(1.05) translate(-220 -214)"><defs>
+ <radialGradient id="cam" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#4d4028" /><stop offset=".7" stop-color="#3a3020" /><stop offset="1" stop-color="#2a2416" /></radialGradient>
+ <clipPath id="camc"><circle cx="220" cy="214" r="176" /></clipPath>
 </defs>
-<circle cx="220" cy="214" r="190" fill="none" stroke="#e7b04a" stroke-opacity=".18" stroke-width="2" stroke-dasharray="4 10" class="orbita"/>
-<circle cx="220" cy="214" r="176" fill="url(#cam)" stroke="#e7b04a" stroke-opacity=".35" stroke-width="3"/>
-<g clip-path="url(#camc)">
- <path d="M30 120c60-14 120 10 190-4s130-18 200 0" fill="none" stroke="#f6eedb" stroke-opacity=".06" stroke-width="18"/>
- <path d="M30 330c70 12 130-10 200 4s120 14 190-2" fill="none" stroke="#f6eedb" stroke-opacity=".05" stroke-width="22"/>
- <g fill="#f6eedb" fill-opacity=".08"><circle cx="90" cy="160" r="5"/><circle cx="340" cy="140" r="4"/><circle cx="360" cy="300" r="6"/><circle cx="110" cy="300" r="3"/><circle cx="300" cy="90" r="3"/></g>
- <path id="tunel" d="M20 300 C110 300 120 330 220 330 S330 296 430 300" fill="none" stroke="#1a160d" stroke-width="44" stroke-linecap="round"/>
- <path d="M20 300 C110 300 120 330 220 330 S330 296 430 300" fill="none" stroke="#e7b04a" stroke-opacity=".25" stroke-width="2" stroke-dasharray="2 12" class="trilha"/>
- <g class="pacotes"><circle r="5" fill="#7fc8a9"><animateMotion dur="7s" repeatCount="indefinite" path="M20 300 C110 300 120 330 220 330 S330 296 430 300"/></circle><circle r="4" fill="#e7b04a"><animateMotion dur="7s" begin="-3.5s" repeatCount="indefinite" path="M20 300 C110 300 120 330 220 330 S330 296 430 300"/></circle></g>
-</g>
 <g class="ada" transform="translate(236 232) scale(1.22)">
- <ellipse cx="0" cy="66" rx="98" ry="10" fill="#000" fill-opacity=".28"/>
+ <ellipse cx="0" cy="66" rx="98" ry="10" fill="#000" fill-opacity=".28" />
  <g class="pernas" fill="none" stroke="#2a2416" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-  <path class="p1" d="M-14 18 L-34 40 L-48 62"/><path class="p2" d="M0 22 L-4 46 L-12 64"/><path class="p3" d="M14 18 L30 42 L40 64"/>
-  <path class="p1" d="M-6 20 L-22 44 L-30 64" stroke-opacity=".55"/><path class="p2" d="M8 22 L14 46 L10 64" stroke-opacity=".55"/><path class="p3" d="M20 18 L42 38 L58 60" stroke-opacity=".55"/>
+  <path class="p1" d="M-14 18 L-34 40 L-48 62" /><path class="p2" d="M0 22 L-4 46 L-12 64" /><path class="p3" d="M14 18 L30 42 L40 64" />
+  <path class="p1" d="M-6 20 L-22 44 L-30 64" stroke-opacity=".55" /><path class="p2" d="M8 22 L14 46 L10 64" stroke-opacity=".55" /><path class="p3" d="M20 18 L42 38 L58 60" stroke-opacity=".55" />
  </g>
- <ellipse cx="-62" cy="6" rx="46" ry="34" fill="#e7b04a" stroke="#2a2416" stroke-width="6" class="abdomen"/>
- <path d="M-92 -6c14 6 34 8 56 2M-96 12c18 6 40 8 62 0" fill="none" stroke="#2a2416" stroke-width="4" stroke-opacity=".35" stroke-linecap="round"/>
- <ellipse cx="6" cy="10" rx="26" ry="20" fill="#e7b04a" stroke="#2a2416" stroke-width="6"/>
+ <ellipse cx="-62" cy="6" rx="46" ry="34" fill="#e7b04a" stroke="#2a2416" stroke-width="6" class="abdomen" />
+ <path d="M-92 -6c14 6 34 8 56 2M-96 12c18 6 40 8 62 0" fill="none" stroke="#2a2416" stroke-width="4" stroke-opacity=".35" stroke-linecap="round" />
+ <ellipse cx="6" cy="10" rx="26" ry="20" fill="#e7b04a" stroke="#2a2416" stroke-width="6" />
  <g class="cabeca">
-  <path class="antena a1" d="M62 -40 C66 -70 80 -84 98 -90" fill="none" stroke="#2a2416" stroke-width="6" stroke-linecap="round"/>
-  <circle class="antena a1" cx="99" cy="-90" r="7" fill="#7fc8a9" stroke="#2a2416" stroke-width="4"/>
-  <path class="antena a2" d="M48 -42 C46 -72 54 -92 70 -102" fill="none" stroke="#2a2416" stroke-width="6" stroke-linecap="round"/>
-  <circle class="antena a2" cx="71" cy="-102" r="7" fill="#7fc8a9" stroke="#2a2416" stroke-width="4"/>
-  <circle cx="58" cy="-8" r="38" fill="#e7b04a" stroke="#2a2416" stroke-width="6"/>
-  <path d="M26 -30c10-18 54-22 66 2l2 8H22z" fill="#7fc8a9" stroke="#2a2416" stroke-width="5" stroke-linejoin="round"/>
-  <rect x="44" y="-40" width="20" height="8" rx="2" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/>
-  <g class="olho"><ellipse cx="70" cy="-4" rx="11" ry="13" fill="#f6eedb" stroke="#2a2416" stroke-width="4"/><circle cx="73" cy="-2" r="6" fill="#2a2416"/><circle cx="75" cy="-5" r="2" fill="#f6eedb"/></g>
-  <path d="M74 18c6 4 12 3 16-2" fill="none" stroke="#2a2416" stroke-width="4" stroke-linecap="round"/>
-  <path d="M90 6 l10 2 M90 12 l9 5" stroke="#2a2416" stroke-width="4" stroke-linecap="round"/>
+  <path class="antena a1" d="M62 -40 C66 -70 80 -84 98 -90" fill="none" stroke="#2a2416" stroke-width="6" stroke-linecap="round" />
+  <circle class="antena a1" cx="99" cy="-90" r="7" fill="#7fc8a9" stroke="#2a2416" stroke-width="4" />
+  <path class="antena a2" d="M48 -42 C46 -72 54 -92 70 -102" fill="none" stroke="#2a2416" stroke-width="6" stroke-linecap="round" />
+  <circle class="antena a2" cx="71" cy="-102" r="7" fill="#7fc8a9" stroke="#2a2416" stroke-width="4" />
+  <circle cx="58" cy="-8" r="38" fill="#e7b04a" stroke="#2a2416" stroke-width="6" />
+  <path d="M26 -30c10-18 54-22 66 2l2 8H22z" fill="#7fc8a9" stroke="#2a2416" stroke-width="5" stroke-linejoin="round" />
+  <rect x="44" y="-40" width="20" height="8" rx="2" fill="#f6eedb" stroke="#2a2416" stroke-width="3" />
+  <g class="olho"><ellipse cx="70" cy="-4" rx="11" ry="13" fill="#f6eedb" stroke="#2a2416" stroke-width="4" /><circle cx="73" cy="-2" r="6" fill="#2a2416" /><circle cx="75" cy="-5" r="2" fill="#f6eedb" /></g>
+  <path d="M74 18c6 4 12 3 16-2" fill="none" stroke="#2a2416" stroke-width="4" stroke-linecap="round" />
+  <path d="M90 6 l10 2 M90 12 l9 5" stroke="#2a2416" stroke-width="4" stroke-linecap="round" />
  </g>
  <g class="carga">
-  <path d="M18 -6 L30 -46" stroke="#2a2416" stroke-width="6" stroke-linecap="round"/>
+  <path d="M18 -6 L30 -46" stroke="#2a2416" stroke-width="6" stroke-linecap="round" />
   <g transform="translate(-6 -98) rotate(-8)">
-   <rect width="76" height="52" rx="7" fill="#f6eedb" stroke="#2a2416" stroke-width="5"/>
-   <path d="M3 4 38 30 73 4" fill="none" stroke="#2a2416" stroke-width="4" stroke-linejoin="round"/>
+   <rect width="76" height="52" rx="7" fill="#f6eedb" stroke="#2a2416" stroke-width="5" />
+   <path d="M3 4 38 30 73 4" fill="none" stroke="#2a2416" stroke-width="4" stroke-linejoin="round" />
    <text x="38" y="47" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#2a2416">POST</text>
   </g>
  </g>
 </g>
-<g class="faiscas" fill="#e7b04a"><circle cx="352" cy="120" r="4"/><circle cx="372" cy="150" r="3"/><circle cx="96" cy="128" r="3"/></g>
+<g class="faiscas" fill="#e7b04a"><circle cx="352" cy="120" r="4" /><circle cx="372" cy="150" r="3" /><circle cx="96" cy="128" r="3" /></g>
+</g>
 </svg></div>
-        <figure class="widget" aria-label="Túnel de pedidos · simulado" data-aria-pt="Túnel de pedidos · simulado" data-aria-en="Request tunnel · simulated">
+    <div class="wrap cena-in">
+      <div class="hero-txt">
+        <p class="kicker"><a href="/code-fauna/">Code Fauna</a> / <span data-pt="Back-end e APIs" data-en="Back-end and APIs">Back-end e APIs</span></p>
+        <h1 id="titulo" style="--letras:7">Ant<span>.api</span></h1>
+        <p class="slogan" lang="en">Small requests. Powerful systems.</p>
+        <p class="lead" data-pt="A colônia Atlas recebe pedidos de abastecimento o dia inteiro, e cada um precisa chegar a uma resposta confiável. Com a formiga Ada, você desenha contratos, valida dados, guarda o que importa e mantém os serviços de pé quando algo falha." data-en="The Atlas colony gets supply requests all day long, and every one of them has to reach a reliable response. With Ada the ant, you design contracts, validate data, store what matters and keep services running when something fails.">A colônia Atlas recebe pedidos de abastecimento o dia inteiro, e cada um precisa chegar a uma resposta confiável. Com a formiga Ada, você desenha contratos, valida dados, guarda o que importa e mantém os serviços de pé quando algo falha.</p>
+        <div class="hero-acoes">
+          <a class="btn primario" href="#jornada"><span data-pt="Ver a ementa" data-en="See the syllabus">Ver a ementa</span></a>
+          <span class="status"><i aria-hidden="true"></i><span data-pt="Em desenho · jogo ainda não disponível" data-en="In design · game not available yet">Em desenho · jogo ainda não disponível</span></span>
+        </div>
+        <ul class="stats"><li><b>12</b><span data-pt="mundos" data-en="worlds">mundos</span></li><li><b>4</b><span data-pt="atos" data-en="acts">atos</span></li><li><b>PT/EN</b><span data-pt="bilíngue" data-en="bilingual">bilíngue</span></li><li><b>0</b><span data-pt="custo" data-en="cost">custo</span></li></ul>
+      </div>
+      <figure class="widget" aria-label="Túnel de pedidos · simulado" data-aria-pt="Túnel de pedidos · simulado" data-aria-en="Request tunnel · simulated">
           <figcaption><span data-pt="Túnel de pedidos · simulado" data-en="Request tunnel · simulated">Túnel de pedidos · simulado</span><span class="w-luzes" aria-hidden="true"><i></i><i></i><i></i></span></figcaption>
           <ol class="w-linhas"><li class="w-info"><time>08:01</time><b>POST</b><span data-pt="/pedidos · 12 sementes para o setor B" data-en="/orders · 12 seeds for sector B">/pedidos · 12 sementes para o setor B</span></li><li class="w-ok"><time>08:01</time><b>201</b><span data-pt="pedido #4512 criado" data-en="order #4512 created">pedido #4512 criado</span></li><li class="w-info"><time>08:02</time><b>POST</b><span data-pt="/pedidos · mesma chave, repetido" data-en="/orders · same key, retried">/pedidos · mesma chave, repetido</span></li><li class="w-ok"><time>08:02</time><b>200</b><span data-pt="devolve o #4512, sem duplicar" data-en="returns #4512, no duplicate">devolve o #4512, sem duplicar</span></li><li class="w-info"><time>08:03</time><b>GET</b><span data-pt="/estoque?setor=B&amp;pagina=2" data-en="/stock?sector=B&amp;page=2">/estoque?setor=B&amp;pagina=2</span></li><li class="w-alerta"><time>08:04</time><b>422</b><span data-pt="quantidade negativa recusada" data-en="negative quantity rejected">quantidade negativa recusada</span></li><li class="w-alerta"><time>08:05</time><b>401</b><span data-pt="token ausente no túnel C" data-en="missing token in tunnel C">token ausente no túnel C</span></li><li class="w-info"><time>08:06</time><b>QUEUE</b><span data-pt="entrega agendada · nova tentativa em 30 s" data-en="delivery queued · retry in 30 s">entrega agendada · nova tentativa em 30 s</span></li></ol>
         </figure>
-      </div>
     </div>
   </section>
 
-  <section id="sobre" class="bloco faixa">
+  <section id="sobre" class="faixa f1">
+    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 34 L60 30 L110 40 L170 26 L240 38 L310 28 L380 42 L450 30 L520 36 L600 24 L680 40 L760 30 L840 38 L920 26 L1000 40 L1080 30 L1160 36 L1240 26 L1320 40 L1400 30 L1440 34 V80 H0Z"/></svg>
     <div class="wrap sobre">
       <div class="revela"><p class="rotulo" data-pt="Sobre o curso" data-en="About the course">Sobre o curso</p><p class="sobre-txt" data-pt="Silk.web cuida do que roda no navegador; Tern.net, da rede. Ant.api ensina o que acontece no servidor: contratos, regras de negócio e serviços que conversam entre si sem perder pedidos." data-en="Silk.web takes care of what runs in the browser; Tern.net, of the network. Ant.api teaches what happens on the server: contracts, business rules and services that talk to each other without losing requests.">Silk.web cuida do que roda no navegador; Tern.net, da rede. Ant.api ensina o que acontece no servidor: contratos, regras de negócio e serviços que conversam entre si sem perder pedidos.</p></div>
       <dl class="revela">
@@ -249,231 +234,259 @@
     </div>
   </section>
 
-  <section id="jornada" class="bloco">
+  <section id="jornada" class="faixa f0">
+    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 34 L60 30 L110 40 L170 26 L240 38 L310 28 L380 42 L450 30 L520 36 L600 24 L680 40 L760 30 L840 38 L920 26 L1000 40 L1080 30 L1160 36 L1240 26 L1320 40 L1400 30 L1440 34 V80 H0Z"/></svg>
     <div class="wrap">
-      <h2><small><span data-pt="A jornada" data-en="The journey">A jornada</span></small><span data-pt="Quatro atos, do primeiro pedido à colônia inteira" data-en="Four acts, from the first request to the whole colony">Quatro atos, do primeiro pedido à colônia inteira</span></h2>
+      <h2><small><span data-pt="A jornada · ementa" data-en="The journey · syllabus">A jornada · ementa</span></small><span data-pt="Quatro atos, do primeiro pedido à colônia inteira" data-en="Four acts, from the first request to the whole colony">Quatro atos, do primeiro pedido à colônia inteira</span></h2>
       <p class="intro" data-pt="A dificuldade cresce pela complexidade do problema, nunca pela pressa. Cada ato termina com um desafio em que você explica o seu raciocínio." data-en="Difficulty grows with the complexity of the problem, never with speed. Each act ends with a challenge where you explain your reasoning.">A dificuldade cresce pela complexidade do problema, nunca pela pressa. Cada ato termina com um desafio em que você explica o seu raciocínio.</p>
-      <ol class="atos"><li class="revela"><span class="num">01</span><h3 data-pt="Reconhecer" data-en="Recognise">Reconhecer</h3><p data-pt="Ler pedidos e respostas, entender contratos e recusar entradas inválidas com uma boa explicação." data-en="Read requests and responses, understand contracts and reject invalid input with a clear explanation.">Ler pedidos e respostas, entender contratos e recusar entradas inválidas com uma boa explicação.</p><span class="a-mundos">Requests, Contracts, Validation</span></li><li class="revela"><span class="num">02</span><h3 data-pt="Construir" data-en="Build">Construir</h3><p data-pt="Guardar dados sem duplicar, controlar quem pode fazer o quê e separar a regra de negócio do transporte." data-en="Store data without duplicates, control who can do what and keep business rules apart from transport.">Guardar dados sem duplicar, controlar quem pode fazer o quê e separar a regra de negócio do transporte.</p><span class="a-mundos">Storage, Identity, Architecture</span></li><li class="revela"><span class="num">03</span><h3 data-pt="Diagnosticar" data-en="Diagnose">Diagnosticar</h3><p data-pt="Acelerar sem servir dado errado, processar trabalho em segundo plano e receber eventos de fora com segurança." data-en="Speed up without serving wrong data, process background work and safely receive events from outside.">Acelerar sem servir dado errado, processar trabalho em segundo plano e receber eventos de fora com segurança.</p><span class="a-mundos">Performance, Async, Events</span></li><li class="revela"><span class="num">04</span><h3 data-pt="Entregar" data-en="Deliver">Entregar</h3><p data-pt="Escolher a interface certa, investigar falhas entre serviços e publicar um contrato que outras pessoas consigam usar." data-en="Choose the right interface, investigate failures between services and publish a contract other people can use.">Escolher a interface certa, investigar falhas entre serviços e publicar um contrato que outras pessoas consigam usar.</p><span class="a-mundos">Alternatives, Resilience, Delivery</span></li></ol>
-    </div>
-  </section>
+      <p class="intro dica" data-pt="São 12 mundos em 4 atos. Toque num mundo do mapa para ver a missão e o que você sai sabendo." data-en="12 worlds in 4 acts. Tap a world on the map to see its mission and what you leave able to do.">São 12 mundos em 4 atos. Toque num mundo do mapa para ver a missão e o que você sai sabendo.</p>
 
-  <section id="ementa" class="bloco">
-    <div class="wrap">
-      <h2><small><span data-pt="Ementa" data-en="Syllabus">Ementa</span></small><span data-pt="12 mundos, do primeiro passo à entrega" data-en="12 worlds, from first step to delivery">12 mundos, do primeiro passo à entrega</span></h2>
-      <p class="intro" data-pt="Cada mundo tem introdução, prática guiada, um desafio independente e uma situação nova para aplicar o que aprendeu. A ordem é sugerida: um diagnóstico no começo pode indicar por onde entrar. Abra um mundo para ver a missão." data-en="Each world has an introduction, guided practice, an independent challenge and a new situation to apply what you learned. The order is a suggestion: a diagnostic at the start can point you to where to begin. Open a world to see its mission.">Cada mundo tem introdução, prática guiada, um desafio independente e uma situação nova para aplicar o que aprendeu. A ordem é sugerida: um diagnóstico no começo pode indicar por onde entrar. Abra um mundo para ver a missão.</p>
-      <div class="filtros" role="group" aria-label="Filtrar por ato" data-aria-pt="Filtrar por ato" data-aria-en="Filter by act"><button type="button" data-filtro="todos" aria-pressed="true"><span data-pt="Todos" data-en="All">Todos</span></button><button type="button" data-filtro="1" aria-pressed="false"><span data-pt="Ato 1 · Reconhecer" data-en="Act 1 · Recognise">Ato 1 · Reconhecer</span></button><button type="button" data-filtro="2" aria-pressed="false"><span data-pt="Ato 2 · Construir" data-en="Act 2 · Build">Ato 2 · Construir</span></button><button type="button" data-filtro="3" aria-pressed="false"><span data-pt="Ato 3 · Diagnosticar" data-en="Act 3 · Diagnose">Ato 3 · Diagnosticar</span></button><button type="button" data-filtro="4" aria-pressed="false"><span data-pt="Ato 4 · Entregar" data-en="Act 4 · Deliver">Ato 4 · Entregar</span></button></div>
-      <ol class="mundos" id="lista-mundos">
-        <li class="mundo" data-ato="1" style="--i:0">
-          <details>
-            <summary>
-              <span class="m-num" aria-hidden="true">01</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M8 17h28M30 11l6 6-6 6'/><path d='M40 31H12M18 25l-6 6 6 6'/></svg>
-              <span class="m-txt"><span class="sr"><span data-pt="Mundo 1: " data-en="World 1: ">Mundo 1: </span></span><h3 class="m-nome" lang="en">Requests</h3><span class="m-comp" data-pt="Cliente, servidor, HTTP, métodos e status" data-en="Client, server, HTTP, methods and status codes">Cliente, servidor, HTTP, métodos e status</span></span>
-              <span class="m-ato" data-pt="Ato 1" data-en="Act 1">Ato 1</span>
-              <span class="m-abrir" aria-hidden="true"></span>
-            </summary>
-            <div class="m-corpo">
-              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Interpretar pedidos e respostas que chegam à colônia." data-en="Read the requests and responses reaching the colony.">Interpretar pedidos e respostas que chegam à colônia.</span></p>
-              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Dizer o que um pedido HTTP pede e o que o código de status responde." data-en="Say what an HTTP request asks for and what its status code answers.">Dizer o que um pedido HTTP pede e o que o código de status responde.</span></p>
-            </div>
-          </details>
-        </li>
-        <li class="mundo" data-ato="1" style="--i:1">
-          <details>
-            <summary>
-              <span class="m-num" aria-hidden="true">02</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M12 6h17l9 9v27H12z'/><path d='M29 6v9h9M18 24h14M18 30h14M18 36h9'/></svg>
-              <span class="m-txt"><span class="sr"><span data-pt="Mundo 2: " data-en="World 2: ">Mundo 2: </span></span><h3 class="m-nome" lang="en">Contracts</h3><span class="m-comp" data-pt="Recursos, REST, JSON e contratos" data-en="Resources, REST, JSON and contracts">Recursos, REST, JSON e contratos</span></span>
-              <span class="m-ato" data-pt="Ato 1" data-en="Act 1">Ato 1</span>
-              <span class="m-abrir" aria-hidden="true"></span>
-            </summary>
-            <div class="m-corpo">
-              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Definir rotas e representações para o estoque da colônia." data-en="Define routes and representations for the colony&#x27;s stock.">Definir rotas e representações para o estoque da colônia.</span></p>
-              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Desenhar rotas e respostas JSON que outra pessoa entende sem perguntar." data-en="Design routes and JSON responses someone else understands without asking.">Desenhar rotas e respostas JSON que outra pessoa entende sem perguntar.</span></p>
-            </div>
-          </details>
-        </li>
-        <li class="mundo" data-ato="1" style="--i:2">
-          <details>
-            <summary>
-              <span class="m-num" aria-hidden="true">03</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M24 6 39 12v10c0 10-7 17-15 20C16 39 9 32 9 22V12z'/><path d='m17 23 5 5 9-10'/></svg>
-              <span class="m-txt"><span class="sr"><span data-pt="Mundo 3: " data-en="World 3: ">Mundo 3: </span></span><h3 class="m-nome" lang="en">Validation</h3><span class="m-comp" data-pt="Esquemas, erros, paginação e filtros" data-en="Schemas, errors, pagination and filters">Esquemas, erros, paginação e filtros</span></span>
-              <span class="m-ato" data-pt="Ato 1" data-en="Act 1">Ato 1</span>
-              <span class="m-abrir" aria-hidden="true"></span>
-            </summary>
-            <div class="m-corpo">
-              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Rejeitar entrada inválida com um retorno que ajude a corrigir." data-en="Reject invalid input with feedback that helps fix it.">Rejeitar entrada inválida com um retorno que ajude a corrigir.</span></p>
-              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Validar dados na entrada e responder erros úteis, com paginação e filtros." data-en="Validate data on the way in and return useful errors, with pagination and filters.">Validar dados na entrada e responder erros úteis, com paginação e filtros.</span></p>
-            </div>
-          </details>
-        </li>
-        <li class="mundo" data-ato="2" style="--i:3">
-          <details>
-            <summary>
-              <span class="m-num" aria-hidden="true">04</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx='24' cy='12' rx='14' ry='5'/><path d='M10 12v24c0 3 6 5 14 5s14-2 14-5V12M10 24c0 3 6 5 14 5s14-2 14-5'/></svg>
-              <span class="m-txt"><span class="sr"><span data-pt="Mundo 4: " data-en="World 4: ">Mundo 4: </span></span><h3 class="m-nome" lang="en">Storage</h3><span class="m-comp" data-pt="Persistência, transações e idempotência" data-en="Persistence, transactions and idempotency">Persistência, transações e idempotência</span></span>
-              <span class="m-ato" data-pt="Ato 2" data-en="Act 2">Ato 2</span>
-              <span class="m-abrir" aria-hidden="true"></span>
-            </summary>
-            <div class="m-corpo">
-              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Evitar pedidos duplicados quando o cliente repete a chamada." data-en="Avoid duplicate orders when the client retries the call.">Evitar pedidos duplicados quando o cliente repete a chamada.</span></p>
-              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Guardar dados com transações e tornar uma operação segura para repetir." data-en="Store data with transactions and make an operation safe to retry.">Guardar dados com transações e tornar uma operação segura para repetir.</span></p>
-            </div>
-          </details>
-        </li>
-        <li class="mundo" data-ato="2" style="--i:4">
-          <details>
-            <summary>
-              <span class="m-num" aria-hidden="true">05</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x='9' y='10' width='30' height='32' rx='4'/><path d='M19 6h10v6H19z'/><circle cx='24' cy='23' r='5'/><path d='M16 36c1-5 15-5 16 0'/></svg>
-              <span class="m-txt"><span class="sr"><span data-pt="Mundo 5: " data-en="World 5: ">Mundo 5: </span></span><h3 class="m-nome" lang="en">Identity</h3><span class="m-comp" data-pt="Autenticação, autorização e escopos" data-en="Authentication, authorisation and scopes">Autenticação, autorização e escopos</span></span>
-              <span class="m-ato" data-pt="Ato 2" data-en="Act 2">Ato 2</span>
-              <span class="m-abrir" aria-hidden="true"></span>
-            </summary>
-            <div class="m-corpo">
-              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Restringir o acesso a recursos de cada setor." data-en="Restrict access to each sector&#x27;s resources.">Restringir o acesso a recursos de cada setor.</span></p>
-              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Separar quem você é do que você pode fazer, e conferir isso no servidor." data-en="Separate who you are from what you may do, and check it on the server.">Separar quem você é do que você pode fazer, e conferir isso no servidor.</span></p>
-            </div>
-          </details>
-        </li>
-        <li class="mundo" data-ato="2" style="--i:5">
-          <details>
-            <summary>
-              <span class="m-num" aria-hidden="true">06</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='m24 6 18 9-18 9-18-9z'/><path d='m6 24 18 9 18-9M6 33l18 9 18-9'/></svg>
-              <span class="m-txt"><span class="sr"><span data-pt="Mundo 6: " data-en="World 6: ">Mundo 6: </span></span><h3 class="m-nome" lang="en">Architecture</h3><span class="m-comp" data-pt="Camadas, domínio e dependências" data-en="Layers, domain and dependencies">Camadas, domínio e dependências</span></span>
-              <span class="m-ato" data-pt="Ato 2" data-en="Act 2">Ato 2</span>
-              <span class="m-abrir" aria-hidden="true"></span>
-            </summary>
-            <div class="m-corpo">
-              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Separar a regra de negócio do transporte HTTP." data-en="Separate business rules from HTTP transport.">Separar a regra de negócio do transporte HTTP.</span></p>
-              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Organizar um serviço em camadas que dá para testar e trocar por partes." data-en="Organise a service into layers you can test and swap piece by piece.">Organizar um serviço em camadas que dá para testar e trocar por partes.</span></p>
-            </div>
-          </details>
-        </li>
-        <li class="mundo" data-ato="3" style="--i:6">
-          <details>
-            <summary>
-              <span class="m-num" aria-hidden="true">07</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M27 4 10 27h12l-3 17 19-25H26z'/></svg>
-              <span class="m-txt"><span class="sr"><span data-pt="Mundo 7: " data-en="World 7: ">Mundo 7: </span></span><h3 class="m-nome" lang="en">Performance</h3><span class="m-comp" data-pt="Cache, limites e invalidação" data-en="Caching, limits and invalidation">Cache, limites e invalidação</span></span>
-              <span class="m-ato" data-pt="Ato 3" data-en="Act 3">Ato 3</span>
-              <span class="m-abrir" aria-hidden="true"></span>
-            </summary>
-            <div class="m-corpo">
-              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Reduzir chamadas sem servir dado desatualizado." data-en="Cut calls without serving stale data.">Reduzir chamadas sem servir dado desatualizado.</span></p>
-              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Usar cache e limites de uso sabendo quando o dado guardado deixa de valer." data-en="Use caching and rate limits knowing when stored data stops being valid.">Usar cache e limites de uso sabendo quando o dado guardado deixa de valer.</span></p>
-            </div>
-          </details>
-        </li>
-        <li class="mundo" data-ato="3" style="--i:7">
-          <details>
-            <summary>
-              <span class="m-num" aria-hidden="true">08</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x='6' y='16' width='8' height='16' rx='2'/><rect x='18' y='16' width='8' height='16' rx='2'/><rect x='30' y='16' width='8' height='16' rx='2'/><path d='M42 24h-1M2 24h1'/></svg>
-              <span class="m-txt"><span class="sr"><span data-pt="Mundo 8: " data-en="World 8: ">Mundo 8: </span></span><h3 class="m-nome" lang="en">Async</h3><span class="m-comp" data-pt="Filas, jobs, novas tentativas e dead letter" data-en="Queues, jobs, retries and dead letters">Filas, jobs, novas tentativas e dead letter</span></span>
-              <span class="m-ato" data-pt="Ato 3" data-en="Act 3">Ato 3</span>
-              <span class="m-abrir" aria-hidden="true"></span>
-            </summary>
-            <div class="m-corpo">
-              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Processar solicitações em segundo plano sem perder nenhuma." data-en="Process requests in the background without losing any.">Processar solicitações em segundo plano sem perder nenhuma.</span></p>
-              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez." data-en="Build async work with retries and a place for what failed for good.">Montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez.</span></p>
-            </div>
-          </details>
-        </li>
-        <li class="mundo" data-ato="3" style="--i:8">
-          <details>
-            <summary>
-              <span class="m-num" aria-hidden="true">09</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M14 34V22a10 10 0 0 1 20 0v12l4 4H10z'/><path d='M20 42a4 4 0 0 0 8 0M24 8V6'/></svg>
-              <span class="m-txt"><span class="sr"><span data-pt="Mundo 9: " data-en="World 9: ">Mundo 9: </span></span><h3 class="m-nome" lang="en">Events</h3><span class="m-comp" data-pt="Webhooks, assinatura e deduplicação" data-en="Webhooks, signatures and deduplication">Webhooks, assinatura e deduplicação</span></span>
-              <span class="m-ato" data-pt="Ato 3" data-en="Act 3">Ato 3</span>
-              <span class="m-abrir" aria-hidden="true"></span>
-            </summary>
-            <div class="m-corpo">
-              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Receber eventos de parceiros de forma confiável." data-en="Receive partner events reliably.">Receber eventos de parceiros de forma confiável.</span></p>
-              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Conferir a assinatura de um webhook e ignorar o mesmo evento repetido." data-en="Check a webhook&#x27;s signature and ignore the same event delivered twice.">Conferir a assinatura de um webhook e ignorar o mesmo evento repetido.</span></p>
-            </div>
-          </details>
-        </li>
-        <li class="mundo" data-ato="4" style="--i:9">
-          <details>
-            <summary>
-              <span class="m-num" aria-hidden="true">10</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M24 42V26M24 26 12 12M24 26l12-14'/><path d='M7 14l5-2 1 5M41 14l-5-2-1 5'/></svg>
-              <span class="m-txt"><span class="sr"><span data-pt="Mundo 10: " data-en="World 10: ">Mundo 10: </span></span><h3 class="m-nome" lang="en">Alternatives</h3><span class="m-comp" data-pt="GraphQL, contratos e trade-offs" data-en="GraphQL, contracts and trade-offs">GraphQL, contratos e trade-offs</span></span>
-              <span class="m-ato" data-pt="Ato 4" data-en="Act 4">Ato 4</span>
-              <span class="m-abrir" aria-hidden="true"></span>
-            </summary>
-            <div class="m-corpo">
-              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Escolher o tipo de interface pela necessidade de quem usa." data-en="Choose the kind of interface by what its users need.">Escolher o tipo de interface pela necessidade de quem usa.</span></p>
-              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Comparar REST e GraphQL e defender uma escolha com custos e ganhos." data-en="Compare REST and GraphQL and defend a choice with its costs and gains.">Comparar REST e GraphQL e defender uma escolha com custos e ganhos.</span></p>
-            </div>
-          </details>
-        </li>
-        <li class="mundo" data-ato="4" style="--i:10">
-          <details>
-            <summary>
-              <span class="m-num" aria-hidden="true">11</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M4 26h9l4-10 6 18 5-14 4 6h12'/></svg>
-              <span class="m-txt"><span class="sr"><span data-pt="Mundo 11: " data-en="World 11: ">Mundo 11: </span></span><h3 class="m-nome" lang="en">Resilience</h3><span class="m-comp" data-pt="Timeouts, observabilidade e testes" data-en="Timeouts, observability and testing">Timeouts, observabilidade e testes</span></span>
-              <span class="m-ato" data-pt="Ato 4" data-en="Act 4">Ato 4</span>
-              <span class="m-abrir" aria-hidden="true"></span>
-            </summary>
-            <div class="m-corpo">
-              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Diagnosticar uma falha que passa por vários serviços." data-en="Diagnose a failure that crosses several services.">Diagnosticar uma falha que passa por vários serviços.</span></p>
-              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Seguir um pedido por logs e métricas e proteger o serviço com timeouts." data-en="Follow a request through logs and metrics and protect the service with timeouts.">Seguir um pedido por logs e métricas e proteger o serviço com timeouts.</span></p>
-            </div>
-          </details>
-        </li>
-        <li class="mundo" data-ato="4" style="--i:11">
-          <details>
-            <summary>
-              <span class="m-num" aria-hidden="true">12</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='m24 5 17 9v20l-17 9-17-9V14z'/><path d='m7 14 17 9 17-9M24 23v20'/></svg>
-              <span class="m-txt"><span class="sr"><span data-pt="Mundo 12: " data-en="World 12: ">Mundo 12: </span></span><h3 class="m-nome" lang="en">Delivery</h3><span class="m-comp" data-pt="Documentação, versionamento e integração" data-en="Documentation, versioning and integration">Documentação, versionamento e integração</span></span>
-              <span class="m-ato" data-pt="Ato 4" data-en="Act 4">Ato 4</span>
-              <span class="m-abrir" aria-hidden="true"></span>
-            </summary>
-            <div class="m-corpo">
-              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Publicar um contrato simulado para outras colônias." data-en="Publish a simulated contract for other colonies.">Publicar um contrato simulado para outras colônias.</span></p>
-              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Documentar e versionar uma API sem quebrar quem já depende dela." data-en="Document and version an API without breaking anyone who already relies on it.">Documentar e versionar uma API sem quebrar quem já depende dela.</span></p>
-            </div>
-          </details>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section id="missao" class="bloco">
-    <div class="wrap">
-      <h2><small><span data-pt="Ciclo de jogo" data-en="Game loop">Ciclo de jogo</span></small><span data-pt="Como funciona uma missão" data-en="How a mission works">Como funciona uma missão</span></h2>
-      <ol class="ciclo"><li class="revela"><span class="c-n">01</span><b data-pt="Observar" data-en="Observe">Observar</b><span data-pt="Receber o contexto e achar o problema." data-en="Get the context and spot the problem.">Receber o contexto e achar o problema.</span></li><li class="revela"><span class="c-n">02</span><b data-pt="Prever" data-en="Predict">Prever</b><span data-pt="Registrar a hipótese ou o resultado esperado." data-en="Write down the hypothesis or expected result.">Registrar a hipótese ou o resultado esperado.</span></li><li class="revela"><span class="c-n">03</span><b data-pt="Construir" data-en="Build">Construir</b><span data-pt="Mexer no contrato, nos dados ou nas regras." data-en="Change the contract, the data or the rules.">Mexer no contrato, nos dados ou nas regras.</span></li><li class="revela"><span class="c-n">04</span><b data-pt="Testar" data-en="Test">Testar</b><span data-pt="Comparar o que aconteceu com os critérios." data-en="Compare what happened with the criteria.">Comparar o que aconteceu com os critérios.</span></li><li class="revela"><span class="c-n">05</span><b data-pt="Refletir" data-en="Reflect">Refletir</b><span data-pt="Explicar o erro, a alternativa e o limite." data-en="Explain the mistake, the alternative and the limit.">Explicar o erro, a alternativa e o limite.</span></li><li class="revela"><span class="c-n">06</span><b data-pt="Transferir" data-en="Transfer">Transferir</b><span data-pt="Resolver um caso novo com menos ajuda." data-en="Solve a new case with less help.">Resolver um caso novo com menos ajuda.</span></li></ol>
-
-      <div class="demo revela">
-        <div class="demo-cab"><span class="demo-tag"><span data-pt="Missão de exemplo" data-en="Sample mission">Missão de exemplo</span></span><h3 data-pt="Pedido duplicado" data-en="Duplicate order">Pedido duplicado</h3></div>
-        <div class="demo-grade">
-          <div class="demo-passo"><h4 data-pt="A situação" data-en="The situation">A situação</h4><p data-pt="Uma estação envia POST /pedidos com a chave de idempotência X. O servidor registra o pedido, mas a resposta se perde no túnel, e o cliente repete a chamada." data-en="A station sends POST /orders with idempotency key X. The server records the order, but the response gets lost in the tunnel, and the client retries the call.">Uma estação envia POST /pedidos com a chave de idempotência X. O servidor registra o pedido, mas a resposta se perde no túnel, e o cliente repete a chamada.</p></div>
-          <div class="demo-passo"><h4 data-pt="O que você faz" data-en="What you do">O que você faz</h4><p data-pt="Você monta o contrato e compara o estoque nos dois cenários: quando a repetição cria um pedido novo e quando devolve o resultado já registrado." data-en="You build the contract and compare the stock in both scenarios: when the retry creates a new order and when it returns the result already recorded.">Você monta o contrato e compara o estoque nos dois cenários: quando a repetição cria um pedido novo e quando devolve o resultado já registrado.</p></div>
-          <div class="demo-passo ok"><h4 data-pt="Como sabe que acertou" data-en="How you know you got it">Como sabe que acertou</h4><p data-pt="Com a mesma chave e o mesmo conteúdo, existe um único pedido efetivo. Mesma chave com conteúdo diferente é um conflito tratado de forma explícita." data-en="With the same key and the same body, there is a single effective order. Same key with a different body is a conflict handled explicitly.">Com a mesma chave e o mesmo conteúdo, existe um único pedido efetivo. Mesma chave com conteúdo diferente é um conflito tratado de forma explícita.</p></div>
-          <div class="demo-passo"><h4 data-pt="E se mudar?" data-en="What if it changes?">E se mudar?</h4><p data-pt="Agora a falha acontece no meio da gravação, e dois reenvios chegam ao mesmo tempo. O estoque precisa continuar consistente." data-en="Now the failure happens halfway through the write, and two retries arrive at the same time. The stock has to stay consistent.">Agora a falha acontece no meio da gravação, e dois reenvios chegam ao mesmo tempo. O estoque precisa continuar consistente.</p></div>
+      <div class="mapa" data-mapa>
+        <div class="mapa-palco" style="--ar:940/690">
+          <div class="mapa-arte" aria-hidden="true"><svg viewBox="0 0 940 690" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<rect x="0" y="42" width="940" height="155" fill="#3a3020"/><rect x="0" y="197" width="940" height="155" fill="#332a1b"/><rect x="0" y="352" width="940" height="155" fill="#2c2417"/><rect x="0" y="507" width="940" height="155" fill="#251f13"/>
+<g fill="#4a3d27" opacity=".55"><circle cx="251" cy="370" r="3" style="animation-delay:-4.3s"/><circle cx="500" cy="218" r="3" style="animation-delay:-0.4s"/><circle cx="421" cy="622" r="6" style="animation-delay:-4.8s"/><circle cx="793" cy="120" r="4" style="animation-delay:-3.1s"/><circle cx="378" cy="343" r="4" style="animation-delay:-5.0s"/><circle cx="278" cy="279" r="3" style="animation-delay:-5.0s"/><circle cx="276" cy="338" r="4" style="animation-delay:-1.0s"/><circle cx="306" cy="441" r="3" style="animation-delay:-5.1s"/><circle cx="355" cy="457" r="4" style="animation-delay:-1.1s"/><circle cx="494" cy="346" r="3" style="animation-delay:-5.7s"/><circle cx="570" cy="367" r="3" style="animation-delay:-5.5s"/><circle cx="596" cy="379" r="4" style="animation-delay:-2.5s"/><circle cx="623" cy="355" r="8" style="animation-delay:-2.7s"/><circle cx="248" cy="372" r="6" style="animation-delay:-4.9s"/><circle cx="54" cy="143" r="3" style="animation-delay:-2.8s"/><circle cx="297" cy="591" r="8" style="animation-delay:-4.2s"/><circle cx="158" cy="260" r="3" style="animation-delay:-2.5s"/><circle cx="217" cy="511" r="6" style="animation-delay:-1.1s"/><circle cx="456" cy="388" r="4" style="animation-delay:-5.4s"/><circle cx="113" cy="123" r="4" style="animation-delay:-1.7s"/><circle cx="606" cy="303" r="3" style="animation-delay:-2.0s"/><circle cx="191" cy="357" r="8" style="animation-delay:-0.2s"/><circle cx="375" cy="144" r="6" style="animation-delay:-4.4s"/><circle cx="344" cy="78" r="6" style="animation-delay:-1.7s"/><circle cx="166" cy="480" r="3" style="animation-delay:-1.8s"/><circle cx="206" cy="514" r="6" style="animation-delay:-0.8s"/><circle cx="400" cy="222" r="6" style="animation-delay:-3.4s"/><circle cx="382" cy="105" r="8" style="animation-delay:-1.0s"/><circle cx="381" cy="357" r="3" style="animation-delay:-2.6s"/><circle cx="222" cy="494" r="4" style="animation-delay:-0.7s"/><circle cx="73" cy="116" r="4" style="animation-delay:-3.6s"/><circle cx="163" cy="101" r="8" style="animation-delay:-3.5s"/><circle cx="339" cy="96" r="3" style="animation-delay:-5.0s"/><circle cx="309" cy="479" r="4" style="animation-delay:-2.9s"/><circle cx="257" cy="509" r="8" style="animation-delay:-3.0s"/><circle cx="234" cy="491" r="8" style="animation-delay:-1.5s"/><circle cx="448" cy="280" r="8" style="animation-delay:-1.1s"/><circle cx="47" cy="320" r="6" style="animation-delay:-1.5s"/><circle cx="223" cy="297" r="8" style="animation-delay:-5.2s"/><circle cx="155" cy="392" r="3" style="animation-delay:-5.3s"/></g>
+<g class="an-raizes" fill="none" stroke="#5a4a30" stroke-width="4" stroke-linecap="round"><path d="M190 0 C200 60 170 110 184 170 M400 0 C290 40 320 70 308 120 M560 0 C570 50 540 90 552 150 M760 0 C750 50 780 90 770 140"/></g>
+<g fill="#1a160d" stroke="#5a4a30" stroke-width="2"><ellipse cx="270" cy="120" rx="62" ry="40"/><ellipse cx="530" cy="132" rx="62" ry="40"/><ellipse cx="790" cy="120" rx="62" ry="40"/><ellipse cx="790" cy="275" rx="62" ry="40"/><ellipse cx="530" cy="287" rx="62" ry="40"/><ellipse cx="270" cy="275" rx="62" ry="40"/><ellipse cx="270" cy="430" rx="62" ry="40"/><ellipse cx="530" cy="442" rx="62" ry="40"/><ellipse cx="790" cy="430" rx="62" ry="40"/><ellipse cx="790" cy="585" rx="62" ry="40"/><ellipse cx="530" cy="597" rx="62" ry="40"/><ellipse cx="270" cy="585" rx="62" ry="40"/></g>
+<path d="M270 120 C335 123 400 132 530 132 C660 132 725 84 790 120 C855 156 855 233 790 275 C725 317 660 287 530 287 C400 287 335 239 270 275 C205 311 205 388 270 430 C335 472 400 442 530 442 C660 442 725 394 790 430 C855 466 855 543 790 585 C725 627 660 597 530 597 C400 597 335 588 270 585" fill="none" stroke="#1a160d" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div>
+          <svg class="trilha" viewBox="0 0 940 690" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path class="t-base" d="M270 120 C335 123 400 132 530 132 C660 132 725 84 790 120 C855 156 855 233 790 275 C725 317 660 287 530 287 C400 287 335 239 270 275 C205 311 205 388 270 430 C335 472 400 442 530 442 C660 442 725 394 790 430 C855 466 855 543 790 585 C725 627 660 597 530 597 C400 597 335 588 270 585"/><path class="t-luz" d="M270 120 C335 123 400 132 530 132 C660 132 725 84 790 120 C855 156 855 233 790 275 C725 317 660 287 530 287 C400 287 335 239 270 275 C205 311 205 388 270 430 C335 472 400 442 530 442 C660 442 725 394 790 430 C855 466 855 543 790 585 C725 627 660 597 530 597 C400 597 335 588 270 585" pathLength="1"/><circle class="pulso" r="7" style="offset-path:path('M270 120 C335 123 400 132 530 132 C660 132 725 84 790 120 C855 156 855 233 790 275 C725 317 660 287 530 287 C400 287 335 239 270 275 C205 311 205 388 270 430 C335 472 400 442 530 442 C660 442 725 394 790 430 C855 466 855 543 790 585 C725 627 660 597 530 597 C400 597 335 588 270 585');animation-delay:0.0s"/><circle class="pulso" r="7" style="offset-path:path('M270 120 C335 123 400 132 530 132 C660 132 725 84 790 120 C855 156 855 233 790 275 C725 317 660 287 530 287 C400 287 335 239 270 275 C205 311 205 388 270 430 C335 472 400 442 530 442 C660 442 725 394 790 430 C855 466 855 543 790 585 C725 627 660 597 530 597 C400 597 335 588 270 585');animation-delay:-2.2s"/><circle class="pulso" r="7" style="offset-path:path('M270 120 C335 123 400 132 530 132 C660 132 725 84 790 120 C855 156 855 233 790 275 C725 317 660 287 530 287 C400 287 335 239 270 275 C205 311 205 388 270 430 C335 472 400 442 530 442 C660 442 725 394 790 430 C855 466 855 543 790 585 C725 627 660 597 530 597 C400 597 335 588 270 585');animation-delay:-4.4s"/><circle class="pulso" r="7" style="offset-path:path('M270 120 C335 123 400 132 530 132 C660 132 725 84 790 120 C855 156 855 233 790 275 C725 317 660 287 530 287 C400 287 335 239 270 275 C205 311 205 388 270 430 C335 472 400 442 530 442 C660 442 725 394 790 430 C855 466 855 543 790 585 C725 627 660 597 530 597 C400 597 335 588 270 585');animation-delay:-6.6s"/></svg>
+          <ul class="atos-rot" aria-hidden="true"><li class="ato-rot" style="left:9.79%;top:17.39%"><b><span data-pt="Galeria 1" data-en="Gallery 1">Galeria 1</span></b><span class="ato-nome" data-pt="Reconhecer" data-en="Recognise">Reconhecer</span></li><li class="ato-rot" style="left:9.79%;top:39.86%"><b><span data-pt="Galeria 2" data-en="Gallery 2">Galeria 2</span></b><span class="ato-nome" data-pt="Construir" data-en="Build">Construir</span></li><li class="ato-rot" style="left:9.79%;top:62.32%"><b><span data-pt="Galeria 3" data-en="Gallery 3">Galeria 3</span></b><span class="ato-nome" data-pt="Diagnosticar" data-en="Diagnose">Diagnosticar</span></li><li class="ato-rot" style="left:9.79%;top:84.78%"><b><span data-pt="Galeria 4" data-en="Gallery 4">Galeria 4</span></b><span class="ato-nome" data-pt="Entregar" data-en="Deliver">Entregar</span></li></ul>
+          <ol class="nos" aria-label="Mundos" data-aria-pt="Mundos" data-aria-en="Worlds">
+          <li class="no-li" data-ato="1" style="--x:28.72%;--y:17.39%;--i:0">
+            <p class="no-ato"><span data-pt="Galeria 1 · Reconhecer" data-en="Gallery 1 · Recognise">Galeria 1 · Reconhecer</span></p>
+            <button type="button" class="no" data-mundo="1" aria-controls="placa" aria-pressed="true">
+              <span class="no-n" aria-hidden="true">01</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M8 17h28M30 11l6 6-6 6'/><path d='M40 31H12M18 25l-6 6 6 6'/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 1: " data-en="World 1: ">Mundo 1: </span></span><span lang="en">Requests</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="1" style="--x:56.38%;--y:19.13%;--i:1">
+            
+            <button type="button" class="no" data-mundo="2" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">02</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M12 6h17l9 9v27H12z'/><path d='M29 6v9h9M18 24h14M18 30h14M18 36h9'/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 2: " data-en="World 2: ">Mundo 2: </span></span><span lang="en">Contracts</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="1" style="--x:84.04%;--y:17.39%;--i:2">
+            
+            <button type="button" class="no" data-mundo="3" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">03</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M24 6 39 12v10c0 10-7 17-15 20C16 39 9 32 9 22V12z'/><path d='m17 23 5 5 9-10'/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 3: " data-en="World 3: ">Mundo 3: </span></span><span lang="en">Validation</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="2" style="--x:84.04%;--y:39.86%;--i:3">
+            <p class="no-ato"><span data-pt="Galeria 2 · Construir" data-en="Gallery 2 · Build">Galeria 2 · Construir</span></p>
+            <button type="button" class="no" data-mundo="4" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">04</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx='24' cy='12' rx='14' ry='5'/><path d='M10 12v24c0 3 6 5 14 5s14-2 14-5V12M10 24c0 3 6 5 14 5s14-2 14-5'/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 4: " data-en="World 4: ">Mundo 4: </span></span><span lang="en">Storage</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="2" style="--x:56.38%;--y:41.59%;--i:4">
+            
+            <button type="button" class="no" data-mundo="5" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">05</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x='9' y='10' width='30' height='32' rx='4'/><path d='M19 6h10v6H19z'/><circle cx='24' cy='23' r='5'/><path d='M16 36c1-5 15-5 16 0'/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 5: " data-en="World 5: ">Mundo 5: </span></span><span lang="en">Identity</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="2" style="--x:28.72%;--y:39.86%;--i:5">
+            
+            <button type="button" class="no" data-mundo="6" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">06</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='m24 6 18 9-18 9-18-9z'/><path d='m6 24 18 9 18-9M6 33l18 9 18-9'/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 6: " data-en="World 6: ">Mundo 6: </span></span><span lang="en">Architecture</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="3" style="--x:28.72%;--y:62.32%;--i:6">
+            <p class="no-ato"><span data-pt="Galeria 3 · Diagnosticar" data-en="Gallery 3 · Diagnose">Galeria 3 · Diagnosticar</span></p>
+            <button type="button" class="no" data-mundo="7" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">07</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M27 4 10 27h12l-3 17 19-25H26z'/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 7: " data-en="World 7: ">Mundo 7: </span></span><span lang="en">Performance</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="3" style="--x:56.38%;--y:64.06%;--i:7">
+            
+            <button type="button" class="no" data-mundo="8" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">08</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x='6' y='16' width='8' height='16' rx='2'/><rect x='18' y='16' width='8' height='16' rx='2'/><rect x='30' y='16' width='8' height='16' rx='2'/><path d='M42 24h-1M2 24h1'/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 8: " data-en="World 8: ">Mundo 8: </span></span><span lang="en">Async</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="3" style="--x:84.04%;--y:62.32%;--i:8">
+            
+            <button type="button" class="no" data-mundo="9" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">09</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M14 34V22a10 10 0 0 1 20 0v12l4 4H10z'/><path d='M20 42a4 4 0 0 0 8 0M24 8V6'/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 9: " data-en="World 9: ">Mundo 9: </span></span><span lang="en">Events</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="4" style="--x:84.04%;--y:84.78%;--i:9">
+            <p class="no-ato"><span data-pt="Galeria 4 · Entregar" data-en="Gallery 4 · Deliver">Galeria 4 · Entregar</span></p>
+            <button type="button" class="no" data-mundo="10" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">10</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M24 42V26M24 26 12 12M24 26l12-14'/><path d='M7 14l5-2 1 5M41 14l-5-2-1 5'/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 10: " data-en="World 10: ">Mundo 10: </span></span><span lang="en">Alternatives</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="4" style="--x:56.38%;--y:86.52%;--i:10">
+            
+            <button type="button" class="no" data-mundo="11" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">11</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M4 26h9l4-10 6 18 5-14 4 6h12'/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 11: " data-en="World 11: ">Mundo 11: </span></span><span lang="en">Resilience</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="4" style="--x:28.72%;--y:84.78%;--i:11">
+            
+            <button type="button" class="no" data-mundo="12" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">12</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='m24 5 17 9v20l-17 9-17-9V14z'/><path d='m7 14 17 9 17-9M24 23v20'/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 12: " data-en="World 12: ">Mundo 12: </span></span><span lang="en">Delivery</span></span>
+            </button>
+          </li>
+          </ol>
         </div>
-        <svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<g class="env e1" transform="translate(28 40) rotate(-6)"><rect width="110" height="72" rx="8" fill="#f6eedb" stroke="#2a2416" stroke-width="4"/><path d="M4 6 55 42 106 6" fill="none" stroke="#2a2416" stroke-width="3"/><rect x="62" y="48" width="40" height="18" rx="4" fill="#e7b04a"/><text x="82" y="61" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#2a2416">key X</text></g>
-<g class="env e2" transform="translate(110 86) rotate(5)"><rect width="110" height="72" rx="8" fill="#f6eedb" stroke="#2a2416" stroke-width="4" opacity=".92"/><path d="M4 6 55 42 106 6" fill="none" stroke="#2a2416" stroke-width="3"/><rect x="62" y="48" width="40" height="18" rx="4" fill="#e7b04a"/><text x="82" y="61" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#2a2416">key X</text></g>
-<g class="selo" transform="translate(212 52)"><circle r="24" fill="#7fc8a9" stroke="#2a2416" stroke-width="4"/><path d="m-10 0 7 7 13-14" fill="none" stroke="#2a2416" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
-</svg>
+        <div class="placa" id="placa" aria-live="polite">
+          <div class="placa-guia" aria-hidden="true"><div class="guia"><svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M44 18c2-8 8-12 14-13M36 18c-1-8 2-13 8-16" fill="none" stroke="#2a2416" stroke-width="3.5" stroke-linecap="round"/><circle cx="58" cy="5" r="4" fill="#7fc8a9" stroke="#2a2416" stroke-width="2.5"/><circle cx="44" cy="3" r="4" fill="#7fc8a9" stroke="#2a2416" stroke-width="2.5"/><circle cx="40" cy="44" r="26" fill="#e7b04a" stroke="#2a2416" stroke-width="4"/><path d="M17 33c6-14 40-16 46 0l1 5H16z" fill="#7fc8a9" stroke="#2a2416" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="31" cy="47" rx="6" ry="7" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/><ellipse cx="49" cy="47" rx="6" ry="7" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/><circle cx="32" cy="48" r="3" fill="#2a2416"/><circle cx="50" cy="48" r="3" fill="#2a2416"/><path d="M33 60c4 3 10 3 14 0" fill="none" stroke="#2a2416" stroke-width="3" stroke-linecap="round"/></svg></div><p class="balao"><span data-balao>01</span> / 12</p></div>
+          
+          <article class="m-det" id="mundo-01" data-mundo="1" aria-labelledby="mt-1">
+            <p class="m-ato"><span data-pt="Galeria 1 · Reconhecer" data-en="Gallery 1 · Recognise">Galeria 1 · Reconhecer</span></p>
+            <h3 id="mt-1"><span class="m-num"><span data-pt="Mundo 01" data-en="World 01">Mundo 01</span></span> <span lang="en">Requests</span></h3>
+            <p class="m-comp" data-pt="Cliente, servidor, HTTP, métodos e status" data-en="Client, server, HTTP, methods and status codes">Cliente, servidor, HTTP, métodos e status</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Interpretar pedidos e respostas que chegam à colônia." data-en="Read the requests and responses reaching the colony.">Interpretar pedidos e respostas que chegam à colônia.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Dizer o que um pedido HTTP pede e o que o código de status responde." data-en="Say what an HTTP request asks for and what its status code answers.">Dizer o que um pedido HTTP pede e o que o código de status responde.</span></p>
+          </article>
+          <article class="m-det" id="mundo-02" data-mundo="2" aria-labelledby="mt-2">
+            <p class="m-ato"><span data-pt="Galeria 1 · Reconhecer" data-en="Gallery 1 · Recognise">Galeria 1 · Reconhecer</span></p>
+            <h3 id="mt-2"><span class="m-num"><span data-pt="Mundo 02" data-en="World 02">Mundo 02</span></span> <span lang="en">Contracts</span></h3>
+            <p class="m-comp" data-pt="Recursos, REST, JSON e contratos" data-en="Resources, REST, JSON and contracts">Recursos, REST, JSON e contratos</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Definir rotas e representações para o estoque da colônia." data-en="Define routes and representations for the colony&#x27;s stock.">Definir rotas e representações para o estoque da colônia.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Desenhar rotas e respostas JSON que outra pessoa entende sem perguntar." data-en="Design routes and JSON responses someone else understands without asking.">Desenhar rotas e respostas JSON que outra pessoa entende sem perguntar.</span></p>
+          </article>
+          <article class="m-det" id="mundo-03" data-mundo="3" aria-labelledby="mt-3">
+            <p class="m-ato"><span data-pt="Galeria 1 · Reconhecer" data-en="Gallery 1 · Recognise">Galeria 1 · Reconhecer</span></p>
+            <h3 id="mt-3"><span class="m-num"><span data-pt="Mundo 03" data-en="World 03">Mundo 03</span></span> <span lang="en">Validation</span></h3>
+            <p class="m-comp" data-pt="Esquemas, erros, paginação e filtros" data-en="Schemas, errors, pagination and filters">Esquemas, erros, paginação e filtros</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Rejeitar entrada inválida com um retorno que ajude a corrigir." data-en="Reject invalid input with feedback that helps fix it.">Rejeitar entrada inválida com um retorno que ajude a corrigir.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Validar dados na entrada e responder erros úteis, com paginação e filtros." data-en="Validate data on the way in and return useful errors, with pagination and filters.">Validar dados na entrada e responder erros úteis, com paginação e filtros.</span></p>
+          </article>
+          <article class="m-det" id="mundo-04" data-mundo="4" aria-labelledby="mt-4">
+            <p class="m-ato"><span data-pt="Galeria 2 · Construir" data-en="Gallery 2 · Build">Galeria 2 · Construir</span></p>
+            <h3 id="mt-4"><span class="m-num"><span data-pt="Mundo 04" data-en="World 04">Mundo 04</span></span> <span lang="en">Storage</span></h3>
+            <p class="m-comp" data-pt="Persistência, transações e idempotência" data-en="Persistence, transactions and idempotency">Persistência, transações e idempotência</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Evitar pedidos duplicados quando o cliente repete a chamada." data-en="Avoid duplicate orders when the client retries the call.">Evitar pedidos duplicados quando o cliente repete a chamada.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Guardar dados com transações e tornar uma operação segura para repetir." data-en="Store data with transactions and make an operation safe to retry.">Guardar dados com transações e tornar uma operação segura para repetir.</span></p>
+          </article>
+          <article class="m-det" id="mundo-05" data-mundo="5" aria-labelledby="mt-5">
+            <p class="m-ato"><span data-pt="Galeria 2 · Construir" data-en="Gallery 2 · Build">Galeria 2 · Construir</span></p>
+            <h3 id="mt-5"><span class="m-num"><span data-pt="Mundo 05" data-en="World 05">Mundo 05</span></span> <span lang="en">Identity</span></h3>
+            <p class="m-comp" data-pt="Autenticação, autorização e escopos" data-en="Authentication, authorisation and scopes">Autenticação, autorização e escopos</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Restringir o acesso a recursos de cada setor." data-en="Restrict access to each sector&#x27;s resources.">Restringir o acesso a recursos de cada setor.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Separar quem você é do que você pode fazer, e conferir isso no servidor." data-en="Separate who you are from what you may do, and check it on the server.">Separar quem você é do que você pode fazer, e conferir isso no servidor.</span></p>
+          </article>
+          <article class="m-det" id="mundo-06" data-mundo="6" aria-labelledby="mt-6">
+            <p class="m-ato"><span data-pt="Galeria 2 · Construir" data-en="Gallery 2 · Build">Galeria 2 · Construir</span></p>
+            <h3 id="mt-6"><span class="m-num"><span data-pt="Mundo 06" data-en="World 06">Mundo 06</span></span> <span lang="en">Architecture</span></h3>
+            <p class="m-comp" data-pt="Camadas, domínio e dependências" data-en="Layers, domain and dependencies">Camadas, domínio e dependências</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Separar a regra de negócio do transporte HTTP." data-en="Separate business rules from HTTP transport.">Separar a regra de negócio do transporte HTTP.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Organizar um serviço em camadas que dá para testar e trocar por partes." data-en="Organise a service into layers you can test and swap piece by piece.">Organizar um serviço em camadas que dá para testar e trocar por partes.</span></p>
+          </article>
+          <article class="m-det" id="mundo-07" data-mundo="7" aria-labelledby="mt-7">
+            <p class="m-ato"><span data-pt="Galeria 3 · Diagnosticar" data-en="Gallery 3 · Diagnose">Galeria 3 · Diagnosticar</span></p>
+            <h3 id="mt-7"><span class="m-num"><span data-pt="Mundo 07" data-en="World 07">Mundo 07</span></span> <span lang="en">Performance</span></h3>
+            <p class="m-comp" data-pt="Cache, limites e invalidação" data-en="Caching, limits and invalidation">Cache, limites e invalidação</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Reduzir chamadas sem servir dado desatualizado." data-en="Cut calls without serving stale data.">Reduzir chamadas sem servir dado desatualizado.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Usar cache e limites de uso sabendo quando o dado guardado deixa de valer." data-en="Use caching and rate limits knowing when stored data stops being valid.">Usar cache e limites de uso sabendo quando o dado guardado deixa de valer.</span></p>
+          </article>
+          <article class="m-det" id="mundo-08" data-mundo="8" aria-labelledby="mt-8">
+            <p class="m-ato"><span data-pt="Galeria 3 · Diagnosticar" data-en="Gallery 3 · Diagnose">Galeria 3 · Diagnosticar</span></p>
+            <h3 id="mt-8"><span class="m-num"><span data-pt="Mundo 08" data-en="World 08">Mundo 08</span></span> <span lang="en">Async</span></h3>
+            <p class="m-comp" data-pt="Filas, jobs, novas tentativas e dead letter" data-en="Queues, jobs, retries and dead letters">Filas, jobs, novas tentativas e dead letter</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Processar solicitações em segundo plano sem perder nenhuma." data-en="Process requests in the background without losing any.">Processar solicitações em segundo plano sem perder nenhuma.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez." data-en="Build async work with retries and a place for what failed for good.">Montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez.</span></p>
+          </article>
+          <article class="m-det" id="mundo-09" data-mundo="9" aria-labelledby="mt-9">
+            <p class="m-ato"><span data-pt="Galeria 3 · Diagnosticar" data-en="Gallery 3 · Diagnose">Galeria 3 · Diagnosticar</span></p>
+            <h3 id="mt-9"><span class="m-num"><span data-pt="Mundo 09" data-en="World 09">Mundo 09</span></span> <span lang="en">Events</span></h3>
+            <p class="m-comp" data-pt="Webhooks, assinatura e deduplicação" data-en="Webhooks, signatures and deduplication">Webhooks, assinatura e deduplicação</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Receber eventos de parceiros de forma confiável." data-en="Receive partner events reliably.">Receber eventos de parceiros de forma confiável.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Conferir a assinatura de um webhook e ignorar o mesmo evento repetido." data-en="Check a webhook&#x27;s signature and ignore the same event delivered twice.">Conferir a assinatura de um webhook e ignorar o mesmo evento repetido.</span></p>
+          </article>
+          <article class="m-det" id="mundo-10" data-mundo="10" aria-labelledby="mt-10">
+            <p class="m-ato"><span data-pt="Galeria 4 · Entregar" data-en="Gallery 4 · Deliver">Galeria 4 · Entregar</span></p>
+            <h3 id="mt-10"><span class="m-num"><span data-pt="Mundo 10" data-en="World 10">Mundo 10</span></span> <span lang="en">Alternatives</span></h3>
+            <p class="m-comp" data-pt="GraphQL, contratos e trade-offs" data-en="GraphQL, contracts and trade-offs">GraphQL, contratos e trade-offs</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Escolher o tipo de interface pela necessidade de quem usa." data-en="Choose the kind of interface by what its users need.">Escolher o tipo de interface pela necessidade de quem usa.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Comparar REST e GraphQL e defender uma escolha com custos e ganhos." data-en="Compare REST and GraphQL and defend a choice with its costs and gains.">Comparar REST e GraphQL e defender uma escolha com custos e ganhos.</span></p>
+          </article>
+          <article class="m-det" id="mundo-11" data-mundo="11" aria-labelledby="mt-11">
+            <p class="m-ato"><span data-pt="Galeria 4 · Entregar" data-en="Gallery 4 · Deliver">Galeria 4 · Entregar</span></p>
+            <h3 id="mt-11"><span class="m-num"><span data-pt="Mundo 11" data-en="World 11">Mundo 11</span></span> <span lang="en">Resilience</span></h3>
+            <p class="m-comp" data-pt="Timeouts, observabilidade e testes" data-en="Timeouts, observability and testing">Timeouts, observabilidade e testes</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Diagnosticar uma falha que passa por vários serviços." data-en="Diagnose a failure that crosses several services.">Diagnosticar uma falha que passa por vários serviços.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Seguir um pedido por logs e métricas e proteger o serviço com timeouts." data-en="Follow a request through logs and metrics and protect the service with timeouts.">Seguir um pedido por logs e métricas e proteger o serviço com timeouts.</span></p>
+          </article>
+          <article class="m-det" id="mundo-12" data-mundo="12" aria-labelledby="mt-12">
+            <p class="m-ato"><span data-pt="Galeria 4 · Entregar" data-en="Gallery 4 · Deliver">Galeria 4 · Entregar</span></p>
+            <h3 id="mt-12"><span class="m-num"><span data-pt="Mundo 12" data-en="World 12">Mundo 12</span></span> <span lang="en">Delivery</span></h3>
+            <p class="m-comp" data-pt="Documentação, versionamento e integração" data-en="Documentation, versioning and integration">Documentação, versionamento e integração</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Publicar um contrato simulado para outras colônias." data-en="Publish a simulated contract for other colonies.">Publicar um contrato simulado para outras colônias.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Documentar e versionar uma API sem quebrar quem já depende dela." data-en="Document and version an API without breaking anyone who already relies on it.">Documentar e versionar uma API sem quebrar quem já depende dela.</span></p>
+          </article>
+          <div class="placa-nav">
+            <button type="button" class="btn" data-passo="-1"><span data-pt="← Anterior" data-en="← Previous">← Anterior</span></button>
+            <button type="button" class="btn primario" data-passo="1"><span data-pt="Próximo →" data-en="Next →">Próximo →</span></button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="personagens" class="bloco">
+  <section id="missao" class="faixa f2">
+    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 34 L60 30 L110 40 L170 26 L240 38 L310 28 L380 42 L450 30 L520 36 L600 24 L680 40 L760 30 L840 38 L920 26 L1000 40 L1080 30 L1160 36 L1240 26 L1320 40 L1400 30 L1440 34 V80 H0Z"/></svg>
     <div class="wrap">
-      <h2><small><span data-pt="Personagens" data-en="Characters">Personagens</span></small><span data-pt="Quem está com você na colônia" data-en="Who is with you in the colony">Quem está com você na colônia</span></h2>
-      <ul class="pers"><li class="revela" style="--c:#e7b04a">
-          <div class="p-rosto"><svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M44 18c2-8 8-12 14-13M36 18c-1-8 2-13 8-16" fill="none" stroke="#2a2416" stroke-width="3.5" stroke-linecap="round"/><circle cx="58" cy="5" r="4" fill="#7fc8a9" stroke="#2a2416" stroke-width="2.5"/><circle cx="44" cy="3" r="4" fill="#7fc8a9" stroke="#2a2416" stroke-width="2.5"/><circle cx="40" cy="44" r="26" fill="#e7b04a" stroke="#2a2416" stroke-width="4"/><path d="M17 33c6-14 40-16 46 0l1 5H16z" fill="#7fc8a9" stroke="#2a2416" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="31" cy="47" rx="6" ry="7" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/><ellipse cx="49" cy="47" rx="6" ry="7" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/><circle cx="32" cy="48" r="3" fill="#2a2416"/><circle cx="50" cy="48" r="3" fill="#2a2416"/><path d="M33 60c4 3 10 3 14 0" fill="none" stroke="#2a2416" stroke-width="3" stroke-linecap="round"/></svg></div>
-          <h3>Ada</h3><p class="p-papel" data-pt="Guia · formiga engenheira" data-en="Guide · engineer ant">Guia · formiga engenheira</p><p data-pt="Conhece cada túnel da colônia Atlas. Orienta, faz boas perguntas e mostra o mapa dos serviços, mas nunca resolve o desafio por você." data-en="Knows every tunnel of the Atlas colony. She guides, asks good questions and shows the service map, but never solves the challenge for you.">Conhece cada túnel da colônia Atlas. Orienta, faz boas perguntas e mostra o mapa dos serviços, mas nunca resolve o desafio por você.</p>
-        </li><li class="revela" style="--c:#7fc8a9">
-          <div class="p-rosto"><svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M34 22c-6-8-6-14-2-19M46 22c6-8 8-14 4-19" fill="none" stroke="#2a2416" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="46" r="24" fill="#c98b3a" stroke="#2a2416" stroke-width="4"/><ellipse cx="31" cy="46" rx="7" ry="8" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/><ellipse cx="49" cy="46" rx="7" ry="8" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/><circle cx="33" cy="48" r="3.5" fill="#2a2416"/><circle cx="51" cy="48" r="3.5" fill="#2a2416"/><ellipse cx="40" cy="61" rx="5" ry="3.5" fill="#2a2416"/><path d="M58 22h10v10H58z" fill="#f6eedb" stroke="#2a2416" stroke-width="2.5" transform="rotate(12 63 27)"/><text x="63" y="31" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#2a2416" transform="rotate(12 63 27)">?</text></svg></div>
-          <h3>Tico</h3><p class="p-papel" data-pt="Aprendiz · operário novo" data-en="Apprentice · new worker">Aprendiz · operário novo</p><p data-pt="Chega com hipóteses pela metade e muita vontade. Os erros dele viram ponto de partida para você explicar o que faltou." data-en="Shows up with half-formed hypotheses and lots of energy. His mistakes become the starting point for you to explain what was missing.">Chega com hipóteses pela metade e muita vontade. Os erros dele viram ponto de partida para você explicar o que faltou.</p>
-        </li><li class="revela" style="--c:#d98a5f">
-          <div class="p-rosto"><svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M30 24c-8-6-14-6-18-2M50 24c8-6 14-6 18-2" fill="none" stroke="#2a2416" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="46" r="25" fill="#b8742f" stroke="#2a2416" stroke-width="4"/><circle cx="30" cy="45" r="8" fill="none" stroke="#2a2416" stroke-width="3"/><circle cx="50" cy="45" r="8" fill="none" stroke="#2a2416" stroke-width="3"/><path d="M38 45h4" stroke="#2a2416" stroke-width="3"/><circle cx="30" cy="46" r="3" fill="#2a2416"/><circle cx="50" cy="46" r="3" fill="#2a2416"/><path d="M33 61h14" stroke="#2a2416" stroke-width="3" stroke-linecap="round"/><path d="M24 33c4-3 9-3 12 0M44 33c4-3 9-3 12 0" fill="none" stroke="#f6eedb" stroke-width="3" stroke-linecap="round"/></svg></div>
-          <h3>Dona Ruth</h3><p class="p-papel" data-pt="Mentora de campo" data-en="Field mentor">Mentora de campo</p><p data-pt="Cuida da operação da colônia há anos e questiona todo resultado: funciona com dois pedidos ao mesmo tempo? E se o túnel cair?" data-en="Has run the colony&#x27;s operations for years and questions every result: does it work with two requests at once? What if the tunnel goes down?">Cuida da operação da colônia há anos e questiona todo resultado: funciona com dois pedidos ao mesmo tempo? E se o túnel cair?</p>
-        </li></ul>
+      <h2><small><span data-pt="Ciclo de jogo" data-en="Game loop">Ciclo de jogo</span></small><span data-pt="Como funciona uma missão" data-en="How a mission works">Como funciona uma missão</span></h2>
+      <div class="ciclo-wrap"><svg class="ciclo-linha" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M8.3 30 25.0 70 41.7 30 58.3 70 75.0 30 91.7 70"/></svg><ol class="ciclo" style="--passos:6"><li class="revela"><span class="c-n">01</span><b data-pt="Observar" data-en="Observe">Observar</b><span data-pt="Receber o contexto e achar o problema." data-en="Get the context and spot the problem.">Receber o contexto e achar o problema.</span></li><li class="revela"><span class="c-n">02</span><b data-pt="Prever" data-en="Predict">Prever</b><span data-pt="Registrar a hipótese ou o resultado esperado." data-en="Write down the hypothesis or expected result.">Registrar a hipótese ou o resultado esperado.</span></li><li class="revela"><span class="c-n">03</span><b data-pt="Construir" data-en="Build">Construir</b><span data-pt="Mexer no contrato, nos dados ou nas regras." data-en="Change the contract, the data or the rules.">Mexer no contrato, nos dados ou nas regras.</span></li><li class="revela"><span class="c-n">04</span><b data-pt="Testar" data-en="Test">Testar</b><span data-pt="Comparar o que aconteceu com os critérios." data-en="Compare what happened with the criteria.">Comparar o que aconteceu com os critérios.</span></li><li class="revela"><span class="c-n">05</span><b data-pt="Refletir" data-en="Reflect">Refletir</b><span data-pt="Explicar o erro, a alternativa e o limite." data-en="Explain the mistake, the alternative and the limit.">Explicar o erro, a alternativa e o limite.</span></li><li class="revela"><span class="c-n">06</span><b data-pt="Transferir" data-en="Transfer">Transferir</b><span data-pt="Resolver um caso novo com menos ajuda." data-en="Solve a new case with less help.">Resolver um caso novo com menos ajuda.</span></li></ol></div>
+
+      <div class="demo revela">
+        <div class="demo-arte"><svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<g class="env e1" transform="translate(28 40) rotate(-6)"><rect width="110" height="72" rx="8" fill="#f6eedb" stroke="#2a2416" stroke-width="4"/><path d="M4 6 55 42 106 6" fill="none" stroke="#2a2416" stroke-width="3"/><rect x="62" y="48" width="40" height="18" rx="4" fill="#e7b04a"/><text x="82" y="61" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#2a2416">key X</text></g>
+<g class="env e2" transform="translate(110 86) rotate(5)"><rect width="110" height="72" rx="8" fill="#f6eedb" stroke="#2a2416" stroke-width="4" opacity=".92"/><path d="M4 6 55 42 106 6" fill="none" stroke="#2a2416" stroke-width="3"/><rect x="62" y="48" width="40" height="18" rx="4" fill="#e7b04a"/><text x="82" y="61" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#2a2416">key X</text></g>
+<g class="selo" transform="translate(212 52)"><circle r="24" fill="#7fc8a9" stroke="#2a2416" stroke-width="4"/><path d="m-10 0 7 7 13-14" fill="none" stroke="#2a2416" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg></div>
+        <div class="demo-txt">
+          <p class="demo-tag"><span data-pt="Missão de exemplo" data-en="Sample mission">Missão de exemplo</span></p>
+          <h3 data-pt="Pedido duplicado" data-en="Duplicate order">Pedido duplicado</h3>
+          <ol class="demo-linha">
+            <li><h4 data-pt="A situação" data-en="The situation">A situação</h4><p data-pt="Uma estação envia POST /pedidos com a chave de idempotência X. O servidor registra o pedido, mas a resposta se perde no túnel, e o cliente repete a chamada." data-en="A station sends POST /orders with idempotency key X. The server records the order, but the response gets lost in the tunnel, and the client retries the call.">Uma estação envia POST /pedidos com a chave de idempotência X. O servidor registra o pedido, mas a resposta se perde no túnel, e o cliente repete a chamada.</p></li>
+            <li><h4 data-pt="O que você faz" data-en="What you do">O que você faz</h4><p data-pt="Você monta o contrato e compara o estoque nos dois cenários: quando a repetição cria um pedido novo e quando devolve o resultado já registrado." data-en="You build the contract and compare the stock in both scenarios: when the retry creates a new order and when it returns the result already recorded.">Você monta o contrato e compara o estoque nos dois cenários: quando a repetição cria um pedido novo e quando devolve o resultado já registrado.</p></li>
+            <li class="ok"><h4 data-pt="Como sabe que acertou" data-en="How you know you got it">Como sabe que acertou</h4><p data-pt="Com a mesma chave e o mesmo conteúdo, existe um único pedido efetivo. Mesma chave com conteúdo diferente é um conflito tratado de forma explícita." data-en="With the same key and the same body, there is a single effective order. Same key with a different body is a conflict handled explicitly.">Com a mesma chave e o mesmo conteúdo, existe um único pedido efetivo. Mesma chave com conteúdo diferente é um conflito tratado de forma explícita.</p></li>
+            <li><h4 data-pt="E se mudar?" data-en="What if it changes?">E se mudar?</h4><p data-pt="Agora a falha acontece no meio da gravação, e dois reenvios chegam ao mesmo tempo. O estoque precisa continuar consistente." data-en="Now the failure happens halfway through the write, and two retries arrive at the same time. The stock has to stay consistent.">Agora a falha acontece no meio da gravação, e dois reenvios chegam ao mesmo tempo. O estoque precisa continuar consistente.</p></li>
+          </ol>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section id="projeto" class="bloco">
+  <section id="personagens" class="faixa f0">
+    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 34 L60 30 L110 40 L170 26 L240 38 L310 28 L380 42 L450 30 L520 36 L600 24 L680 40 L760 30 L840 38 L920 26 L1000 40 L1080 30 L1160 36 L1240 26 L1320 40 L1400 30 L1440 34 V80 H0Z"/></svg>
+    <div class="wrap">
+      <h2><small><span data-pt="Personagens" data-en="Characters">Personagens</span></small><span data-pt="Quem está com você na colônia" data-en="Who is with you in the colony">Quem está com você na colônia</span></h2>
+      <div class="palco">
+        <div class="palco-arte" aria-hidden="true"><svg viewBox="0 0 1600 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
+<path d="M0 170 C300 150 600 190 900 170 S1400 150 1600 172 V300 H0z" fill="#3a3020"/>
+<path d="M0 220 C400 200 800 236 1200 214 S1500 210 1600 220 V300 H0z" fill="#2c2417"/>
+<g fill="#4a3d27"><circle cx="200" cy="250" r="6"/><circle cx="520" cy="270" r="4"/><circle cx="980" cy="256" r="7"/><circle cx="1380" cy="262" r="5"/></g>
+</svg></div>
+        <ul class="pers"><li class="revela" style="--c:#e7b04a">
+          <div class="p-rosto"><svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M44 18c2-8 8-12 14-13M36 18c-1-8 2-13 8-16" fill="none" stroke="#2a2416" stroke-width="3.5" stroke-linecap="round"/><circle cx="58" cy="5" r="4" fill="#7fc8a9" stroke="#2a2416" stroke-width="2.5"/><circle cx="44" cy="3" r="4" fill="#7fc8a9" stroke="#2a2416" stroke-width="2.5"/><circle cx="40" cy="44" r="26" fill="#e7b04a" stroke="#2a2416" stroke-width="4"/><path d="M17 33c6-14 40-16 46 0l1 5H16z" fill="#7fc8a9" stroke="#2a2416" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="31" cy="47" rx="6" ry="7" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/><ellipse cx="49" cy="47" rx="6" ry="7" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/><circle cx="32" cy="48" r="3" fill="#2a2416"/><circle cx="50" cy="48" r="3" fill="#2a2416"/><path d="M33 60c4 3 10 3 14 0" fill="none" stroke="#2a2416" stroke-width="3" stroke-linecap="round"/></svg></div>
+          <h3>Ada</h3><p class="p-papel" data-pt="Guia · formiga engenheira" data-en="Guide · engineer ant">Guia · formiga engenheira</p><p class="p-desc" data-pt="Conhece cada túnel da colônia Atlas. Orienta, faz boas perguntas e mostra o mapa dos serviços, mas nunca resolve o desafio por você." data-en="Knows every tunnel of the Atlas colony. She guides, asks good questions and shows the service map, but never solves the challenge for you.">Conhece cada túnel da colônia Atlas. Orienta, faz boas perguntas e mostra o mapa dos serviços, mas nunca resolve o desafio por você.</p>
+        </li><li class="revela" style="--c:#7fc8a9">
+          <div class="p-rosto"><svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M34 22c-6-8-6-14-2-19M46 22c6-8 8-14 4-19" fill="none" stroke="#2a2416" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="46" r="24" fill="#c98b3a" stroke="#2a2416" stroke-width="4"/><ellipse cx="31" cy="46" rx="7" ry="8" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/><ellipse cx="49" cy="46" rx="7" ry="8" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/><circle cx="33" cy="48" r="3.5" fill="#2a2416"/><circle cx="51" cy="48" r="3.5" fill="#2a2416"/><ellipse cx="40" cy="61" rx="5" ry="3.5" fill="#2a2416"/><path d="M58 22h10v10H58z" fill="#f6eedb" stroke="#2a2416" stroke-width="2.5" transform="rotate(12 63 27)"/><text x="63" y="31" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#2a2416" transform="rotate(12 63 27)">?</text></svg></div>
+          <h3>Tico</h3><p class="p-papel" data-pt="Aprendiz · operário novo" data-en="Apprentice · new worker">Aprendiz · operário novo</p><p class="p-desc" data-pt="Chega com hipóteses pela metade e muita vontade. Os erros dele viram ponto de partida para você explicar o que faltou." data-en="Shows up with half-formed hypotheses and lots of energy. His mistakes become the starting point for you to explain what was missing.">Chega com hipóteses pela metade e muita vontade. Os erros dele viram ponto de partida para você explicar o que faltou.</p>
+        </li><li class="revela" style="--c:#d98a5f">
+          <div class="p-rosto"><svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M30 24c-8-6-14-6-18-2M50 24c8-6 14-6 18-2" fill="none" stroke="#2a2416" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="46" r="25" fill="#b8742f" stroke="#2a2416" stroke-width="4"/><circle cx="30" cy="45" r="8" fill="none" stroke="#2a2416" stroke-width="3"/><circle cx="50" cy="45" r="8" fill="none" stroke="#2a2416" stroke-width="3"/><path d="M38 45h4" stroke="#2a2416" stroke-width="3"/><circle cx="30" cy="46" r="3" fill="#2a2416"/><circle cx="50" cy="46" r="3" fill="#2a2416"/><path d="M33 61h14" stroke="#2a2416" stroke-width="3" stroke-linecap="round"/><path d="M24 33c4-3 9-3 12 0M44 33c4-3 9-3 12 0" fill="none" stroke="#f6eedb" stroke-width="3" stroke-linecap="round"/></svg></div>
+          <h3>Dona Ruth</h3><p class="p-papel" data-pt="Mentora de campo" data-en="Field mentor">Mentora de campo</p><p class="p-desc" data-pt="Cuida da operação da colônia há anos e questiona todo resultado: funciona com dois pedidos ao mesmo tempo? E se o túnel cair?" data-en="Has run the colony&#x27;s operations for years and questions every result: does it work with two requests at once? What if the tunnel goes down?">Cuida da operação da colônia há anos e questiona todo resultado: funciona com dois pedidos ao mesmo tempo? E se o túnel cair?</p>
+        </li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="projeto" class="faixa f1">
+    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 34 L60 30 L110 40 L170 26 L240 38 L310 28 L380 42 L450 30 L520 36 L600 24 L680 40 L760 30 L840 38 L920 26 L1000 40 L1080 30 L1160 36 L1240 26 L1320 40 L1400 30 L1440 34 V80 H0Z"/></svg>
     <div class="wrap final">
       <div class="revela">
         <h2><small><span data-pt="Projeto final" data-en="Final project">Projeto final</span></small><span data-pt="Uma API completa para a colônia" data-en="A complete API for the colony">Uma API completa para a colônia</span></h2>
@@ -489,20 +502,25 @@
     </div>
   </section>
 
-  <section id="principios" class="bloco">
+  <section id="principios" class="faixa f0">
+    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 34 L60 30 L110 40 L170 26 L240 38 L310 28 L380 42 L450 30 L520 36 L600 24 L680 40 L760 30 L840 38 L920 26 L1000 40 L1080 30 L1160 36 L1240 26 L1320 40 L1400 30 L1440 34 V80 H0Z"/></svg>
     <div class="wrap">
       <h2><small><span data-pt="Princípios" data-en="Principles">Princípios</span></small><span data-pt="Simulado, acessível e sem pressa" data-en="Simulated, accessible and unhurried">Simulado, acessível e sem pressa</span></h2>
-      <ul class="princ"><li class="revela"><b data-pt="Tudo simulado" data-en="Everything simulated">Tudo simulado</b><span data-pt="Nenhum segredo real, nenhuma chave de verdade. Os serviços rodam num ambiente de mentira, feito para errar sem medo." data-en="No real secrets, no real keys. Services run in a pretend environment, built for making mistakes without fear.">Nenhum segredo real, nenhuma chave de verdade. Os serviços rodam num ambiente de mentira, feito para errar sem medo.</span></li><li class="revela"><b data-pt="Autorização no servidor" data-en="Authorisation on the server">Autorização no servidor</b><span data-pt="O jogo ensina a conferir permissões onde elas importam, e não só na tela." data-en="The game teaches you to check permissions where they matter, not just on screen.">O jogo ensina a conferir permissões onde elas importam, e não só na tela.</span></li><li class="revela"><b data-pt="Sem pressa artificial" data-en="No artificial rush">Sem pressa artificial</b><span data-pt="Sem cronômetro, sem ranking obrigatório, sem perder progresso por ficar dias fora." data-en="No timer, no mandatory ranking, no lost progress for being away for days.">Sem cronômetro, sem ranking obrigatório, sem perder progresso por ficar dias fora.</span></li><li class="revela"><b data-pt="Acessível" data-en="Accessible">Acessível</b><span data-pt="Teclado e foco visível, texto ampliável, mapas com alternativa em texto e feedback que não depende só de cor ou som." data-en="Keyboard and visible focus, scalable text, maps with a text alternative and feedback that never relies on colour or sound alone.">Teclado e foco visível, texto ampliável, mapas com alternativa em texto e feedback que não depende só de cor ou som.</span></li></ul>
+      <ul class="princ"><li class="revela"><span class="pr-n" aria-hidden="true">01</span><b data-pt="Tudo simulado" data-en="Everything simulated">Tudo simulado</b><span data-pt="Nenhum segredo real, nenhuma chave de verdade. Os serviços rodam num ambiente de mentira, feito para errar sem medo." data-en="No real secrets, no real keys. Services run in a pretend environment, built for making mistakes without fear.">Nenhum segredo real, nenhuma chave de verdade. Os serviços rodam num ambiente de mentira, feito para errar sem medo.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">02</span><b data-pt="Autorização no servidor" data-en="Authorisation on the server">Autorização no servidor</b><span data-pt="O jogo ensina a conferir permissões onde elas importam, e não só na tela." data-en="The game teaches you to check permissions where they matter, not just on screen.">O jogo ensina a conferir permissões onde elas importam, e não só na tela.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">03</span><b data-pt="Sem pressa artificial" data-en="No artificial rush">Sem pressa artificial</b><span data-pt="Sem cronômetro, sem ranking obrigatório, sem perder progresso por ficar dias fora." data-en="No timer, no mandatory ranking, no lost progress for being away for days.">Sem cronômetro, sem ranking obrigatório, sem perder progresso por ficar dias fora.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">04</span><b data-pt="Acessível" data-en="Accessible">Acessível</b><span data-pt="Teclado e foco visível, texto ampliável, mapas com alternativa em texto e feedback que não depende só de cor ou som." data-en="Keyboard and visible focus, scalable text, maps with a text alternative and feedback that never relies on colour or sound alone.">Teclado e foco visível, texto ampliável, mapas com alternativa em texto e feedback que não depende só de cor ou som.</span></li></ul>
     </div>
   </section>
 </main>
 
 <footer class="rodape">
+  <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 34 L60 30 L110 40 L170 26 L240 38 L310 28 L380 42 L450 30 L520 36 L600 24 L680 40 L760 30 L840 38 L920 26 L1000 40 L1080 30 L1160 36 L1240 26 L1320 40 L1400 30 L1440 34 V80 H0Z"/></svg>
   <div class="wrap rodape-in">
+    <div class="rodape-guia" aria-hidden="true"><svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M44 18c2-8 8-12 14-13M36 18c-1-8 2-13 8-16" fill="none" stroke="#2a2416" stroke-width="3.5" stroke-linecap="round"/><circle cx="58" cy="5" r="4" fill="#7fc8a9" stroke="#2a2416" stroke-width="2.5"/><circle cx="44" cy="3" r="4" fill="#7fc8a9" stroke="#2a2416" stroke-width="2.5"/><circle cx="40" cy="44" r="26" fill="#e7b04a" stroke="#2a2416" stroke-width="4"/><path d="M17 33c6-14 40-16 46 0l1 5H16z" fill="#7fc8a9" stroke="#2a2416" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="31" cy="47" rx="6" ry="7" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/><ellipse cx="49" cy="47" rx="6" ry="7" fill="#f6eedb" stroke="#2a2416" stroke-width="3"/><circle cx="32" cy="48" r="3" fill="#2a2416"/><circle cx="50" cy="48" r="3" fill="#2a2416"/><path d="M33 60c4 3 10 3 14 0" fill="none" stroke="#2a2416" stroke-width="3" stroke-linecap="round"/></svg></div>
+    <div>
     <p><a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="28" height="28"><span>Ant<b>.api</b></span></a></p>
     <p data-pt="Ant.api faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho: esta ementa vem do documento de design e pode mudar." data-en="Ant.api is part of Code Fauna, a free and open source collection of games to learn technology. The game is still being designed: this syllabus comes from the design document and may change.">Ant.api faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho: esta ementa vem do documento de design e pode mudar.</p>
     <p class="links"><a href="/code-fauna/"><span data-pt="Todos os jogos da Code Fauna" data-en="All Code Fauna games">Todos os jogos da Code Fauna</span></a><a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/ant-api.md"><span data-pt="Documento de design (GDD)" data-en="Design document (GDD)">Documento de design (GDD)</span></a><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a><a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p>
     <p class="licenca" data-pt="Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0." data-en="Code under AGPL-3.0, content and art under CC BY-NC-SA 4.0.">Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.</p>
+    </div>
   </div>
 </footer>
 <script src="js/site.js?v=1"></script>

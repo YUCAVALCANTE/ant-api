@@ -50,5 +50,14 @@ h1 { font-weight: 800; letter-spacing: -.03em; }
 @keyframes carimbo { 0%, 45% { transform: translate(212px, 52px) scale(0); } 55% { transform: translate(212px, 52px) scale(1.15); } 62%, 100% { transform: translate(212px, 52px) scale(1); } }
 
 /* cartões da ementa lembram câmaras da colônia */
-.mundo details { border-radius: 18px 18px 18px 6px; }
-.atos .num { border-radius: 40% 60% 55% 45% / 50% 45% 55% 50%; }
+
+/* ---------- Cenário (v2) ---------- */
+:root { --painel: #2b2617; --painel-2: #241f14; --mapa-fundo: #2c2417; --trilha-base: transparent; --trilha-luz: #e7b04a; --trilha-larg: 12; --trilha-dash: .004 .02;
+  --pulso: #f6eedb; --no-fundo: #3a3020; --no-borda: #e7b04a; --no-raio: 46% 54% 50% 50% / 60% 60% 40% 40%; --rodape: #17140d; --vidro: 70%; }
+.an-env { animation: cf-viaja 9s linear infinite; }
+.an-grama { transform-box: fill-box; transform-origin: bottom; animation: an-grama 3.6s ease-in-out infinite; }
+@keyframes an-grama { 0%, 100% { transform: skewX(0); } 50% { transform: skewX(-8deg); } }
+.an-sol { animation: cf-acende 6s ease-in-out infinite; }
+.pulso { filter: drop-shadow(0 0 6px #e7b04a); }
+.no { --no: 62px; }
+.placa { background: linear-gradient(170deg, #352e1c, #1f1b12); }

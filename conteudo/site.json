@@ -6,7 +6,7 @@
  "slogan": "Small requests. Powerful systems.",
  "num": 8,
  "linha": "Core Learning Games",
- "versao_css": 2,
+ "versao_css": 3,
  "esquema": "dark",
  "cores": {
   "fundo": "#1f1b12"
@@ -125,12 +125,16 @@
  },
  "jornada": {
   "titulo": {
-   "pt": "Quatro atos, do primeiro pedido à colônia inteira",
-   "en": "Four acts, from the first request to the whole colony"
+   "pt": "Quatro galerias, do primeiro pedido à colônia inteira",
+   "en": "Four galleries, from the first request to the whole colony"
   },
   "texto": {
-   "pt": "A dificuldade cresce pela complexidade do problema, nunca pela pressa. Cada ato termina com um desafio em que você explica o seu raciocínio.",
-   "en": "Difficulty grows with the complexity of the problem, never with speed. Each act ends with a challenge where you explain your reasoning."
+   "pt": "Quanto mais fundo, mais difícil o problema, nunca mais corrido. Cada galeria termina com um desafio em que você explica o seu raciocínio.",
+   "en": "The deeper you go, the harder the problem, never the faster. Each gallery ends with a challenge where you explain your reasoning."
+  },
+  "toque": {
+   "pt": "Toque numa câmara do formigueiro",
+   "en": "Tap a chamber of the anthill"
   }
  },
  "atos": [
@@ -192,7 +196,8 @@
    "sabe": {
     "pt": "Dizer o que um pedido HTTP pede e o que o código de status responde.",
     "en": "Say what an HTTP request asks for and what its status code answers."
-   }
+   },
+   "nome_pt": "Pedidos"
   },
   {
    "n": 2,
@@ -210,7 +215,8 @@
    "sabe": {
     "pt": "Desenhar rotas e respostas JSON que outra pessoa entende sem perguntar.",
     "en": "Design routes and JSON responses someone else understands without asking."
-   }
+   },
+   "nome_pt": "Contratos"
   },
   {
    "n": 3,
@@ -228,7 +234,8 @@
    "sabe": {
     "pt": "Validar dados na entrada e responder erros úteis, com paginação e filtros.",
     "en": "Validate data on the way in and return useful errors, with pagination and filters."
-   }
+   },
+   "nome_pt": "Validação"
   },
   {
    "n": 4,
@@ -246,7 +253,8 @@
    "sabe": {
     "pt": "Guardar dados com transações e tornar uma operação segura para repetir.",
     "en": "Store data with transactions and make an operation safe to retry."
-   }
+   },
+   "nome_pt": "Armazém"
   },
   {
    "n": 5,
@@ -264,7 +272,8 @@
    "sabe": {
     "pt": "Separar quem você é do que você pode fazer, e conferir isso no servidor.",
     "en": "Separate who you are from what you may do, and check it on the server."
-   }
+   },
+   "nome_pt": "Identidade"
   },
   {
    "n": 6,
@@ -282,7 +291,8 @@
    "sabe": {
     "pt": "Organizar um serviço em camadas que dá para testar e trocar por partes.",
     "en": "Organise a service into layers you can test and swap piece by piece."
-   }
+   },
+   "nome_pt": "Arquitetura"
   },
   {
    "n": 7,
@@ -300,7 +310,8 @@
    "sabe": {
     "pt": "Usar cache e limites de uso sabendo quando o dado guardado deixa de valer.",
     "en": "Use caching and rate limits knowing when stored data stops being valid."
-   }
+   },
+   "nome_pt": "Desempenho"
   },
   {
    "n": 8,
@@ -318,7 +329,8 @@
    "sabe": {
     "pt": "Montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez.",
     "en": "Build async work with retries and a place for what failed for good."
-   }
+   },
+   "nome_pt": "Filas"
   },
   {
    "n": 9,
@@ -336,7 +348,8 @@
    "sabe": {
     "pt": "Conferir a assinatura de um webhook e ignorar o mesmo evento repetido.",
     "en": "Check a webhook's signature and ignore the same event delivered twice."
-   }
+   },
+   "nome_pt": "Eventos"
   },
   {
    "n": 10,
@@ -354,7 +367,8 @@
    "sabe": {
     "pt": "Comparar REST e GraphQL e defender uma escolha com custos e ganhos.",
     "en": "Compare REST and GraphQL and defend a choice with its costs and gains."
-   }
+   },
+   "nome_pt": "Alternativas"
   },
   {
    "n": 11,
@@ -372,7 +386,8 @@
    "sabe": {
     "pt": "Seguir um pedido por logs e métricas e proteger o serviço com timeouts.",
     "en": "Follow a request through logs and metrics and protect the service with timeouts."
-   }
+   },
+   "nome_pt": "Resiliência"
   },
   {
    "n": 12,
@@ -390,7 +405,8 @@
    "sabe": {
     "pt": "Documentar e versionar uma API sem quebrar quem já depende dela.",
     "en": "Document and version an API without breaking anyone who already relies on it."
-   }
+   },
+   "nome_pt": "Publicação"
   }
  ],
  "ciclo": [
@@ -513,7 +529,7 @@
    "arte": "p-mentora",
    "cor": "#d98a5f",
    "papel": {
-    "pt": "Mentora de campo · tatuzinho-de-jardim",
+    "pt": "Mentora de campo · tatuzinho‑de‑jardim",
     "en": "Field mentor · pill bug"
    },
    "desc": {
@@ -644,5 +660,179 @@
    "en": "Silk.web is already live and free: HTML, CSS and JavaScript, right in the browser."
   }
  },
- "nivel": "Iniciante"
+ "nivel": "Iniciante",
+ "slogan_par": {
+  "pt": "Pedidos pequenos. Sistemas fortes.",
+  "en": "Small requests. Powerful systems."
+ },
+ "pergunta": {
+  "tipo": "rodadas",
+  "amigo": "p-aprendiz",
+  "nome_rodada": {
+   "pt": "Pedido",
+   "en": "Order"
+  },
+  "aviso": {
+   "pt": "Balcão do setor B, simulado",
+   "en": "Sector B counter, simulated"
+  },
+  "convite": {
+   "pt": "A joaninha Tico atende o balcão e recebe três folhas com a mesma chave. Decida o que o serviço responde a cada uma.",
+   "en": "Tico the ladybug runs the counter and gets three slips with the same key. Decide what the service answers to each one."
+  },
+  "comeco": {
+   "pt": "A chave é o nome do pedido. Se ela voltar, é pedido novo ou é o mesmo de antes?",
+   "en": "The key is the name of the order. If it comes back, is it a new order or the same one as before?"
+  },
+  "rodadas": [
+   {
+    "arte": "leitura-1",
+    "situacao": {
+     "pt": "Chega a primeira folha com a chave folha-77: 12 sementes para o setor B. Ninguém usou essa chave antes.",
+     "en": "The first slip with key leaf-77 arrives: 12 seeds for sector B. Nobody has used this key before."
+    },
+    "pergunta": {
+     "pt": "O que o serviço faz?",
+     "en": "What does the service do?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Pedir que mandem de novo, para ter certeza",
+       "en": "Ask them to send it again, to be sure"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "O pedido chegou inteiro. Pedir de novo só cria fila. Tente outra saída.",
+       "en": "The order arrived complete. Asking again only makes a queue. Try another way."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Registrar o pedido, guardar a chave e responder 201",
+       "en": "Record the order, store the key and answer 201"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. 201 quer dizer criado, e a chave guardada vai ser útil já já.",
+       "en": "That's it. 201 means created, and the stored key is about to be useful."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Responder 200 sem anotar nada",
+       "en": "Answer 200 and write nothing down"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "O setor B acharia que está tudo certo, e as sementes não existiriam. Tente outra saída.",
+       "en": "Sector B would think all is well, and the seeds would not exist. Try another way."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-2",
+    "situacao": {
+     "pt": "A resposta se perdeu no túnel. Sem saber se deu certo, o setor B manda a mesma folha outra vez: mesma chave, mesmas 12 sementes.",
+     "en": "The answer got lost in the tunnel. Not knowing if it worked, sector B sends the same slip again: same key, same 12 seeds."
+    },
+    "pergunta": {
+     "pt": "E agora?",
+     "en": "And now?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Registrar mais 12 sementes",
+       "en": "Record 12 more seeds"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "O setor B queria 12 e ficaria com 24. Tente outra saída.",
+       "en": "Sector B wanted 12 and would end up with 24. Try another way."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Não responder, porque é repetido",
+       "en": "Do not answer, because it is a repeat"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Sem resposta, ele vai tentar de novo, e de novo. Tente outra saída.",
+       "en": "With no answer, they will try again and again. Try another way."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Devolver a resposta do pedido já registrado",
+       "en": "Return the answer of the order already recorded"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Repetir ficou seguro: a resposta chega e o estoque não muda. O nome disso é idempotência.",
+       "en": "That's it. Retrying became safe: the answer arrives and the stock does not change. This is called idempotency."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-3",
+    "situacao": {
+     "pt": "Chega mais uma folha com a chave folha-77, só que agora pede 30 sementes.",
+     "en": "One more slip with key leaf-77 arrives, but now it asks for 30 seeds."
+    },
+    "pergunta": {
+     "pt": "Qual é a resposta certa?",
+     "en": "What is the right answer?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Recusar com um erro que explica: chave já usada em outro pedido",
+       "en": "Refuse with an error that explains: key already used by another order"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Mesma chave com outro conteúdo é engano de quem enviou. Um erro claro, como o 422, ajuda a corrigir.",
+       "en": "That's it. Same key with different content is the sender's mistake. A clear error, such as 422, helps fix it."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Trocar 12 por 30 sem avisar",
+       "en": "Swap 12 for 30 without telling anyone"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "O pedido antigo sumiria sem ninguém saber. Tente outra saída.",
+       "en": "The old order would vanish without anyone knowing. Try another way."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Devolver o pedido de 12, como antes",
+       "en": "Return the 12-seed order, as before"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Ele leria sucesso e esperaria 30 sementes que não vêm. Tente outra saída.",
+       "en": "They would read success and wait for 30 seeds that never come. Try another way."
+      }
+     }
+    ]
+   }
+  ],
+  "fim": {
+   "titulo": {
+    "pt": "Doze sementes, uma vez só",
+    "en": "Twelve seeds, only once"
+   },
+   "texto": {
+    "pt": "Três folhas com a mesma chave, três respostas: criar, repetir a resposta e recusar explicando. O Tico pendurou a regra no balcão.",
+    "en": "Three slips with the same key, three answers: create, repeat the answer, and refuse with an explanation. Tico pinned the rule on the counter."
+   }
+  }
+ }
 }

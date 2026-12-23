@@ -687,6 +687,11 @@
   "rodadas": [
    {
     "arte": "leitura-1",
+    "arte_fim": "leitura-1b",
+    "situacao_fim": {
+     "pt": "As 12 sementes entraram na caixa do setor B, e a chave folha-77 ficou guardada.",
+     "en": "The 12 seeds went into sector B's box, and the key leaf-77 is stored."
+    },
     "situacao": {
      "pt": "Chega a primeira folha com a chave folha-77: 12 sementes para o setor B. Ninguém usou essa chave antes.",
      "en": "The first slip with key leaf-77 arrives: 12 seeds for sector B. Nobody has used this key before."

@@ -63,3 +63,22 @@ h1 { font-weight: 800; letter-spacing: -.03em; }
 .placa { background: linear-gradient(170deg, #352e1c, #1f1b12); }
 .pers li:nth-child(3) .p-rosto { width: min(250px, 100%); } /* bicho comprido: quadro mais largo */
 .pers li:nth-child(2) .p-rosto { width: min(220px, 100%); } /* joaninha de lado: quadro mais largo */
+
+/* ---------- Mapa, pergunta e personagens deste curso ---------- */
+/* corte do formigueiro: objetos pousados no chão das câmaras, nome em plaquinha de madeira clara */
+.t-base { display: none; } .t-luz { stroke: #7fc8a9; stroke-width: 3; stroke-dasharray: .003 .007; opacity: .8; }
+.com-lugares .no { width: 118px; } .com-lugares .no .lugar { width: 88px; }
+.com-lugares .no-nome { font-size: .98rem; padding: 2px 10px; background: #f6eedb; color: #2a1a0d; border-radius: 4px; box-shadow: 0 2px 0 #a8855a; }
+.com-lugares .no-n { min-width: 25px; height: 25px; font-size: .85rem; background: #2a1a0d; color: #f6eedb; box-shadow: 0 0 0 2px #c9a06a; right: 0; }
+.com-lugares .no[aria-pressed="true"] .no-nome { background: #e7b04a; color: #1f1b12; box-shadow: 0 0 0 3px #1f1b12, 0 0 0 6px #e7b04a; } .com-lugares .no[aria-pressed="true"] .no-n { background: #e7b04a; color: #1f1b12; box-shadow: 0 0 0 2px #1f1b12; }
+.com-lugares .no[aria-pressed="true"] .lugar { filter: drop-shadow(0 0 12px rgba(231, 176, 74, .75)); }
+.ato-rot { background: none; color: #ffdf94; text-shadow: 0 1px 3px #1b140c, 0 0 8px #1b140c; } .ato-rot b { color: #fff; }
+/* balcão */
+.pg-tela { background: #3a2718; border: 0; border-radius: 18px 22px 16px 24px; box-shadow: inset 0 0 0 3px rgba(201, 160, 106, .45); } .pg-aviso { text-align: left; }
+.pg-op { border-radius: 8px 12px 9px 14px; }
+/* personagens cada um na sua câmara, pisando no chão dela */
+.palco-arte { display: none; } .p-desc { background: none; }
+.pers li { display: flex; flex-direction: column; align-items: center; } .pers li .p-rosto, .pers li:nth-child(2) .p-rosto, .pers li:nth-child(3) .p-rosto { flex: none; width: 270px; max-width: 100%; height: 232px; box-sizing: border-box; padding: 26px 34px 24px; display: flex; align-items: flex-end; justify-content: center; border-radius: 58% 42% 24px 22px / 62% 54% 24px 22px; background: linear-gradient(#15100a 0 calc(100% - 34px), #6b4a2a calc(100% - 34px)); box-shadow: 0 0 0 5px rgba(201, 160, 106, .55); overflow: visible; margin-bottom: 16px; }
+.pers li:nth-child(2) .p-rosto { border-radius: 40% 60% 22px 26px / 50% 66% 22px 26px; } .pers li:nth-child(3) .p-rosto { border-radius: 50% 50% 26px 20px / 70% 58% 26px 20px; }
+.pers li .p-rosto > svg { width: 100%; height: 100%; max-height: 184px; } 
+@media (max-width: 880px) { .com-lugares .no .lugar { width: min(25vw, 98px); } .mapa-celular .no-nome { font-size: 1rem; } .mapa-celular .ato-rot { background: none; white-space: normal; width: 150px; } .mapa-celular .ato-rot b { display: block; } .mapa-celular .ato-rot b::after { content: none; } }

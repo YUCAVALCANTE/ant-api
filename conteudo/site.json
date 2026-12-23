@@ -6,7 +6,7 @@
  "slogan": "Small requests. Powerful systems.",
  "num": 8,
  "linha": "Core Learning Games",
- "versao_css": 1,
+ "versao_css": 2,
  "esquema": "dark",
  "cores": {
   "fundo": "#1f1b12"
@@ -119,8 +119,8 @@
    "en": "People with some programming basics who want to get into back-end. Basic HTTP is taught inside the game."
   },
   "lugar": {
-   "pt": "Trilha de Engenharia de Software, depois do Silk.web e antes do Gecko.test.",
-   "en": "Software Engineering track, after Silk.web and before Gecko.test."
+   "pt": "Trilha de Programação, depois do Hermit.rs e antes do Koala.app. O Silk.web já prepara bem para ele.",
+   "en": "Programming track, after Hermit.rs and before Koala.app. Silk.web is good preparation for it."
   }
  },
  "jornada": {
@@ -635,5 +635,14 @@
     "en": "Keyboard and visible focus, scalable text, maps with a text alternative and feedback that never relies on colour or sound alone."
    }
   }
- ]
+ ],
+ "enquanto": {
+  "slug": "silk-web",
+  "nome": "Silk.web",
+  "texto": {
+   "pt": "O Silk.web já está no ar e é gratuito: HTML, CSS e JavaScript, direto no navegador.",
+   "en": "Silk.web is already live and free: HTML, CSS and JavaScript, right in the browser."
+  }
+ },
+ "nivel": "Iniciante"
 }

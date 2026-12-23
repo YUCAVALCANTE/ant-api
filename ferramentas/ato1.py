@@ -191,6 +191,244 @@ M.append(missao("m01b", 1, L("Status que dizem a verdade", "Status codes that te
      [L("O portão sabe quem é a estação?", "Does the gate know who the station is?"), L("Sim. Falta só a permissão.", "Yes. Only the permission is missing.")])],
   resumo=L("O portão responde 200 para tudo, e ninguém percebe as falhas.", "The gate answers 200 to everything, and nobody notices the failures.")))
 
+M.append(missao("m01c", 1, L("O portão escrito à mão", "The gate written by hand"), "ruth",
+  L("Sexta, 16:00. A Dona Ruth chama o Tico e você: \"Na bancada vocês escolheram opções. Segunda-feira o portão novo entra no ar, e ele é código de vocês.\" Ela abre o log do primeiro teste do Tico: a Estação Norte mandou `Content-Type: application/json; charset=utf-8` e levou **415**; um `DELETE /pedidos` levou **404**, e a estação abriu chamado dizendo que a rota tinha sumido. \"Cada resposta que vocês escreverem vai ser lida por uma máquina. Escrevam para ela.\"",
+    "Friday, 16:00. Dona Ruth calls Tico and you over: \"On the workbench you picked options. On Monday the new gate goes live, and it's your code.\" She opens the log from Tico's first test: North Station sent `Content-Type: application/json; charset=utf-8` and got a **415**; a `DELETE /pedidos` got a **404**, and the station opened a ticket saying the route had vanished. \"Every response you write will be read by a machine. Write for it.\""),
+  L("Um **handler** é uma função: recebe o pedido e devolve status, cabeçalhos e corpo. Antes de agir, ele responde a uma sequência de perguntas, e cada pergunta tem o seu status: a rota existe? (**404**); o método é aceito nesta rota? (**405**, com `Allow` listando os aceitos); o corpo veio num formato que eu leio? (**415**); dá para ler o corpo? (**400**); o cliente aceita o formato da minha resposta? (**406**). Só então ele age e responde **200**, ou **201** com `Location`. Valores de cabeçalho têm estrutura: `application/json; charset=utf-8` é o **tipo de mídia** `application/json` com um parâmetro, e o tipo não diferencia maiúsculas de minúsculas. Por isso se compara o tipo, nunca a string inteira. Os nomes de cabeçalho também não diferenciam maiúsculas (RFC 9110); nesta oficina eles já chegam em minúsculas.",
+    "A **handler** is a function: it takes the request and returns a status, headers and a body. Before acting, it answers a sequence of questions, and each question has its own status: does the route exist? (**404**); does this route accept the method? (**405**, with `Allow` listing the accepted ones); is the body in a format I can read? (**415**); can the body be parsed? (**400**); will the client accept the format of my response? (**406**). Only then does it act and reply **200**, or **201** with `Location`. Header values have structure: `application/json; charset=utf-8` is the **media type** `application/json` with a parameter, and the type is case-insensitive. So you compare the type, never the whole string. Header names are case-insensitive too (RFC 9110); in this workshop they already arrive in lower case."),
+  [termo(L("Handler", "Handler"), L("A função que recebe um pedido e devolve a resposta: status, cabeçalhos e corpo.", "The function that takes a request and returns the response: status, headers and body.")),
+   termo(L("Tipo de mídia", "Media type"), L("O `tipo/subtipo` de um Content-Type, como application/json, sem os parâmetros depois do ponto e vírgula.", "The `type/subtype` of a Content-Type, such as application/json, without the parameters after the semicolon.")),
+   termo(L("Faixa de mídia", "Media range"), L("Valor do Accept que pode cobrir vários tipos: `*/*` (qualquer um) ou `application/*` (qualquer subtipo).", "An Accept value that may cover several types: `*/*` (anything) or `application/*` (any subtype).")),
+   termo(L("Allow", "Allow"), L("Cabeçalho que lista os métodos aceitos pela rota; obrigatório num 405.", "Header listing the methods the route accepts; mandatory on a 405."))],
+  [oficina(L("Comece pelo caminho feliz. O Tico deixou o portão respondendo 200 para tudo. Escreva `tratar` para que `GET /pedidos/{id}` devolva o pedido guardado em `ctx.dados.pedidos` (ou **404** se ele não existir) e `POST /pedidos` crie um pedido com id de `ctx.novoId(\"ped\")`, guarde em `ctx.dados.pedidos` com `status: \"recebido\"` e responda **201** com `Location: /pedidos/{id}`. Toda resposta com corpo leva `Content-Type: application/json`.",
+       "Start with the happy path. Tico left the gate answering 200 to everything. Write `tratar` so that `GET /pedidos/{id}` returns the order stored in `ctx.dados.pedidos` (or **404** if it doesn't exist) and `POST /pedidos` creates an order with an id from `ctx.novoId(\"ped\")`, stores it in `ctx.dados.pedidos` with `status: \"recebido\"` and replies **201** with `Location: /pedidos/{id}`. Every response with a body carries `Content-Type: application/json`."),
+     r'''// Portão da Colônia Atlas, versão do Tico.
+// ctx.dados.pedidos guarda os pedidos por id: { "ped_4512": { id, item, qtd, status } }
+function tratar(pedido, ctx) {
+  const pedidos = ctx.dados.pedidos;
+  // TODO: GET /pedidos/{id} → 200 com o pedido, ou 404 se ele não existir
+  // TODO: POST /pedidos → id de ctx.novoId("ped"), guardar, 201 com Location
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: { ok: true } };
+}
+''',
+     [{"nome": L("Ler um pedido que existe devolve o pedido", "Reading an existing order returns the order"), "dados": {"pedidos": {"ped_4512": {"id": "ped_4512", "item": "semente", "qtd": 12, "status": "recebido"}}},
+       "passos": [passo({"metodo": "GET", "rota": "/pedidos/ped_4512"}, {"status": 200, "cabecalhos": {"Content-Type": "application/json"}, "campos": {"id": "ped_4512", "qtd": 12}})]},
+      {"nome": L("Pedido que nunca existiu dá 404", "An order that never existed gives 404"), "dados": {"pedidos": {"ped_4512": {"id": "ped_4512", "item": "semente", "qtd": 12, "status": "recebido"}}},
+       "passos": [passo({"metodo": "GET", "rota": "/pedidos/ped_9999"}, {"status": 404})]},
+      {"nome": L("Criar devolve 201 com Location, e o pedido pode ser lido depois", "Creating returns 201 with Location, and the order can be read afterwards"), "dados": {"pedidos": {}},
+       "passos": [passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": {"Content-Type": "application/json"}, "corpo": {"item": "semente", "qtd": 12}},
+                        {"status": 201, "cabecalhos": {"Location": "/pedidos/ped_1"}, "campos": {"id": "ped_1", "status": "recebido", "qtd": 12}, "dados": {"pedidos.ped_1.item": "semente"}}),
+                  passo({"metodo": "GET", "rota": "/pedidos/ped_1"}, {"status": 200, "campos": {"item": "semente", "qtd": 12}})]}],
+     r'''function tratar(pedido, ctx) {
+  const pedidos = ctx.dados.pedidos;
+  const json = { "Content-Type": "application/json" };
+  const [colecao, id] = pedido.caminho.split("/").filter(Boolean);
+
+  if (colecao === "pedidos" && id && pedido.metodo === "GET") {
+    if (!pedidos[id]) return { status: 404, cabecalhos: json, corpo: { erro: "pedido não encontrado" } };
+    return { status: 200, cabecalhos: json, corpo: pedidos[id] };
+  }
+  if (colecao === "pedidos" && !id && pedido.metodo === "POST") {
+    const novoId = ctx.novoId("ped");
+    pedidos[novoId] = { id: novoId, item: pedido.corpo.item, qtd: pedido.corpo.qtd, status: "recebido" };
+    return { status: 201, cabecalhos: { ...json, Location: "/pedidos/" + novoId }, corpo: pedidos[novoId] };
+  }
+  return { status: 404, cabecalhos: json, corpo: { erro: "rota não encontrada" } };
+}
+''',
+     L("Separe o caminho em partes (`[\"pedidos\", \"ped_4512\"]`) e decida pela combinação de método e rota. O 201 diz que algo nasceu; o `Location` diz onde, e é por ele que a estação vai consultar o pedido depois. O id vem do servidor (`ctx.novoId`), nunca do corpo.",
+       "Split the path into parts (`[\"pedidos\", \"ped_4512\"]`) and decide on the combination of method and route. The 201 says something was born; `Location` says where, and that's how the station will look the order up later. The id comes from the server (`ctx.novoId`), never from the body."),
+     [L("Como você descobre, olhando só `pedido.caminho`, se o pedido é para a coleção ou para um item?", "Looking only at `pedido.caminho`, how do you tell whether the request is for the collection or for an item?"),
+      L("`pedido.caminho.split(\"/\").filter(Boolean)` dá `[\"pedidos\"]` ou `[\"pedidos\", \"ped_4512\"]`. No POST: `const id = ctx.novoId(\"ped\")` e `cabecalhos: { Location: \"/pedidos/\" + id }`.", "`pedido.caminho.split(\"/\").filter(Boolean)` gives `[\"pedidos\"]` or `[\"pedidos\", \"ped_4512\"]`. In the POST: `const id = ctx.novoId(\"ped\")` and `cabecalhos: { Location: \"/pedidos/\" + id }`.")]),
+   oficina(L("Agora o caso do chamado: a rota existe, o método é que não serve. Complete o portão: `GET /pedidos` lista os pedidos; `DELETE /pedidos/{id}` apaga e responde **204** (ou **404** se o pedido não existir). Método que a rota não aceita leva **405** com `Allow` exatamente assim: `GET, POST` em `/pedidos` e `GET, DELETE` em `/pedidos/{id}`. Rota que não existe continua **404**.",
+       "Now the ticket case: the route exists, it's the method that doesn't fit. Finish the gate: `GET /pedidos` lists the orders; `DELETE /pedidos/{id}` deletes and replies **204** (or **404** if the order doesn't exist). A method the route doesn't accept gets **405** with `Allow` exactly like this: `GET, POST` on `/pedidos` and `GET, DELETE` on `/pedidos/{id}`. A route that doesn't exist is still **404**."),
+     r'''function tratar(pedido, ctx) {
+  const pedidos = ctx.dados.pedidos;
+  const json = { "Content-Type": "application/json" };
+  const [colecao, id] = pedido.caminho.split("/").filter(Boolean);
+
+  if (colecao === "pedidos" && !id && pedido.metodo === "GET") {
+    return { status: 200, cabecalhos: json, corpo: Object.values(pedidos) };
+  }
+  if (colecao === "pedidos" && !id && pedido.metodo === "POST") {
+    const novoId = ctx.novoId("ped");
+    pedidos[novoId] = { id: novoId, item: pedido.corpo.item, qtd: pedido.corpo.qtd, status: "recebido" };
+    return { status: 201, cabecalhos: { ...json, Location: "/pedidos/" + novoId }, corpo: pedidos[novoId] };
+  }
+  if (colecao === "pedidos" && id && pedido.metodo === "GET") {
+    if (!pedidos[id]) return { status: 404, cabecalhos: json, corpo: { erro: "pedido não encontrado" } };
+    return { status: 200, cabecalhos: json, corpo: pedidos[id] };
+  }
+  // TODO: DELETE /pedidos/{id} → 204, ou 404 se o pedido não existir
+  // TODO: método que a rota não aceita → 405 com Allow
+  return { status: 404, cabecalhos: json, corpo: { erro: "não encontrado" } };
+}
+''',
+     [{"nome": L("DELETE na coleção: 405 com Allow: GET, POST", "DELETE on the collection: 405 with Allow: GET, POST"), "dados": {"pedidos": {}},
+       "passos": [passo({"metodo": "DELETE", "rota": "/pedidos"}, {"status": 405, "cabecalhos": {"Allow": "GET, POST"}})]},
+      {"nome": L("PUT num pedido: 405 com Allow: GET, DELETE", "PUT on an order: 405 with Allow: GET, DELETE"), "dados": {"pedidos": {"ped_4512": {"id": "ped_4512", "item": "semente", "qtd": 12, "status": "recebido"}}},
+       "passos": [passo({"metodo": "PUT", "rota": "/pedidos/ped_4512", "cabecalhos": {"Content-Type": "application/json"}, "corpo": {"item": "semente", "qtd": 40}}, {"status": 405, "cabecalhos": {"Allow": "GET, DELETE"}, "dados": {"pedidos.ped_4512.qtd": 12}})]},
+      {"nome": L("Rota que não existe continua 404, sem Allow", "A route that doesn't exist is still 404, with no Allow"), "dados": {"pedidos": {}},
+       "passos": [passo({"metodo": "GET", "rota": "/pedido/ped_4512"}, {"status": 404, "cabecalhos": {"Allow": False}}),
+                  passo({"metodo": "DELETE", "rota": "/pedidos/ped_4512/itens"}, {"status": 404, "cabecalhos": {"Allow": False}})]},
+      {"nome": L("DELETE apaga; repetir dá 404 e o pedido continua apagado", "DELETE deletes; repeating it gives 404 and the order stays deleted"), "dados": {"pedidos": {"ped_4512": {"id": "ped_4512", "item": "semente", "qtd": 12, "status": "recebido"}}},
+       "passos": [passo({"metodo": "DELETE", "rota": "/pedidos/ped_4512"}, {"status": 204}),
+                  passo({"metodo": "DELETE", "rota": "/pedidos/ped_4512"}, {"status": 404}),
+                  passo({"metodo": "GET", "rota": "/pedidos/ped_4512"}, {"status": 404})]}],
+     r'''// Métodos aceitos por rota: a mesma tabela decide o 405 e o valor do Allow.
+const ACEITOS = { colecao: "GET, POST", item: "GET, DELETE" };
+
+function tratar(pedido, ctx) {
+  const pedidos = ctx.dados.pedidos;
+  const json = { "Content-Type": "application/json" };
+  const partes = pedido.caminho.split("/").filter(Boolean);
+
+  if (partes[0] !== "pedidos" || partes.length > 2) {
+    return { status: 404, cabecalhos: json, corpo: { erro: "rota não encontrada" } };
+  }
+  const rota = partes.length === 1 ? "colecao" : "item";
+  if (!ACEITOS[rota].split(", ").includes(pedido.metodo)) {
+    return { status: 405, cabecalhos: { ...json, Allow: ACEITOS[rota] }, corpo: { erro: "método não aceito nesta rota" } };
+  }
+
+  if (rota === "colecao") {
+    if (pedido.metodo === "GET") return { status: 200, cabecalhos: json, corpo: Object.values(pedidos) };
+    const id = ctx.novoId("ped");
+    pedidos[id] = { id, item: pedido.corpo.item, qtd: pedido.corpo.qtd, status: "recebido" };
+    return { status: 201, cabecalhos: { ...json, Location: "/pedidos/" + id }, corpo: pedidos[id] };
+  }
+
+  const id = partes[1];
+  if (!pedidos[id]) return { status: 404, cabecalhos: json, corpo: { erro: "pedido não encontrado" } };
+  if (pedido.metodo === "GET") return { status: 200, cabecalhos: json, corpo: pedidos[id] };
+  delete pedidos[id];
+  return { status: 204, cabecalhos: {} };
+}
+''',
+     L("Primeiro descubra **qual rota** é; depois, se **o método serve** nela. Uma tabela de métodos por rota resolve as duas coisas e gera o `Allow` sem chance de divergir do comportamento. 404 fica para rota inexistente ou item que não existe; 405 diz \"a rota existe, use outro método\". O DELETE repetido responde 404 e continua idempotente: o estado final é o mesmo.",
+       "First work out **which route** it is; then whether **the method fits** it. A table of methods per route handles both and generates `Allow` with no chance of drifting from the behaviour. 404 is for a route that doesn't exist or an item that doesn't exist; 405 says \"the route exists, use another method\". The repeated DELETE returns 404 and is still idempotent: the final state is the same."),
+     [L("Em que ordem o portão deve perguntar: \"essa rota existe?\" e \"esse método serve aqui?\"", "In what order should the gate ask: \"does this route exist?\" and \"does this method fit here?\""),
+      L("Algo como `const ACEITOS = { colecao: \"GET, POST\", item: \"GET, DELETE\" }` e, se o método não estiver na lista, `{ status: 405, cabecalhos: { Allow: ACEITOS[rota] } }`.", "Something like `const ACEITOS = { colecao: \"GET, POST\", item: \"GET, DELETE\" }` and, if the method isn't on the list, `{ status: 405, cabecalhos: { Allow: ACEITOS[rota] } }`.")]),
+   escolha(L("O Tico conferia o corpo assim: `if (pedido.cabecalhos[\"content-type\"] !== \"application/json\") return 415`. Foi isso que barrou a Estação Norte. Qual conserto o Tico deve fazer?", "Tico was checking the body like this: `if (pedido.cabecalhos[\"content-type\"] !== \"application/json\") return 415`. That's what blocked North Station. Which fix should Tico make?"),
+     [(L("Comparar só o tipo: antes do ;, sem espaços, em minúsculas", "Compare only the type: before the ;, trimmed, lower-cased"), True, L("Isso. `application/json; charset=utf-8` e `Application/JSON` são o mesmo tipo de mídia. O parâmetro e as maiúsculas não mudam o formato do corpo.", "Right. `application/json; charset=utf-8` and `Application/JSON` are the same media type. The parameter and the capitals don't change the body's format.")),
+      (L("Trocar a comparação por includes(\"application/json\")", "Swap the comparison for includes(\"application/json\")"), False, L("Passa o charset, mas também aceita `application/json-patch+json`, que é outro formato, e o portão leria um JSON Patch como se fosse pedido.", "It lets the charset through, but it also accepts `application/json-patch+json`, which is a different format, and the gate would read a JSON Patch as if it were an order.")),
+      (L("Manter: application/json não define o parâmetro charset", "Keep it: application/json doesn't define a charset parameter"), False, L("É verdade que a RFC 8259 não define charset para JSON, mas ela diz que o parâmetro não tem efeito, não que o pedido deve ser recusado. Muitas bibliotecas o mandam.", "It's true that RFC 8259 defines no charset for JSON, but it says the parameter has no effect, not that the request should be refused. Plenty of libraries send it."))],
+     L("Content-Type tem estrutura: `tipo/subtipo` mais parâmetros opcionais depois de `;`. Compare o **tipo de mídia** (antes do `;`, sem espaços, em minúsculas) com igualdade exata. Igualdade da string inteira recusa clientes corretos; `includes` ou `startsWith` aceitam formatos diferentes, como `application/json-patch+json`.", "Content-Type has structure: `type/subtype` plus optional parameters after `;`. Compare the **media type** (before the `;`, trimmed, lower-cased) with exact equality. Equality on the whole string refuses correct clients; `includes` or `startsWith` accept different formats, such as `application/json-patch+json`."),
+     [L("O que muda no corpo quando chega `; charset=utf-8` no fim do cabeçalho?", "What changes in the body when `; charset=utf-8` arrives at the end of the header?"),
+      L("Pense em `application/json-patch+json`: ele contém o texto `application/json`, e não é JSON de pedido.", "Think about `application/json-patch+json`: it contains the text `application/json`, and it isn't an order JSON.")]),
+   oficina(L("Agora escreva a negociação de formato do `POST /pedidos` (a rota e o método já foram conferidos antes de chegar aqui). Tipo de mídia do corpo diferente de `application/json` dá **415**; JSON ilegível (`pedido.corpo === undefined`) dá **400**; `Accept` presente que não aceite JSON (nem `application/json`, nem `application/*`, nem `*/*`) dá **406**. Sem `Accept`, o cliente aceita qualquer formato. Se tudo estiver certo, crie o pedido como antes: **201** com `Location`.",
+       "Now write the format negotiation for `POST /pedidos` (route and method were already checked before reaching here). A body media type other than `application/json` gives **415**; unparseable JSON (`pedido.corpo === undefined`) gives **400**; an `Accept` that is present but doesn't accept JSON (neither `application/json`, `application/*` nor `*/*`) gives **406**. With no `Accept`, the client accepts any format. If all is well, create the order as before: **201** with `Location`."),
+     r'''// Aqui só chega POST /pedidos: rota e método já foram conferidos.
+function tratar(pedido, ctx) {
+  const json = { "Content-Type": "application/json" };
+  if (pedido.cabecalhos["content-type"] !== "application/json") {
+    return { status: 415, cabecalhos: json, corpo: { erro: "envie application/json" } };
+  }
+  // TODO: JSON ilegível (pedido.corpo === undefined) → 400
+  // TODO: Accept que não aceita JSON → 406
+  const id = ctx.novoId("ped");
+  ctx.dados.pedidos[id] = { id, item: pedido.corpo.item, qtd: pedido.corpo.qtd, status: "recebido" };
+  return { status: 201, cabecalhos: { ...json, Location: "/pedidos/" + id }, corpo: ctx.dados.pedidos[id] };
+}
+''',
+     [{"nome": L("charset=utf-8 continua sendo JSON", "charset=utf-8 is still JSON"), "dados": {"pedidos": {}},
+       "passos": [passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": {"Content-Type": "application/json; charset=utf-8"}, "corpo": {"item": "semente", "qtd": 12}}, {"status": 201, "cabecalhos": {"Location": "/pedidos/ped_1"}})]},
+      {"nome": L("Maiúsculas e uma lista no Accept não atrapalham", "Capitals and a list in Accept don't get in the way"), "dados": {"pedidos": {}},
+       "passos": [passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": {"Content-Type": "Application/JSON", "Accept": "text/html, application/json;q=0.9"}, "corpo": {"item": "folha", "qtd": 40}}, {"status": 201, "cabecalhos": {"Location": "/pedidos/ped_1"}})]},
+      {"nome": L("Formulário e JSON Patch não são JSON de pedido: 415", "A form and JSON Patch aren't order JSON: 415"), "dados": {"pedidos": {}},
+       "passos": [passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": {"Content-Type": "application/x-www-form-urlencoded"}, "corpo": "item=semente&qtd=12"}, {"status": 415}),
+                  passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": {"Content-Type": "application/json-patch+json"}, "corpo": [{"op": "add", "path": "/qtd", "value": 12}]}, {"status": 415, "dados": {"pedidos": {}}})]},
+      {"nome": L("JSON cortado no meio: 400", "JSON cut off midway: 400"), "dados": {"pedidos": {}},
+       "passos": [passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": {"Content-Type": "application/json"}, "corpo": "{\"item\":\"semente\",\"qtd\":12,"}, {"status": 400, "dados": {"pedidos": {}}})]},
+      {"nome": L("Accept só XML: 406; Accept */*: 201", "Accept XML only: 406; Accept */*: 201"), "dados": {"pedidos": {}},
+       "passos": [passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": {"Content-Type": "application/json", "Accept": "application/xml"}, "corpo": {"item": "semente", "qtd": 12}}, {"status": 406, "dados": {"pedidos": {}}}),
+                  passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": {"Content-Type": "application/json", "Accept": "*/*"}, "corpo": {"item": "semente", "qtd": 12}}, {"status": 201, "cabecalhos": {"Location": "/pedidos/ped_1"}})]}],
+     r'''// "application/json; charset=utf-8" → "application/json"
+const tipoDeMidia = (valor) => (valor || "").split(";")[0].trim().toLowerCase();
+
+function problema(status, title) {
+  return { status, cabecalhos: { "Content-Type": "application/problem+json" }, corpo: { title, status } };
+}
+
+function aceitaJson(accept) {
+  if (!accept) return true; // sem Accept, qualquer formato serve
+  return accept.split(",").map(tipoDeMidia)
+    .some((t) => t === "application/json" || t === "application/*" || t === "*/*");
+}
+
+function tratar(pedido, ctx) {
+  if (tipoDeMidia(pedido.cabecalhos["content-type"]) !== "application/json") return problema(415, "O corpo precisa ser application/json");
+  if (pedido.corpo === undefined) return problema(400, "JSON malformado");
+  if (!aceitaJson(pedido.cabecalhos["accept"])) return problema(406, "Só respondemos em application/json");
+
+  const id = ctx.novoId("ped");
+  ctx.dados.pedidos[id] = { id, item: pedido.corpo.item, qtd: pedido.corpo.qtd, status: "recebido" };
+  return { status: 201, cabecalhos: { "Content-Type": "application/json", Location: "/pedidos/" + id }, corpo: ctx.dados.pedidos[id] };
+}
+''',
+     L("Uma função `tipoDeMidia` resolve as duas pontas: o Content-Type do pedido e cada item do Accept (`text/html, application/json;q=0.9` vira `[\"text/html\", \"application/json\"]`). As recusas vêm **antes** de criar qualquer coisa, então nenhum id é gasto e nada é gravado. Um Accept completo também tem `q=0`, que exclui um tipo; um portão de produção usa uma biblioteca de negociação para isso.",
+       "One `tipoDeMidia` function handles both ends: the request's Content-Type and each item in Accept (`text/html, application/json;q=0.9` becomes `[\"text/html\", \"application/json\"]`). The refusals come **before** anything is created, so no id is used up and nothing is stored. Full Accept handling also has `q=0`, which excludes a type; a production gate uses a negotiation library for that."),
+     [L("Quais partes do Content-Type e de cada item do Accept importam para decidir o formato?", "Which parts of the Content-Type and of each Accept item matter for deciding the format?"),
+      L("`const tipoDeMidia = (v) => (v || \"\").split(\";\")[0].trim().toLowerCase()`; no Accept, faça `split(\",\")` e confira cada item com `some`.", "`const tipoDeMidia = (v) => (v || \"\").split(\";\")[0].trim().toLowerCase()`; for Accept, `split(\",\")` and check each item with `some`.")])],
+  oficina(L("Caso novo: o estoque entra em manutenção programada até o instante `ctx.dados.manutencaoAte` (em ms, ou `null` se não houver manutenção). Escreva `GET /estoque/{item}`: durante a manutenção, **503** em `application/problem+json` com `Retry-After` em **segundos inteiros, arredondados para cima**, até o fim (use `ctx.agora()`). Fora dela, **200** com `{ item, qtd }` de `ctx.dados.estoque`, sem `Retry-After`, ou **404** se o item não existir.",
+       "New case: the stock service goes into planned maintenance until the instant `ctx.dados.manutencaoAte` (in ms, or `null` if there's no maintenance). Write `GET /estoque/{item}`: during maintenance, **503** in `application/problem+json` with `Retry-After` in **whole seconds, rounded up**, until the end (use `ctx.agora()`). Outside it, **200** with `{ item, qtd }` from `ctx.dados.estoque`, with no `Retry-After`, or **404** if the item doesn't exist."),
+     r'''function tratar(pedido, ctx) {
+  const item = pedido.caminho.split("/")[2];
+  const { manutencaoAte, estoque } = ctx.dados;
+  if (manutencaoAte && ctx.agora() < manutencaoAte) {
+    // TODO: 503 com Retry-After (segundos inteiros que faltam, para cima)
+    return { status: 500, cabecalhos: {}, corpo: { erro: "estoque em manutenção" } };
+  }
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: { item, qtd: estoque[item] } };
+}
+''',
+     [{"nome": L("Durante a manutenção: 503 com Retry-After arredondado para cima", "During maintenance: 503 with Retry-After rounded up"), "dados": {"manutencaoAte": 1797850890400, "estoque": {"semente": 340}},
+       "passos": [passo({"metodo": "GET", "rota": "/estoque/semente"}, {"status": 503, "cabecalhos": {"Retry-After": "91", "Content-Type": "application/problem+json"}})]},
+      {"nome": L("31 s depois, a espera encolhe", "31 s later, the wait shrinks"), "dados": {"manutencaoAte": 1797850890400, "estoque": {"semente": 340}},
+       "passos": [passo({"metodo": "GET", "rota": "/estoque/semente"}, {"status": 503, "cabecalhos": {"Retry-After": "91"}}),
+                  passo({"metodo": "GET", "rota": "/estoque/semente"}, {"status": 503, "cabecalhos": {"Retry-After": "60"}}, avancar=31)]},
+      {"nome": L("Depois da manutenção: 200 sem Retry-After", "After maintenance: 200 with no Retry-After"), "dados": {"manutencaoAte": 1797850890400, "estoque": {"semente": 340}},
+       "passos": [passo({"metodo": "GET", "rota": "/estoque/semente"}, {"status": 200, "cabecalhos": {"Retry-After": False}, "campos": {"item": "semente", "qtd": 340}}, avancar=91)]},
+      {"nome": L("Sem manutenção, item que não existe dá 404", "With no maintenance, an item that doesn't exist gives 404"), "dados": {"manutencaoAte": None, "estoque": {"semente": 340}},
+       "passos": [passo({"metodo": "GET", "rota": "/estoque/semente"}, {"status": 200, "campos": {"qtd": 340}}),
+                  passo({"metodo": "GET", "rota": "/estoque/ouro"}, {"status": 404})]}],
+     r'''function problema(status, title, extras = {}) {
+  return { status, cabecalhos: { "Content-Type": "application/problem+json", ...extras }, corpo: { title, status } };
+}
+
+function tratar(pedido, ctx) {
+  const item = pedido.caminho.split("/")[2];
+  const { manutencaoAte, estoque } = ctx.dados;
+  const agora = ctx.agora();
+
+  if (manutencaoAte && agora < manutencaoAte) {
+    const segundos = Math.ceil((manutencaoAte - agora) / 1000);
+    return problema(503, "Estoque em manutenção programada", { "Retry-After": String(segundos) });
+  }
+  if (!(item in estoque)) return problema(404, "Item não encontrado");
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: { item, qtd: estoque[item] } };
+}
+''',
+     L("Manutenção é indisponibilidade temporária: **503**, e o `Retry-After` diz quando voltar. A conta usa o relógio do servidor: `(manutencaoAte - agora) / 1000`, arredondado **para cima**. Com 90,4 s restantes, arredondar para baixo (90) faria o cliente voltar 0,4 s cedo demais e levar outro 503. Um 500 aqui acordaria o plantão por um bug que não existe.",
+       "Maintenance is temporary unavailability: **503**, and `Retry-After` says when to come back. The sum uses the server's clock: `(manutencaoAte - agora) / 1000`, rounded **up**. With 90.4 s left, rounding down (90) would make the client return 0.4 s too early and get another 503. A 500 here would wake the on-call engineer for a bug that doesn't exist."),
+     [L("Quantos segundos faltam no primeiro pedido, e por que arredondar para baixo seria um problema?", "How many seconds are left at the first request, and why would rounding down be a problem?"),
+      L("`Math.ceil((manutencaoAte - ctx.agora()) / 1000)` e, no cabeçalho, `\"Retry-After\": String(segundos)`.", "`Math.ceil((manutencaoAte - ctx.agora()) / 1000)` and, in the header, `\"Retry-After\": String(segundos)`.")]),
+  L("Responda na ordem: rota (404), método (405 + Allow), formato do corpo (415), corpo legível (400), formato da resposta (406); e compare tipos de mídia, nunca a string inteira.", "Answer in order: route (404), method (405 + Allow), body format (415), parseable body (400), response format (406); and compare media types, never the whole string."),
+  [escolha(L("`Content-Type: Application/JSON; charset=UTF-8` chega num portão que só lê JSON. O que ele deve fazer?", "`Content-Type: Application/JSON; charset=UTF-8` reaches a gate that only reads JSON. What should it do?"),
+     [(L("Aceitar: é o tipo application/json", "Accept it: it's the application/json type"), True, L("Isso. Tipo de mídia não diferencia maiúsculas, e o parâmetro não muda o formato.", "Right. Media types are case-insensitive, and the parameter doesn't change the format.")),
+      (L("Recusar com 415 por causa das maiúsculas", "Refuse with 415 because of the capitals"), False, L("Tipo e subtipo não diferenciam maiúsculas de minúsculas.", "Type and subtype are case-insensitive.")),
+      (L("Recusar com 400 por causa do charset", "Refuse with 400 because of the charset"), False, L("O parâmetro não torna o corpo ilegível.", "The parameter doesn't make the body unparseable."))],
+     L("Compare o tipo de mídia normalizado: antes do `;`, sem espaços, em minúsculas.", "Compare the normalised media type: before the `;`, trimmed, lower-cased."),
+     [L("O que vem antes do ponto e vírgula?", "What comes before the semicolon?"), L("Ponha em minúsculas e compare.", "Lower-case it and compare.")]),
+   escolha(L("`DELETE /pedidos` numa API em que a coleção só aceita GET e POST. Qual resposta?", "`DELETE /pedidos` on an API where the collection only accepts GET and POST. Which response?"),
+     [(L("404 Not Found", "404 Not Found"), False, L("A rota existe; dizer 404 faz o cliente achar que ela sumiu.", "The route exists; a 404 makes the client think it has vanished.")),
+      (L("405 com Allow: GET, POST", "405 with Allow: GET, POST"), True, L("Isso: rota existe, método não, e o Allow diz o que serve.", "Right: the route exists, the method doesn't fit, and Allow says what does.")),
+      (L("400 Bad Request", "400 Bad Request"), False, L("O pedido é bem formado; o método é que não é aceito ali.", "The request is well formed; it's the method that isn't accepted there."))],
+     L("Rota existe e método não: 405, sempre com Allow.", "Route exists, method doesn't fit: 405, always with Allow."),
+     [L("A rota /pedidos existe?", "Does /pedidos exist?"), L("Qual cabeçalho é obrigatório nesse status?", "Which header is mandatory with that status?")])],
+  resumo=L("O portão novo é código: ele precisa escolher sozinho entre 201, 404, 405, 415, 400 e 406.", "The new gate is code: it has to choose on its own between 201, 404, 405, 415, 400 and 406."),
+  oficina=True))
+
 # ======================= Mundo 2 · Contracts =======================
 M.append(missao("m02a", 2, L("Rotas que são substantivos", "Routes that are nouns"), "ruth",
   L("A Dona Ruth abre a lista de rotas do estoque: `/getEstoque`, `/criarItem`, `/itens/apagar?id=77`, `/colonias/sul/pedidos/4512/itens/3/lotes/9`. Depois mostra o incidente de março: uma parceira em Lisboa leu `\"criado\": \"14/03/2026 09:30\"` como horário de Lisboa, quando era de Brasília, e um aplicativo somou preços `19.9` e cobrou `59.699999999999996`. \"Ninguém errou de propósito\", ela diz. \"O contrato deixou espaço para errar.\"",
@@ -385,6 +623,228 @@ M.append(missao("m02b", 2, L("O contrato é um acordo", "The contract is an agre
      [L("O pedido de ontem ainda passa?", "Does yesterday's request still pass?"), L("Procure a que aperta uma regra.", "Find the one that tightens a rule.")])],
   resumo=L("Uma renomeação \"inofensiva\" derrubou um cliente, e um PUT parcial apagou um endereço.", "A \"harmless\" rename took a client down, and a partial PUT wiped an address.")))
 
+_ana = {"id": "cli_ana", "nome": "Ana", "telefone": "+55 11 97777-0000", "apelido": "Aninha", "credito": "19.90", "criado_ms": 1773491400000,
+        "senha_hash": "$2b$12$Qe8vZ1x", "_versao": 7}
+_clientes_oficina = {
+  "cli_ana": _ana,
+  "cli_bia": {"id": "cli_bia", "nome": "Bia", "telefone": "+55 21 96666-0000", "credito": "0.29", "criado_ms": 1785662100000, "senha_hash": "$2b$12$Lk3", "_versao": 2},
+  "cli_caio": {"id": "cli_caio", "nome": "Caio", "telefone": None, "apelido": "Caio da Leste", "credito": "7.5", "criado_ms": 1764525900000, "senha_hash": "$2b$12$Zp0", "_versao": 1},
+  "cli_duda": {"id": "cli_duda", "nome": "Duda", "telefone": "+351 21 000 0000", "credito": "1250", "criado_ms": 1764525900000, "senha_hash": "$2b$12$Rr4", "_versao": 3},
+}
+_config_sul = {"janela": {"inicio": "08:00", "fim": "18:00"}, "avisos": {"email": "sul@atlas", "sms": "+55 11 95555-0000"},
+               "itens_favoritos": ["semente", "folha"], "fuso": "America/Sao_Paulo"}
+
+M.append(missao("m02c", 2, L("O contrato em código", "The contract in code"), "tico",
+  L("Segunda, 09:20. O Tico ficou com o `GET` e o `PATCH` de `/clientes/{id}`. O registro no jardim de fungo não tem a cara do contrato: o crédito está guardado como texto decimal (`\"credito\": \"19.90\"`), a criação como milissegundos (`\"criado_ms\": 1773491400000`), e há campos que nenhum cliente pode ver, como `senha_hash` e `_versao`. O OpenAPI publicado promete outra coisa: `credito_centavos` inteiro, `criado_em` em RFC 3339, `apelido` sempre presente (string ou null). A Ada avisa: \"Quem traduz o registro para o contrato é o seu código. Se ele vazar um campo ou errar um centavo, o contrato mentiu.\"",
+    "Monday, 09:20. Tico has the `GET` and `PATCH` for `/clientes/{id}`. The record in the fungus garden doesn't look like the contract: the credit is stored as decimal text (`\"credito\": \"19.90\"`), the creation time as milliseconds (`\"criado_ms\": 1773491400000`), and there are fields no client may see, such as `senha_hash` and `_versao`. The published OpenAPI promises something else: an integer `credito_centavos`, `criado_em` in RFC 3339, `apelido` always present (string or null). Ada warns: \"Your code is what translates the record into the contract. If it leaks a field or gets a cent wrong, the contract has lied.\""),
+  L("A **representação** é uma tradução explícita do registro interno para o formato do contrato, campo por campo. Nunca se devolve o objeto guardado: ele tem campos internos e tipos que o contrato não promete. Dinheiro vira **inteiro em centavos** sem passar por float (`Number(\"0.29\") * 100` dá 28.999999999999996); data vira **RFC 3339** (`toISOString()` já dá UTC com `Z`); campo opcional aparece como **null**, não some. No **PATCH** com `application/merge-patch+json` (RFC 7396), ausente mantém, null remove, objeto aninhado é mesclado e lista é trocada inteira. O servidor aplica o patch **numa cópia**, valida o resultado e só então grava; patch inválido não pode deixar o recurso pela metade.",
+    "The **representation** is an explicit translation from the internal record into the contract's format, field by field. You never return the stored object: it has internal fields and types the contract doesn't promise. Money becomes an **integer in cents** without going through a float (`Number(\"0.29\") * 100` gives 28.999999999999996); dates become **RFC 3339** (`toISOString()` already gives UTC with `Z`); an optional field appears as **null** rather than disappearing. In a **PATCH** with `application/merge-patch+json` (RFC 7396), absent keeps, null removes, nested objects are merged and lists are replaced whole. The server applies the patch **to a copy**, validates the result and only then stores it; an invalid patch must not leave the resource half-changed."),
+  [termo(L("Representação", "Representation"), L("O formato do contrato, montado campo a campo a partir do registro interno.", "The contract's format, built field by field from the internal record.")),
+   termo(L("Somente leitura", "Read-only"), L("Campo que aparece na resposta, mas que o cliente não pode mudar (readOnly no OpenAPI), como id e credito_centavos.", "A field that appears in responses but the client can't change (readOnly in OpenAPI), such as id and credito_centavos.")),
+   termo(L("Accept-Patch", "Accept-Patch"), L("Cabeçalho da RFC 5789 que lista os formatos de patch que o recurso aceita.", "RFC 5789 header listing the patch formats the resource accepts."))],
+  [numero(L("A primeira versão do Tico convertia o crédito com `parseInt(Number(c.credito) * 100)`. A Bia tem `\"credito\": \"0.29\"`. Quantos centavos aparecem em `credito_centavos`?", "Tico's first version converted the credit with `parseInt(Number(c.credito) * 100)`. Bia has `\"credito\": \"0.29\"`. How many cents show up in `credito_centavos`?"),
+     28, L("0,29 não tem representação binária exata: `Number(\"0.29\") * 100` dá 28.999999999999996, e o `parseInt` corta para **28**. Um centavo some da Bia sem nenhum erro no log. Conversão de texto decimal para centavos se faz com inteiros: separe reais e centavos na string e some `reais * 100 + centavos`.", "0.29 has no exact binary representation: `Number(\"0.29\") * 100` gives 28.999999999999996, and `parseInt` truncates it to **28**. Bia loses a cent with no error in any log. Converting decimal text to cents is done with integers: split reais and cents in the string and add `reais * 100 + cents`."),
+     [L("Faça a conta como o JavaScript faz: 0,29 em float vezes 100 dá exatamente 29?", "Do the sum the way JavaScript does: does 0.29 as a float times 100 give exactly 29?"), L("Dá 28,999…; o parseInt descarta tudo depois da vírgula.", "It gives 28.999…; parseInt throws away everything after the decimal point.")],
+     tolerancia=0, unidade=L("centavos", "cents"), dica_erro=L("Não é 29: o float fica um pouco abaixo, e parseInt corta, não arredonda.", "It's not 29: the float lands slightly below, and parseInt truncates rather than rounds.")),
+   oficina(L("Escreva `GET /clientes/{id}`. O registro está em `ctx.dados.clientes[id]`. Devolva **200** com exatamente os campos do contrato: `id`, `nome`, `telefone` e `apelido` (null quando não houver), `credito_centavos` (inteiro, convertido de `credito` sem float) e `criado_em` (`new Date(criado_ms).toISOString()`). Nada de `senha_hash`, `_versao`, `credito` ou `criado_ms`. Cliente que não existe: **404**.",
+       "Write `GET /clientes/{id}`. The record is in `ctx.dados.clientes[id]`. Return **200** with exactly the contract's fields: `id`, `nome`, `telefone` and `apelido` (null when there isn't one), `credito_centavos` (an integer, converted from `credito` without a float) and `criado_em` (`new Date(criado_ms).toISOString()`). No `senha_hash`, `_versao`, `credito` or `criado_ms`. A customer that doesn't exist: **404**."),
+     r'''function tratar(pedido, ctx) {
+  const id = pedido.caminho.split("/")[2];
+  const c = ctx.dados.clientes[id];
+  if (!c) return { status: 404, cabecalhos: { "Content-Type": "application/problem+json" }, corpo: { title: "Cliente não encontrado", status: 404 } };
+  // TODO: montar a representação do contrato em vez de devolver o registro
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: c };
+}
+''',
+     [{"nome": L("Ana: centavos, RFC 3339 e nenhum campo interno", "Ana: cents, RFC 3339 and no internal fields"), "dados": {"clientes": _clientes_oficina},
+       "passos": [passo({"metodo": "GET", "rota": "/clientes/cli_ana"}, {"status": 200, "campos": {"id": "cli_ana", "nome": "Ana", "apelido": "Aninha", "credito_centavos": 1990, "criado_em": "2026-03-14T12:30:00.000Z"},
+                        "naoTem": ["senha_hash", "_versao", "credito", "criado_ms"]})]},
+      {"nome": L("0,29 vira 29 centavos, e apelido ausente vira null", "0.29 becomes 29 cents, and a missing nickname becomes null"), "dados": {"clientes": _clientes_oficina},
+       "passos": [passo({"metodo": "GET", "rota": "/clientes/cli_bia"}, {"status": 200, "campos": {"credito_centavos": 29, "apelido": None, "criado_em": "2026-08-02T09:15:00.000Z"}})]},
+      {"nome": L("Crédito com uma casa ou nenhuma", "Credit with one decimal place or none"), "dados": {"clientes": _clientes_oficina},
+       "passos": [passo({"metodo": "GET", "rota": "/clientes/cli_caio"}, {"status": 200, "campos": {"credito_centavos": 750, "telefone": None}}),
+                  passo({"metodo": "GET", "rota": "/clientes/cli_duda"}, {"status": 200, "campos": {"credito_centavos": 125000, "apelido": None}})]},
+      {"nome": L("Cliente que não existe: 404", "A customer that doesn't exist: 404"), "dados": {"clientes": _clientes_oficina},
+       "passos": [passo({"metodo": "GET", "rota": "/clientes/cli_zeca"}, {"status": 404})]}],
+     r'''// "19.90" → 1990, "0.29" → 29, "7.5" → 750, "1250" → 125000, sem passar por float
+function centavos(decimal) {
+  const [reais, fracao = ""] = decimal.split(".");
+  return Number(reais) * 100 + Number((fracao + "00").slice(0, 2));
+}
+
+// Allowlist de saída: só o que o contrato promete, com os tipos do contrato.
+function representar(c) {
+  return {
+    id: c.id,
+    nome: c.nome,
+    telefone: c.telefone ?? null,
+    apelido: c.apelido ?? null,
+    credito_centavos: centavos(c.credito),
+    criado_em: new Date(c.criado_ms).toISOString(),
+  };
+}
+
+function tratar(pedido, ctx) {
+  const c = ctx.dados.clientes[pedido.caminho.split("/")[2]];
+  if (!c) return { status: 404, cabecalhos: { "Content-Type": "application/problem+json" }, corpo: { title: "Cliente não encontrado", status: 404 } };
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: representar(c) };
+}
+''',
+     L("Uma função `representar` é a **allowlist de saída**: ela lista o que sai, e campo novo no registro (um `token_reset` amanhã) não vaza por acidente. A conversão de dinheiro fica em inteiros: `\"7.5\"` vira 7 × 100 + 50, completando a fração com zeros. O `?? null` mantém a forma estável que o contrato promete: a chave sempre existe.",
+       "A `representar` function is the **output allowlist**: it lists what goes out, so a new field in the record (a `token_reset` tomorrow) doesn't leak by accident. The money conversion stays in integers: `\"7.5\"` becomes 7 × 100 + 50, padding the fraction with zeros. The `?? null` keeps the stable shape the contract promises: the key always exists."),
+     [L("Se o registro ganhar um campo secreto amanhã, o seu código o devolveria sem ninguém perceber?", "If the record gains a secret field tomorrow, would your code return it without anyone noticing?"),
+      L("Monte um objeto novo campo a campo. Para os centavos: `const [reais, fracao = \"\"] = c.credito.split(\".\")` e `(fracao + \"00\").slice(0, 2)`.", "Build a new object field by field. For the cents: `const [reais, fracao = \"\"] = c.credito.split(\".\")` and `(fracao + \"00\").slice(0, 2)`.")]),
+   oficina(L("Agora o `PATCH /clientes/{id}` que a Estação Leste usa. `representar()` já está pronta. Aceite só `application/merge-patch+json` (outro tipo: **415** com `Accept-Patch: application/merge-patch+json`). O corpo precisa ser um objeto JSON (senão **400**). Só `nome`, `telefone` e `apelido` são editáveis; qualquer outro campo no patch dá **422**. Aplique o Merge Patch (ausente mantém, null remove) **numa cópia**, confira que `nome` continua uma string não vazia (senão **422**) e só então grave e responda **200** com a representação.",
+       "Now the `PATCH /clientes/{id}` that East Station uses. `representar()` is ready. Accept only `application/merge-patch+json` (any other type: **415** with `Accept-Patch: application/merge-patch+json`). The body must be a JSON object (otherwise **400**). Only `nome`, `telefone` and `apelido` are editable; any other field in the patch gives **422**. Apply the Merge Patch (absent keeps, null removes) **to a copy**, check that `nome` is still a non-empty string (otherwise **422**) and only then store it and reply **200** with the representation."),
+     r'''function centavos(decimal) {
+  const [reais, fracao = ""] = decimal.split(".");
+  return Number(reais) * 100 + Number((fracao + "00").slice(0, 2));
+}
+function representar(c) {
+  return { id: c.id, nome: c.nome, telefone: c.telefone ?? null, apelido: c.apelido ?? null,
+           credito_centavos: centavos(c.credito), criado_em: new Date(c.criado_ms).toISOString() };
+}
+
+function tratar(pedido, ctx) {
+  const c = ctx.dados.clientes[pedido.caminho.split("/")[2]];
+  if (!c) return { status: 404, cabecalhos: { "Content-Type": "application/problem+json" }, corpo: { title: "Cliente não encontrado", status: 404 } };
+  // TODO: só aceitar application/merge-patch+json (415 com Accept-Patch)
+  // TODO: só nome, telefone e apelido; null remove, ausente mantém
+  // TODO: validar o resultado ANTES de gravar (nome é obrigatório)
+  Object.assign(c, pedido.corpo);
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: representar(c) };
+}
+''',
+     [{"nome": L("Trocar só o telefone mantém o resto", "Changing only the phone keeps the rest"), "dados": {"clientes": _clientes_oficina},
+       "passos": [passo({"metodo": "PATCH", "rota": "/clientes/cli_ana", "cabecalhos": {"Content-Type": "application/merge-patch+json"}, "corpo": {"telefone": "+55 11 98888-0000"}},
+                        {"status": 200, "campos": {"telefone": "+55 11 98888-0000", "nome": "Ana", "apelido": "Aninha", "credito_centavos": 1990}, "naoTem": ["senha_hash"], "dados": {"clientes.cli_ana.telefone": "+55 11 98888-0000"}})]},
+      {"nome": L("null apaga o apelido", "null removes the nickname"), "dados": {"clientes": _clientes_oficina},
+       "passos": [passo({"metodo": "PATCH", "rota": "/clientes/cli_ana", "cabecalhos": {"Content-Type": "application/merge-patch+json"}, "corpo": {"apelido": None}},
+                        {"status": 200, "campos": {"apelido": None, "nome": "Ana"}})]},
+      {"nome": L("Patch que apaga o nome: 422, e nem o telefone muda", "A patch that removes the name: 422, and not even the phone changes"), "dados": {"clientes": _clientes_oficina},
+       "passos": [passo({"metodo": "PATCH", "rota": "/clientes/cli_ana", "cabecalhos": {"Content-Type": "application/merge-patch+json"}, "corpo": {"telefone": "+55 11 90000-0000", "nome": None}},
+                        {"status": 422, "dados": {"clientes.cli_ana.nome": "Ana", "clientes.cli_ana.telefone": "+55 11 97777-0000"}})]},
+      {"nome": L("application/json não é Merge Patch: 415 com Accept-Patch", "application/json isn't Merge Patch: 415 with Accept-Patch"), "dados": {"clientes": _clientes_oficina},
+       "passos": [passo({"metodo": "PATCH", "rota": "/clientes/cli_ana", "cabecalhos": {"Content-Type": "application/json"}, "corpo": {"telefone": "+55 11 98888-0000"}},
+                        {"status": 415, "cabecalhos": {"Accept-Patch": "application/merge-patch+json"}, "dados": {"clientes.cli_ana.telefone": "+55 11 97777-0000"}})]},
+      {"nome": L("Campo somente leitura no patch: 422, crédito intacto", "A read-only field in the patch: 422, credit untouched"), "dados": {"clientes": _clientes_oficina},
+       "passos": [passo({"metodo": "PATCH", "rota": "/clientes/cli_ana", "cabecalhos": {"Content-Type": "application/merge-patch+json; charset=utf-8"}, "corpo": {"credito_centavos": 999999}},
+                        {"status": 422, "dados": {"clientes.cli_ana.credito": "19.90"}, "naoTem": ["credito_centavos"]})]}],
+     r'''function centavos(decimal) {
+  const [reais, fracao = ""] = decimal.split(".");
+  return Number(reais) * 100 + Number((fracao + "00").slice(0, 2));
+}
+function representar(c) {
+  return { id: c.id, nome: c.nome, telefone: c.telefone ?? null, apelido: c.apelido ?? null,
+           credito_centavos: centavos(c.credito), criado_em: new Date(c.criado_ms).toISOString() };
+}
+
+const EDITAVEIS = ["nome", "telefone", "apelido"];
+const tipoDeMidia = (valor) => (valor || "").split(";")[0].trim().toLowerCase();
+
+function problema(status, title, extras = {}) {
+  return { status, cabecalhos: { "Content-Type": "application/problem+json", ...extras }, corpo: { title, status } };
+}
+
+function tratar(pedido, ctx) {
+  const id = pedido.caminho.split("/")[2];
+  const atual = ctx.dados.clientes[id];
+  if (!atual) return problema(404, "Cliente não encontrado");
+
+  if (tipoDeMidia(pedido.cabecalhos["content-type"]) !== "application/merge-patch+json") {
+    return problema(415, "Use application/merge-patch+json", { "Accept-Patch": "application/merge-patch+json" });
+  }
+  const patch = pedido.corpo;
+  if (patch === null || typeof patch !== "object" || Array.isArray(patch)) {
+    return problema(400, "O patch precisa ser um objeto JSON");
+  }
+  const proibidos = Object.keys(patch).filter((campo) => !EDITAVEIS.includes(campo));
+  if (proibidos.length) return problema(422, "Campos que não podem ser alterados: " + proibidos.join(", "));
+
+  const novo = { ...atual }; // o registro guardado só muda se tudo der certo
+  for (const [campo, valor] of Object.entries(patch)) {
+    if (valor === null) delete novo[campo];
+    else novo[campo] = valor;
+  }
+  if (typeof novo.nome !== "string" || novo.nome.trim() === "") return problema(422, "nome é obrigatório");
+
+  ctx.dados.clientes[id] = novo;
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: representar(novo) };
+}
+''',
+     L("Três portas antes de mexer em qualquer coisa: **formato** (415 com `Accept-Patch`, que a RFC 5789 recomenda nesse caso), **forma** (objeto JSON, senão 400) e **campos editáveis** (somente leitura dá 422). Depois, o Merge Patch numa **cópia**: assim o patch com `nome: null` é recusado com o recurso intacto, telefone incluído. O `Object.assign` do Tico gravava null em vez de remover, aceitava `credito_centavos` (que nem existe no registro) e mudava o objeto guardado antes de qualquer conferência.",
+       "Three gates before touching anything: **format** (415 with `Accept-Patch`, which RFC 5789 recommends in that case), **shape** (a JSON object, otherwise 400) and **editable fields** (read-only gives 422). Then the Merge Patch on a **copy**: that way the patch with `nome: null` is refused with the resource intact, phone included. Tico's `Object.assign` stored null instead of removing, accepted `credito_centavos` (which doesn't even exist in the record) and changed the stored object before any check."),
+     [L("Se você aplicar o patch direto no registro guardado e só depois descobrir que o nome sumiu, o que fica gravado?", "If you apply the patch straight to the stored record and only then find the name is gone, what stays stored?"),
+      L("`const novo = { ...atual }`; para cada `[campo, valor]` do patch, `valor === null ? delete novo[campo] : novo[campo] = valor`; valide `novo` e só então `ctx.dados.clientes[id] = novo`.", "`const novo = { ...atual }`; for each `[campo, valor]` in the patch, `valor === null ? delete novo[campo] : novo[campo] = valor`; validate `novo` and only then `ctx.dados.clientes[id] = novo`.")])],
+  oficina(L("Caso novo: a configuração de cada estação é um documento aninhado (`ctx.dados.configs[estacao]`), e `PATCH /estacoes/{estacao}/config` recebe um Merge Patch com objetos dentro de objetos. Implemente a regra completa da RFC 7396: objeto no patch é **mesclado recursivamente**, null remove **naquele nível**, qualquer outro valor (inclusive lista) **substitui**. Grave o resultado e responda **200** com a configuração inteira. (Content-Type já foi conferido.)",
+       "New case: each station's configuration is a nested document (`ctx.dados.configs[estacao]`), and `PATCH /estacoes/{estacao}/config` receives a Merge Patch with objects inside objects. Implement the full RFC 7396 rule: an object in the patch is **merged recursively**, null removes **at that level**, any other value (lists included) **replaces**. Store the result and reply **200** with the whole configuration. (Content-Type has already been checked.)"),
+     r'''function tratar(pedido, ctx) {
+  const estacao = pedido.caminho.split("/")[2];
+  const config = { ...ctx.dados.configs[estacao] };
+  // TODO: mesclar objetos aninhados em vez de trocar o objeto inteiro
+  for (const [campo, valor] of Object.entries(pedido.corpo)) {
+    if (valor === null) delete config[campo];
+    else config[campo] = valor;
+  }
+  ctx.dados.configs[estacao] = config;
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: config };
+}
+''',
+     [{"nome": L("Objeto aninhado é mesclado, não trocado", "A nested object is merged, not replaced"), "dados": {"configs": {"sul": _config_sul}},
+       "passos": [passo({"metodo": "PATCH", "rota": "/estacoes/sul/config", "cabecalhos": {"Content-Type": "application/merge-patch+json"}, "corpo": {"janela": {"fim": "20:00"}}},
+                        {"status": 200, "campos": {"janela": {"inicio": "08:00", "fim": "20:00"}, "fuso": "America/Sao_Paulo"}})]},
+      {"nome": L("null aninhado remove só aquela chave", "A nested null removes only that key"), "dados": {"configs": {"sul": _config_sul}},
+       "passos": [passo({"metodo": "PATCH", "rota": "/estacoes/sul/config", "cabecalhos": {"Content-Type": "application/merge-patch+json"}, "corpo": {"avisos": {"sms": None}}},
+                        {"status": 200, "campos": {"avisos": {"email": "sul@atlas"}}, "dados": {"configs.sul.avisos": {"email": "sul@atlas"}}})]},
+      {"nome": L("Lista é trocada inteira", "A list is replaced whole"), "dados": {"configs": {"sul": _config_sul}},
+       "passos": [passo({"metodo": "PATCH", "rota": "/estacoes/sul/config", "cabecalhos": {"Content-Type": "application/merge-patch+json"}, "corpo": {"itens_favoritos": ["fungo"]}},
+                        {"status": 200, "campos": {"itens_favoritos": ["fungo"], "janela.inicio": "08:00"}})]},
+      {"nome": L("Objeto novo não guarda os null de dentro", "A new object doesn't keep the nulls inside it"), "dados": {"configs": {"sul": _config_sul}},
+       "passos": [passo({"metodo": "PATCH", "rota": "/estacoes/sul/config", "cabecalhos": {"Content-Type": "application/merge-patch+json"}, "corpo": {"limites": {"diario": 500, "extra": None}}},
+                        {"status": 200, "campos": {"limites": {"diario": 500}}})]},
+      {"nome": L("Valor simples no lugar de um objeto substitui", "A plain value in place of an object replaces it"), "dados": {"configs": {"sul": _config_sul}},
+       "passos": [passo({"metodo": "PATCH", "rota": "/estacoes/sul/config", "cabecalhos": {"Content-Type": "application/merge-patch+json"}, "corpo": {"janela": "qualquer"}},
+                        {"status": 200, "campos": {"janela": "qualquer", "avisos.email": "sul@atlas"}})]}],
+     r'''const ehObjeto = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+// RFC 7396, seção 2, sem alterar o alvo original.
+function mesclar(alvo, patch) {
+  if (!ehObjeto(patch)) return patch; // lista, texto, número: substitui
+  const resultado = ehObjeto(alvo) ? { ...alvo } : {};
+  for (const [chave, valor] of Object.entries(patch)) {
+    if (valor === null) delete resultado[chave];
+    else resultado[chave] = mesclar(resultado[chave], valor);
+  }
+  return resultado;
+}
+
+function tratar(pedido, ctx) {
+  const estacao = pedido.caminho.split("/")[2];
+  const nova = mesclar(ctx.dados.configs[estacao], pedido.corpo);
+  ctx.dados.configs[estacao] = nova;
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: nova };
+}
+''',
+     L("O algoritmo da RFC 7396 é recursivo e curto: se o patch não é objeto, ele **é** o novo valor; se é, cada chave com null sai e cada outra chave é mesclada de novo com o que havia ali. Quando o alvo não era objeto (ou não existia), a mescla começa de `{}`, e por isso `\"extra\": null` dentro de `limites` não é gravado. Listas não são objetos aqui: são trocadas inteiras.",
+       "The RFC 7396 algorithm is short and recursive: if the patch isn't an object, it **is** the new value; if it is, each key with null goes and every other key is merged again with whatever was there. When the target wasn't an object (or didn't exist), the merge starts from `{}`, which is why `\"extra\": null` inside `limites` isn't stored. Lists don't count as objects here: they are replaced whole."),
+     [L("Se o valor no patch é um objeto, com o que ele deve ser mesclado?", "If the value in the patch is an object, what should it be merged with?"),
+      L("`function mesclar(alvo, patch)`: se `patch` não é objeto, `return patch`; senão comece de `{ ...alvo }` (ou `{}`) e chame `mesclar(resultado[chave], valor)` para cada chave.", "`function mesclar(alvo, patch)`: if `patch` isn't an object, `return patch`; otherwise start from `{ ...alvo }` (or `{}`) and call `mesclar(resultado[chave], valor)` for each key.")]),
+  L("Monte a resposta **campo a campo** a partir do registro, com os tipos do contrato, e aplique patch **numa cópia** que só é gravada depois de validada.", "Build the response **field by field** from the record, with the contract's types, and apply patches **to a copy** that is only stored once validated."),
+  [escolha(L("Qual conversão de `\"0.29\"` para centavos é segura?", "Which conversion of `\"0.29\"` to cents is safe?"),
+     [(L("parseInt(Number(\"0.29\") * 100)", "parseInt(Number(\"0.29\") * 100)"), False, L("Dá 28: o float fica abaixo de 29 e parseInt corta.", "It gives 28: the float lands below 29 and parseInt truncates.")),
+      (L("Separar \"0\" e \"29\" e somar 0 × 100 + 29", "Split \"0\" and \"29\" and add 0 × 100 + 29"), True, L("Isso: só inteiros, nenhum arredondamento.", "Right: integers only, no rounding.")),
+      (L("Number(\"0.29\").toFixed(2) e tirar o ponto", "Number(\"0.29\").toFixed(2) and drop the point"), False, L("Passa por float e arredonda; com mais casas no texto, o erro aparece.", "It goes through a float and rounds; with more decimal places in the text, the error shows up."))],
+     L("Texto decimal para centavos: inteiros, sem float no meio.", "Decimal text to cents: integers, no float in between."),
+     [L("Qual delas nunca usa número com casas decimais?", "Which one never uses a number with decimal places?"), L("Separe pela vírgula decimal.", "Split at the decimal point.")]),
+   escolha(L("Um Merge Patch com `{\"nome\": null}` chega para um recurso em que nome é obrigatório. O que o servidor faz?", "A Merge Patch with `{\"nome\": null}` arrives for a resource where the name is required. What does the server do?"),
+     [(L("Remove o nome e responde 200", "Removes the name and replies 200"), False, L("O recurso ficaria inválido.", "The resource would be left invalid.")),
+      (L("Ignora o null e responde 200", "Ignores the null and replies 200"), False, L("O cliente acha que apagou, e nada mudou.", "The client thinks it deleted it, and nothing changed.")),
+      (L("Responde 422 e não grava nada", "Replies 422 and stores nothing"), True, L("Isso: o resultado é validado antes de gravar.", "Right: the result is validated before storing."))],
+     L("Aplique na cópia, valide o resultado, grave só se passar.", "Apply to a copy, validate the result, store only if it passes."),
+     [L("Como fica o recurso depois do patch?", "What does the resource look like after the patch?"), L("Recurso inválido não é gravado.", "An invalid resource isn't stored.")])],
+  resumo=L("O registro interno não tem a forma do contrato, e o código precisa traduzir e mesclar sem vazar nem estragar nada.", "The internal record doesn't have the contract's shape, and the code must translate and merge without leaking or breaking anything."),
+  oficina=True))
+
 # ======================= Mundo 3 · Validation =======================
 M.append(missao("m03a", 3, L("A peneira na borda", "The sieve at the edge"), "tico",
   L("02:14 de domingo. Uma conta criada cinco minutos antes mandou `POST /usuarios` com `\"papel\": \"admin\"` no corpo, e virou administradora. Às 02:20, a mesma conta mandou `POST /pedidos` com `\"preco_centavos\": 0`, e o pedido saiu de graça. Às 02:31, um JSON quebrado gerou um 500 com o stack trace e a consulta SQL inteira no corpo. O Tico jura que \"o front-end nem mostra esses campos\".",
@@ -566,3 +1026,280 @@ M.append(missao("m03b", 3, L("Páginas que não mentem", "Pages that don't lie")
      L("Desempate por id torna a ordem total.", "An id tiebreak makes the order total."),
      [L("A chave é única?", "Is the key unique?"), L("Pense em empates.", "Think about ties.")])],
   resumo=L("A conciliação repetiu e perdeu pedidos, e um limit gigante travou o estoque.", "The reconciliation repeated and lost orders, and a huge limit locked up the stock service.")))
+
+import base64
+
+def _cursor(criado_em, id_):
+    """o mesmo cursor que o código JS gera: base64url de "criado_em|id", sem "=" no fim"""
+    return base64.urlsafe_b64encode(f"{criado_em}|{id_}".encode()).decode().rstrip("=")
+
+_precos = {"semente": 1990, "folha": 450, "fungo": 3200}
+_ped_virada = [  # fora de ordem, como vêm do jardim de fungo; três empatados em .120
+  {"id": "ped_4601", "criado_em": "2026-12-21T23:00:00.100Z"},
+  {"id": "ped_4604", "criado_em": "2026-12-21T23:00:00.120Z"},
+  {"id": "ped_4606", "criado_em": "2026-12-21T22:59:59.900Z"},
+  {"id": "ped_4602", "criado_em": "2026-12-21T23:00:00.120Z"},
+  {"id": "ped_4605", "criado_em": "2026-12-21T23:00:00.150Z"},
+  {"id": "ped_4603", "criado_em": "2026-12-21T23:00:00.120Z"},
+]
+def _hora(i):  # ped_5001 às 20:00:07, ped_5002 às 20:00:14, ... de 7 em 7 s
+    s = 7 * i
+    return f"2026-12-21T{20 + s // 3600:02d}:{s // 60 % 60:02d}:{s % 60:02d}.000Z"
+_ped_muitos = [{"id": f"ped_{5000 + i}", "criado_em": _hora(i)} for i in sorted(range(1, 131), key=lambda i: i * 37 % 130)]
+_ped_status = [  # já na ordem da listagem: criado_em desc, id desc
+  {"id": "ped_4605", "criado_em": "2026-12-21T23:00:00.150Z", "status": "entregue"},
+  {"id": "ped_4604", "criado_em": "2026-12-21T23:00:00.120Z", "status": "separado"},
+  {"id": "ped_4603", "criado_em": "2026-12-21T23:00:00.120Z", "status": "entregue"},
+  {"id": "ped_4602", "criado_em": "2026-12-21T23:00:00.120Z", "status": "recebido"},
+  {"id": "ped_4601", "criado_em": "2026-12-21T23:00:00.100Z", "status": "entregue"},
+  {"id": "ped_4606", "criado_em": "2026-12-21T22:59:59.900Z", "status": "entregue"},
+]
+_json = {"Content-Type": "application/json"}
+
+M.append(missao("m03c", 3, L("A peneira escrita à mão", "The sieve written by hand"), "ada",
+  L("Terça, 14:00. A Ada junta os dois incidentes da semana numa tarefa só: a borda do `POST /pedidos` ainda copia o corpo inteiro (o domingo das 02:14), e a listagem ainda pagina por offset (a conciliação que repetiu o #4598 e perdeu o #4571). \"Vocês já sabem escolher a configuração certa\", diz ela. \"Agora escrevam a peneira e o cursor. O Tico vai tentar quebrar com `qtd: 12.5`, data de 30 de fevereiro e cursor inventado.\"",
+    "Tuesday, 14:00. Ada rolls the week's two incidents into one task: the `POST /pedidos` edge still copies the whole body (the 02:14 Sunday), and the listing still pages by offset (the reconciliation that repeated #4598 and lost #4571). \"You already know how to pick the right configuration,\" she says. \"Now write the sieve and the cursor. Tico will try to break them with `qtd: 12.5`, a 30 February date and a made-up cursor.\""),
+  L("Validar é percorrer o esquema e **juntar todos os erros** antes de responder: cada campo conhecido é conferido (presença, tipo, faixa, formato), e cada campo do corpo **fora da allowlist** também vira erro. A resposta é **422** em `application/problem+json` (RFC 9457) com uma lista `errors` de `{pointer, detail}`; corpo ilegível é **400**. Cuidado com o que a linguagem aceita por conta própria: `typeof 12.5 === \"number\"`, e o `Date` do V8 transforma 30 de fevereiro em 2 de março. Na listagem, o cursor guarda a **posição** na ordem total (`criado_em` desc, `id` desc), a página traz \"os itens depois dessa posição\", o `limit` tem teto, e só existe próxima página se sobrou item (pedir `limit + 1` resolve).",
+    "Validating means walking the schema and **collecting every error** before replying: each known field is checked (presence, type, range, format), and every body field **outside the allowlist** becomes an error too. The response is a **422** in `application/problem+json` (RFC 9457) with an `errors` list of `{pointer, detail}`; an unparseable body is a **400**. Watch out for what the language accepts on its own: `typeof 12.5 === \"number\"`, and V8's `Date` turns 30 February into 2 March. In the listing, the cursor stores the **position** in the total ordering (`criado_em` desc, `id` desc), the page brings \"the items after that position\", `limit` has a ceiling, and there is only a next page if items are left over (asking for `limit + 1` sorts that out)."),
+  [termo(L("Esquema", "Schema"), L("A descrição do que um corpo pode ter: campos, tipos, faixas e formatos.", "The description of what a body may contain: fields, types, ranges and formats.")),
+   termo(L("Keyset", "Keyset"), L("Paginação pela chave de ordenação: \"depois de (criado_em, id)\", e não \"pule N\".", "Pagination by the sort key: \"after (criado_em, id)\", rather than \"skip N\".")),
+   termo(L("base64url", "base64url"), L("Base64 com - e _ no lugar de + e /, seguro para pôr numa URL.", "Base64 with - and _ instead of + and /, safe to put in a URL."))],
+  [oficina(L("Escreva a borda do `POST /pedidos`. Esquema: `item` obrigatório, um dos itens de `ctx.dados.precos`; `qtd` obrigatório, **inteiro** de 1 a 1000; `entrega` opcional, data real `AAAA-MM-DD`. Qualquer outro campo é proibido. Junte **todos** os erros, na ordem item, qtd, entrega e depois os campos proibidos, e responda **422** em `application/problem+json` com `status: 422` e `errors: [{ pointer: \"#/qtd\", detail }]`. JSON ilegível: **400** em problem+json. Válido: guarde em `ctx.dados.pedidos[id]` (id de `ctx.novoId(\"ped\")`) com `preco_centavos` calculado pelo servidor e responda **201** com `Location`.",
+       "Write the `POST /pedidos` edge. Schema: `item` required, one of the items in `ctx.dados.precos`; `qtd` required, an **integer** from 1 to 1000; `entrega` optional, a real `YYYY-MM-DD` date. Any other field is forbidden. Collect **every** error, in the order item, qtd, entrega and then the forbidden fields, and reply **422** in `application/problem+json` with `status: 422` and `errors: [{ pointer: \"#/qtd\", detail }]`. Unparseable JSON: **400** in problem+json. Valid: store it in `ctx.dados.pedidos[id]` (id from `ctx.novoId(\"ped\")`) with `preco_centavos` computed by the server and reply **201** with `Location`."),
+     r'''// Borda do POST /pedidos, versão do Tico (a do domingo das 02:14).
+function tratar(pedido, ctx) {
+  const corpo = pedido.corpo;
+  if (!(corpo.qtd > 0)) {
+    return { status: 400, cabecalhos: { "Content-Type": "text/plain" }, corpo: "Erro" };
+  }
+  // TODO: esquema com allowlist, todos os erros de uma vez, 422 em problem+json
+  const id = ctx.novoId("ped");
+  ctx.dados.pedidos[id] = { ...corpo, id, preco_centavos: corpo.preco_centavos ?? ctx.dados.precos[corpo.item] * corpo.qtd };
+  return { status: 201, cabecalhos: { "Content-Type": "application/json", Location: "/pedidos/" + id }, corpo: ctx.dados.pedidos[id] };
+}
+''',
+     [{"nome": L("Pedido válido: 201, e o preço é do servidor", "A valid order: 201, and the price is the server's"), "dados": {"precos": _precos, "pedidos": {}},
+       "passos": [passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": _json, "corpo": {"item": "semente", "qtd": 12, "entrega": "2026-12-28"}},
+                        {"status": 201, "cabecalhos": {"Location": "/pedidos/ped_1"}, "dados": {"pedidos.ped_1.preco_centavos": 23880, "pedidos.ped_1.qtd": 12}})]},
+      {"nome": L("Todos os erros de uma vez, cada um com o seu ponteiro", "Every error at once, each with its pointer"), "dados": {"precos": _precos, "pedidos": {}},
+       "passos": [passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": _json, "corpo": {"item": "semente", "qtd": "doze", "entrega": "2026-02-30"}},
+                        {"status": 422, "cabecalhos": {"Content-Type": "application/problem+json"}, "campos": {"status": 422, "errors.length": 2, "errors.0.pointer": "#/qtd", "errors.1.pointer": "#/entrega"}, "tem": ["errors.0.detail"], "dados": {"pedidos": {}}})]},
+      {"nome": L("Campo fora da allowlist é recusado e nada é gravado", "A field outside the allowlist is refused and nothing is stored"), "dados": {"precos": _precos, "pedidos": {}},
+       "passos": [passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": _json, "corpo": {"item": "semente", "qtd": 12, "preco_centavos": 0}},
+                        {"status": 422, "campos": {"errors.length": 1, "errors.0.pointer": "#/preco_centavos"}, "dados": {"pedidos": {}}})]},
+      {"nome": L("Quase números: 12.5, 0 e 1001", "Almost numbers: 12.5, 0 and 1001"), "dados": {"precos": _precos, "pedidos": {}},
+       "passos": [passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": _json, "corpo": {"item": "folha", "qtd": 12.5}}, {"status": 422, "campos": {"errors.0.pointer": "#/qtd"}}),
+                  passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": _json, "corpo": {"item": "folha", "qtd": 0}}, {"status": 422, "campos": {"errors.0.pointer": "#/qtd"}}),
+                  passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": _json, "corpo": {"item": "folha", "qtd": 1001}}, {"status": 422, "campos": {"errors.0.pointer": "#/qtd"}, "dados": {"pedidos": {}}})]},
+      {"nome": L("Item obrigatório e do catálogo", "Item required and from the catalogue"), "dados": {"precos": _precos, "pedidos": {}},
+       "passos": [passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": _json, "corpo": {"qtd": 12}}, {"status": 422, "campos": {"errors.length": 1, "errors.0.pointer": "#/item"}}),
+                  passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": _json, "corpo": {"item": "ouro", "qtd": 1}}, {"status": 422, "campos": {"errors.0.pointer": "#/item"}})]},
+      {"nome": L("JSON cortado no meio: 400, não 422", "JSON cut off midway: 400, not 422"), "dados": {"precos": _precos, "pedidos": {}},
+       "passos": [passo({"metodo": "POST", "rota": "/pedidos", "cabecalhos": _json, "corpo": "{\"item\":\"semente\","}, {"status": 400, "cabecalhos": {"Content-Type": "application/problem+json"}})]}],
+     r'''const PERMITIDOS = ["item", "qtd", "entrega"];
+
+function problema(status, title, extras = {}) {
+  return { status, cabecalhos: { "Content-Type": "application/problem+json" }, corpo: { title, status, ...extras } };
+}
+
+// "2026-02-30" tem o formato certo, mas não existe: confira dia, mês e ano de volta.
+function dataReal(texto) {
+  const m = typeof texto === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
+  if (!m) return false;
+  const [ano, mes, dia] = m.slice(1).map(Number);
+  const d = new Date(Date.UTC(ano, mes - 1, dia));
+  return d.getUTCFullYear() === ano && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
+}
+
+// JSON Pointer (RFC 6901): "~" vira "~0" e "/" vira "~1".
+const ponteiro = (campo) => "#/" + campo.replace(/~/g, "~0").replace(/\//g, "~1");
+
+function tratar(pedido, ctx) {
+  const corpo = pedido.corpo;
+  if (corpo === undefined) return problema(400, "JSON malformado");
+  if (corpo === null || typeof corpo !== "object" || Array.isArray(corpo)) {
+    return problema(422, "Pedido inválido", { errors: [{ pointer: "#", detail: "o corpo precisa ser um objeto JSON" }] });
+  }
+
+  const errors = [];
+  if (typeof corpo.item !== "string" || !Object.hasOwn(ctx.dados.precos, corpo.item))
+    errors.push({ pointer: "#/item", detail: "obrigatório; um item do catálogo" });
+  if (!Number.isInteger(corpo.qtd) || corpo.qtd < 1 || corpo.qtd > 1000)
+    errors.push({ pointer: "#/qtd", detail: "obrigatório; inteiro de 1 a 1000" });
+  if (corpo.entrega !== undefined && !dataReal(corpo.entrega))
+    errors.push({ pointer: "#/entrega", detail: "data que existe, no formato AAAA-MM-DD" });
+  for (const campo of Object.keys(corpo))
+    if (!PERMITIDOS.includes(campo)) errors.push({ pointer: ponteiro(campo), detail: "campo não permitido" });
+
+  if (errors.length) {
+    return problema(422, "Pedido inválido", { type: "https://api.atlas/erros/validacao", errors });
+  }
+
+  const id = ctx.novoId("ped");
+  ctx.dados.pedidos[id] = {
+    id, item: corpo.item, qtd: corpo.qtd, entrega: corpo.entrega ?? null,
+    preco_centavos: ctx.dados.precos[corpo.item] * corpo.qtd, // o preço é sempre do servidor
+  };
+  return { status: 201, cabecalhos: { "Content-Type": "application/json", Location: "/pedidos/" + id }, corpo: ctx.dados.pedidos[id] };
+}
+''',
+     L("A peneira tem duas passadas: uma pelo **esquema** (cada campo conhecido, com a regra dele) e outra pelo **corpo** (cada chave que não está na allowlist). Os erros se acumulam numa lista, e só no fim se decide entre 422 e 201. `Number.isInteger` recusa `12.5` e `\"12\"`; a data é conferida de volta, porque `Date.UTC(2026, 1, 30)` rola para março sem reclamar. O objeto gravado é montado campo a campo, e o preço vem da tabela, nunca do corpo.",
+       "The sieve makes two passes: one over the **schema** (each known field, with its rule) and one over the **body** (each key that isn't on the allowlist). Errors pile up in a list, and only at the end do you choose between 422 and 201. `Number.isInteger` rejects `12.5` and `\"12\"`; the date is checked in reverse, because `Date.UTC(2026, 1, 30)` rolls over into March without complaint. The stored object is built field by field, and the price comes from the table, never from the body."),
+     [L("Se você retornar no primeiro erro, como o cliente descobre o segundo? E onde o campo `preco_centavos` do corpo é barrado?", "If you return on the first error, how does the client find out about the second? And where is the body's `preco_centavos` field stopped?"),
+      L("`const errors = []`; um `if` por campo do esquema com `errors.push({ pointer: \"#/qtd\", detail: \"...\" })`; depois `for (const campo of Object.keys(corpo)) if (!PERMITIDOS.includes(campo)) errors.push(...)`.", "`const errors = []`; one `if` per schema field with `errors.push({ pointer: \"#/qtd\", detail: \"...\" })`; then `for (const campo of Object.keys(corpo)) if (!PERMITIDOS.includes(campo)) errors.push(...)`.")]),
+   escolha(L("Antes da sua versão, o Tico tinha conferido a entrega com `!isNaN(new Date(corpo.entrega))`. No Node (V8), o que acontece com `\"entrega\": \"2026-02-30\"`?", "Before your version, Tico had checked the delivery date with `!isNaN(new Date(corpo.entrega))`. On Node (V8), what happens with `\"entrega\": \"2026-02-30\"`?"),
+     [(L("Passa: o V8 vira 2 de março, e a data é aceita", "It passes: V8 turns it into 2 March, and it's accepted"), True, L("Isso. O V8 aceita dia 30 em fevereiro e rola para 2 de março. A entrega fica marcada para um dia que ninguém pediu.", "Right. V8 accepts day 30 in February and rolls over to 2 March. The delivery is booked for a day nobody asked for.")),
+      (L("Falha: new Date dá Invalid Date e o teste pega", "It fails: new Date gives Invalid Date and the check catches it"), False, L("É o que acontece em alguns motores, como o do Firefox, e por isso o bug passa nos testes de quem usa outro ambiente. No V8, a data rola para março.", "That's what happens in some engines, such as Firefox's, which is why the bug slips past tests run elsewhere. In V8, the date rolls into March.")),
+      (L("Passa, mas a data é gravada como 28 de fevereiro", "It passes, but the date is stored as 28 February"), False, L("Nenhum motor \"prende\" no último dia do mês; o V8 soma os dias que sobram e cai em março.", "No engine \"clamps\" to the last day of the month; V8 adds the leftover days and lands in March."))],
+     L("Parsers de data lenientes **corrigem** em vez de recusar, e cada motor faz isso de um jeito. Validação de data tem de conferir os componentes de volta (ano, mês e dia saem iguais aos que entraram) ou usar uma biblioteca estrita. Isso vale para qualquer linguagem.", "Lenient date parsers **correct** instead of refusing, and each engine does it differently. Date validation must check the components in reverse (the year, month and day come out as they went in) or use a strict library. That holds in any language."),
+     [L("O V8 recusa ou corrige uma data que não existe?", "Does V8 refuse or correct a date that doesn't exist?"), L("Fevereiro de 2026 tem 28 dias. O dia 30 é dois dias depois do último.", "February 2026 has 28 days. Day 30 is two days after the last one.")]),
+   oficina(L("Agora a listagem `GET /pedidos?limit=&cursor=`, sobre a lista `ctx.dados.pedidos` (fora de ordem). Ordem total: `criado_em` desc, depois `id` desc. `limit` ausente vale 20; acima de 100 vale 100; se não for inteiro a partir de 1, **400** em problem+json. O cursor é `codificar(criado_em + \"|\" + id)` do último item da página e significa \"os itens depois deste\"; cursor que não decodifica nisso dá **400**. Responda `{ itens, proximo }`, com `proximo: null` quando não sobrar nenhum item.",
+       "Now the listing `GET /pedidos?limit=&cursor=`, over the list `ctx.dados.pedidos` (unordered). Total ordering: `criado_em` desc, then `id` desc. A missing `limit` means 20; above 100 means 100; if it isn't an integer from 1 up, **400** in problem+json. The cursor is `codificar(criado_em + \"|\" + id)` of the page's last item and means \"the items after this one\"; a cursor that doesn't decode into that gives **400**. Reply `{ itens, proximo }`, with `proximo: null` when no items are left."),
+     r'''// Cursor opaco: base64url de "criado_em|id", sem "=" no fim.
+const codificar = (texto) => btoa(texto).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const decodificar = (cursor) => atob(cursor.replace(/-/g, "+").replace(/_/g, "/"));
+
+function tratar(pedido, ctx) {
+  const limit = Number(pedido.consulta.limit || 20);
+  const ordenados = [...ctx.dados.pedidos].sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1));
+  // TODO: desempate por id, teto de 100, limit inválido, cursor com a posição
+  let inicio = 0;
+  if (pedido.consulta.cursor) {
+    const t = decodificar(pedido.consulta.cursor);
+    inicio = ordenados.findIndex((p) => p.criado_em < t);
+  }
+  const itens = ordenados.slice(inicio, inicio + limit);
+  const ultimo = itens[itens.length - 1];
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: { itens, proximo: ultimo ? codificar(ultimo.criado_em) : null } };
+}
+''',
+     [{"nome": L("Primeira página na ordem total", "First page in the total ordering"), "dados": {"pedidos": _ped_virada},
+       "passos": [passo({"metodo": "GET", "rota": "/pedidos?limit=2"},
+                        {"status": 200, "campos": {"itens.length": 2, "itens.0.id": "ped_4605", "itens.1.id": "ped_4604", "proximo": _cursor("2026-12-21T23:00:00.120Z", "ped_4604")}})]},
+      {"nome": L("Empate na virada da página não perde ninguém", "A tie at the page boundary loses nobody"), "dados": {"pedidos": _ped_virada},
+       "passos": [passo({"metodo": "GET", "rota": "/pedidos?limit=2&cursor=" + _cursor("2026-12-21T23:00:00.120Z", "ped_4604")},
+                        {"status": 200, "campos": {"itens.length": 2, "itens.0.id": "ped_4603", "itens.1.id": "ped_4602", "proximo": _cursor("2026-12-21T23:00:00.120Z", "ped_4602")}})]},
+      {"nome": L("Página que fecha certinho não promete outra", "A page that ends exactly doesn't promise another"), "dados": {"pedidos": _ped_virada},
+       "passos": [passo({"metodo": "GET", "rota": "/pedidos?limit=2&cursor=" + _cursor("2026-12-21T23:00:00.120Z", "ped_4602")},
+                        {"status": 200, "campos": {"itens.length": 2, "itens.0.id": "ped_4601", "itens.1.id": "ped_4606", "proximo": None}})]},
+      {"nome": L("Teto de 100 e padrão de 20", "Ceiling of 100 and default of 20"), "dados": {"pedidos": _ped_muitos},
+       "passos": [passo({"metodo": "GET", "rota": "/pedidos?limit=500"},
+                        {"status": 200, "campos": {"itens.length": 100, "itens.0.id": "ped_5130", "itens.99.id": "ped_5031", "proximo": _cursor(_hora(31), "ped_5031")}}),
+                  passo({"metodo": "GET", "rota": "/pedidos"}, {"status": 200, "campos": {"itens.length": 20, "itens.19.id": "ped_5111"}})]},
+      {"nome": L("limit inválido e cursor inventado: 400", "Invalid limit and a made-up cursor: 400"), "dados": {"pedidos": _ped_virada},
+       "passos": [passo({"metodo": "GET", "rota": "/pedidos?limit=0"}, {"status": 400, "cabecalhos": {"Content-Type": "application/problem+json"}}),
+                  passo({"metodo": "GET", "rota": "/pedidos?limit=dez"}, {"status": 400}),
+                  passo({"metodo": "GET", "rota": "/pedidos?limit=2.5"}, {"status": 400}),
+                  passo({"metodo": "GET", "rota": "/pedidos?cursor=lixo"}, {"status": 400, "cabecalhos": {"Content-Type": "application/problem+json"}})]}],
+     r'''const codificar = (texto) => btoa(texto).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const decodificar = (cursor) => atob(cursor.replace(/-/g, "+").replace(/_/g, "/"));
+const PADRAO = 20, TETO = 100;
+
+function problema(status, title) {
+  return { status, cabecalhos: { "Content-Type": "application/problem+json" }, corpo: { title, status } };
+}
+
+// a vem antes de b na ordem da listagem: criado_em desc, id desc
+const vemAntes = (a, b) => a.criado_em > b.criado_em || (a.criado_em === b.criado_em && a.id > b.id);
+
+function lerCursor(cursor) {
+  try {
+    const partes = decodificar(cursor).split("|");
+    if (partes.length !== 2 || !partes[0] || !partes[1]) return null;
+    return { criado_em: partes[0], id: partes[1] };
+  } catch {
+    return null; // não era base64
+  }
+}
+
+function tratar(pedido, ctx) {
+  const { limit, cursor } = pedido.consulta;
+  let n = PADRAO;
+  if (limit !== undefined) {
+    if (!/^\d+$/.test(limit) || Number(limit) < 1) return problema(400, "limit precisa ser um inteiro a partir de 1");
+    n = Math.min(Number(limit), TETO);
+  }
+  let posicao = null;
+  if (cursor !== undefined) {
+    posicao = lerCursor(cursor);
+    if (!posicao) return problema(400, "cursor inválido");
+  }
+
+  const ordenados = [...ctx.dados.pedidos].sort((a, b) => (vemAntes(a, b) ? -1 : vemAntes(b, a) ? 1 : 0));
+  const restantes = posicao ? ordenados.filter((p) => vemAntes(posicao, p)) : ordenados;
+  const itens = restantes.slice(0, n);
+  const ultimo = itens[itens.length - 1];
+  const proximo = restantes.length > n ? codificar(ultimo.criado_em + "|" + ultimo.id) : null;
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: { itens, proximo } };
+}
+''',
+     L("Uma única função `vemAntes` define a ordem total e serve duas vezes: para ordenar e para achar \"o que vem depois da posição do cursor\". Como a posição é (criado_em, id), os três empatados em .120 nunca se perdem, e itens novos no topo não deslocam nada. O `proximo` só existe se **sobrou** item depois da página; conferir `itens.length === limit` prometeria uma página vazia quando a lista fecha certinho. O teto protege o servidor, e o cursor que não decodifica vira 400, não 500.",
+       "A single `vemAntes` function defines the total ordering and does two jobs: sorting and finding \"what comes after the cursor's position\". Since the position is (criado_em, id), the three ties at .120 never get lost, and new items at the top shift nothing. `proximo` only exists if items are **left over** after the page; checking `itens.length === limit` would promise an empty page when the list ends exactly. The ceiling protects the server, and a cursor that doesn't decode becomes a 400, not a 500."),
+     [L("Com três pedidos no mesmo milissegundo, \"depois de 23:00:00.120\" basta? O que mais o cursor precisa guardar?", "With three orders in the same millisecond, is \"after 23:00:00.120\" enough? What else must the cursor store?"),
+      L("`const vemAntes = (a, b) => a.criado_em > b.criado_em || (a.criado_em === b.criado_em && a.id > b.id)`; filtre `vemAntes(posicao, p)` e compare `restantes.length > n` para decidir o `proximo`.", "`const vemAntes = (a, b) => a.criado_em > b.criado_em || (a.criado_em === b.criado_em && a.id > b.id)`; filter on `vemAntes(posicao, p)` and compare `restantes.length > n` to decide `proximo`.")])],
+  oficina(L("Caso novo: filtros em `GET /pedidos` (a lista em `ctx.dados.pedidos` já está na ordem certa). Parâmetros aceitos: `status` (`recebido`, `separado` ou `entregue`) e `criado_desde` (instante RFC 3339 com fuso, inclusivo). Qualquer outro parâmetro, ou valor inválido, vira um erro `{ parameter, detail }`; junte todos, na ordem em que aparecem na URL, e responda **400** em `application/problem+json` com `errors`. Sem erros, **200** com `{ itens }` filtrados. Cuidado: `criado_desde` pode vir com outro fuso.",
+       "New case: filters on `GET /pedidos` (the list in `ctx.dados.pedidos` is already in the right order). Accepted parameters: `status` (`recebido`, `separado` or `entregue`) and `criado_desde` (an RFC 3339 instant with an offset, inclusive). Any other parameter, or an invalid value, becomes an error `{ parameter, detail }`; collect them all, in the order they appear in the URL, and reply **400** in `application/problem+json` with `errors`. With no errors, **200** with the filtered `{ itens }`. Careful: `criado_desde` may arrive with a different offset."),
+     r'''function tratar(pedido, ctx) {
+  let itens = ctx.dados.pedidos;
+  const { status, criado_desde } = pedido.consulta;
+  if (status) itens = itens.filter((p) => p.status === status);
+  if (criado_desde) itens = itens.filter((p) => p.criado_em >= criado_desde);
+  // TODO: allowlist de parâmetros e valores; 400 em problem+json com errors
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: { itens } };
+}
+''',
+     [{"nome": L("Filtro válido por status", "A valid status filter"), "dados": {"pedidos": _ped_status},
+       "passos": [passo({"metodo": "GET", "rota": "/pedidos?status=entregue"}, {"status": 200, "campos": {"itens.length": 4, "itens.0.id": "ped_4605", "itens.3.id": "ped_4606"}})]},
+      {"nome": L("Erro de digitação não devolve a lista inteira", "A typo doesn't return the whole list"), "dados": {"pedidos": _ped_status},
+       "passos": [passo({"metodo": "GET", "rota": "/pedidos?statu=entregue"}, {"status": 400, "cabecalhos": {"Content-Type": "application/problem+json"}, "campos": {"errors.length": 1, "errors.0.parameter": "statu"}, "tem": ["errors.0.detail"]})]},
+      {"nome": L("Valor fora da lista: 400", "A value off the list: 400"), "dados": {"pedidos": _ped_status},
+       "passos": [passo({"metodo": "GET", "rota": "/pedidos?status=pendnte"}, {"status": 400, "campos": {"errors.0.parameter": "status"}})]},
+      {"nome": L("Instante com outro fuso compara pelo instante", "An instant in another offset compares by the instant"), "dados": {"pedidos": _ped_status},
+       "passos": [passo({"metodo": "GET", "rota": "/pedidos?criado_desde=2026-12-21T20:00:00-03:00"}, {"status": 200, "campos": {"itens.length": 5, "itens.4.id": "ped_4601"}})]},
+      {"nome": L("Dois problemas, dois erros, na ordem da URL", "Two problems, two errors, in URL order"), "dados": {"pedidos": _ped_status},
+       "passos": [passo({"metodo": "GET", "rota": "/pedidos?criado_desde=ontem&ordem=asc"}, {"status": 400, "campos": {"errors.length": 2, "errors.0.parameter": "criado_desde", "errors.1.parameter": "ordem"}})]}],
+     r'''const STATUS = ["recebido", "separado", "entregue"];
+const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+
+const REGRAS = {
+  status: (v) => (STATUS.includes(v) ? null : "use recebido, separado ou entregue"),
+  criado_desde: (v) => (RFC3339.test(v) && !isNaN(Date.parse(v)) ? null : "instante RFC 3339 com fuso"),
+};
+
+function tratar(pedido, ctx) {
+  const errors = [];
+  for (const [parameter, valor] of Object.entries(pedido.consulta)) {
+    const regra = REGRAS[parameter];
+    const detail = regra ? regra(valor) : "parâmetro desconhecido; aceitos: " + Object.keys(REGRAS).join(", ");
+    if (detail) errors.push({ parameter, detail });
+  }
+  if (errors.length) {
+    return { status: 400, cabecalhos: { "Content-Type": "application/problem+json" }, corpo: { title: "Filtro inválido", status: 400, errors } };
+  }
+
+  const { status, criado_desde } = pedido.consulta;
+  const desde = criado_desde === undefined ? null : Date.parse(criado_desde);
+  const itens = ctx.dados.pedidos.filter((p) =>
+    (status === undefined || p.status === status) && (desde === null || Date.parse(p.criado_em) >= desde));
+  return { status: 200, cabecalhos: { "Content-Type": "application/json" }, corpo: { itens } };
+}
+''',
+     L("É a mesma peneira do corpo, agora na URL: uma **tabela de regras** é a allowlist, e parâmetro sem regra é erro. Os erros se juntam antes de responder. O instante se compara como instante: `2026-12-21T20:00:00-03:00` é 23:00 em UTC, mas como texto ele vem \"antes\" de `22:59:59.900Z`, e a comparação de strings traria um pedido a mais.",
+       "It's the same sieve as for the body, now on the URL: a **table of rules** is the allowlist, and a parameter with no rule is an error. Errors are collected before replying. The instant is compared as an instant: `2026-12-21T20:00:00-03:00` is 23:00 UTC, but as text it sorts \"before\" `22:59:59.900Z`, and comparing strings would bring back one order too many."),
+     [L("Como o seu código descobre que `statu` não é um parâmetro aceito? E como compara instantes com fusos diferentes?", "How does your code find out that `statu` isn't an accepted parameter? And how does it compare instants in different offsets?"),
+      L("Percorra `Object.entries(pedido.consulta)` contra uma tabela `{ status: regra, criado_desde: regra }`; compare `Date.parse(p.criado_em) >= Date.parse(criado_desde)`.", "Walk `Object.entries(pedido.consulta)` against a table `{ status: rule, criado_desde: rule }`; compare `Date.parse(p.criado_em) >= Date.parse(criado_desde)`.")]),
+  L("Junte **todos** os erros contra uma **allowlist** antes de responder, e pagine por **posição na ordem total**, com teto e `proximo` só quando sobrar item.", "Collect **every** error against an **allowlist** before replying, and paginate by **position in the total ordering**, with a ceiling and `proximo` only when items are left over."),
+  [escolha(L("Qual teste recusa `\"qtd\": 12.5` e `\"qtd\": \"12\"` de uma vez?", "Which check rejects both `\"qtd\": 12.5` and `\"qtd\": \"12\"`?"),
+     [(L("typeof qtd === \"number\"", "typeof qtd === \"number\""), False, L("12.5 é number e passa.", "12.5 is a number and gets through.")),
+      (L("Number.isInteger(qtd)", "Number.isInteger(qtd)"), True, L("Isso: recusa fração e string.", "Right: it rejects fractions and strings.")),
+      (L("parseInt(qtd) > 0", "parseInt(qtd) > 0"), False, L("parseInt aceita os dois e corta 12.5 para 12.", "parseInt accepts both and truncates 12.5 to 12."))],
+     L("Inteiro é `Number.isInteger`, sem conversão.", "Integer means `Number.isInteger`, with no conversion."),
+     [L("Qual deles converte o valor antes de conferir?", "Which of them converts the value before checking?"), L("String e fração precisam falhar.", "Strings and fractions must both fail.")]),
+   escolha(L("Página com `limit=2` e exatamente 2 itens restantes. O que vai em `proximo`?", "A page with `limit=2` and exactly 2 items left. What goes in `proximo`?"),
+     [(L("O cursor do último item", "The last item's cursor"), False, L("Prometeria uma página que vem vazia.", "It would promise a page that comes back empty.")),
+      (L("null", "null"), True, L("Isso: não sobrou nada depois da página.", "Right: nothing is left after the page.")),
+      (L("O cursor do primeiro item", "The first item's cursor"), False, L("Repetiria a página.", "It would repeat the page."))],
+     L("Só há próxima página se sobrou item; peça limit + 1 para saber.", "There's only a next page if items are left over; ask for limit + 1 to find out."),
+     [L("Sobrou algum item depois desses 2?", "Is any item left after those 2?"), L("Próxima página vazia é promessa falsa.", "An empty next page is a false promise.")])],
+  resumo=L("A borda copiava o corpo inteiro e a listagem paginava por offset; agora a peneira e o cursor são código.", "The edge copied the whole body and the listing paged by offset; now the sieve and the cursor are code."),
+  oficina=True))

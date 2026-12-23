@@ -27,7 +27,7 @@ for n, nome, icone, tema in MUNDOS:
     ms = [m["id"] for m in missoes if m["mundo"] == n]
     if not ms:
         continue
-    assert len(ms) == 2, (n, ms)
+    assert len(ms) == 3 or ("--rascunho" in sys.argv and len(ms) >= 2), (n, ms)
     s = SITE["mundos"][n - 1]
     mundos.append({"numero": n, "nome": nome, "icone": icone, "tema": tema, "ato": int(s["ato"]), "missao": s["missao"], "sabe": s["sabe"], "missoes": ms})
 for m in missoes:

@@ -162,6 +162,348 @@ M.append(missao("m10b", 10, L("Quatro clientes, quatro interfaces", "Four client
      L("Por dentro e com volume, gRPC.", "Inside and at volume, gRPC."), [L("Quem controla as duas pontas?", "Who controls both ends?"), L("Contrato tipado e binário.", "Typed contract and binary.")])],
   resumo=L("O Tico quer GraphQL para tudo, mas parceiros, app, serviços internos e avisos têm necessidades diferentes.", "Tico wants GraphQL for everything, but partners, the app, internal services and notifications have different needs.")))
 
+# ---------- m10c · Oficina: o resolvedor escrito à mão ----------
+_JARDIM10 = r"""// ---- Jardim de fungo (não mexa): cada chamada é UMA consulta, contada em ctx.dados.consultas ----
+function buscarPedidos(ctx, n) {
+  ctx.dados.consultas = (ctx.dados.consultas || 0) + 1;
+  return ctx.dados.pedidos.slice(0, n);
+}
+function buscarColonias(ctx, ids) {
+  ctx.dados.consultas = (ctx.dados.consultas || 0) + 1;
+  ctx.dados.chavesBuscadas = (ctx.dados.chavesBuscadas || 0) + ids.length;
+  const achadas = {};
+  for (const id of ids) if (ctx.dados.colonias[id]) achadas[id] = ctx.dados.colonias[id];
+  return achadas;
+}
+"""
+
+_PEDIDOS10 = [
+  {"id": "4512", "item": "semente", "qtd": 12, "colonia_id": "boreal", "nota_interna": "atrasa pagamento desde março"},
+  {"id": "4513", "item": "folha", "qtd": 40, "colonia_id": "brejo", "nota_interna": ""},
+  {"id": "4514", "item": "semente", "qtd": 5, "colonia_id": "boreal", "nota_interna": ""},
+  {"id": "4515", "item": "resina", "qtd": 2, "colonia_id": "cupim", "nota_interna": "pediu desconto de 40%"},
+  {"id": "4516", "item": "folha", "qtd": 18, "colonia_id": "brejo", "nota_interna": ""},
+]
+_COLONIAS10 = {
+  "boreal": {"id": "boreal", "nome": "Colônia Boreal", "regiao": "norte", "contato": "compras@boreal.col"},
+  "brejo": {"id": "brejo", "nome": "Estação Brejo", "regiao": "norte", "contato": "app@brejo.col"},
+  "cupim": {"id": "cupim", "nome": "Colônia Cupim", "regiao": "norte", "contato": "fila@cupim.col"},
+}
+
+def _dados10(**extra):
+    return {"pedidos": [dict(p) for p in _PEDIDOS10], "colonias": {k: dict(v) for k, v in _COLONIAS10.items()}, "consultas": 0, "chavesBuscadas": 0, **extra}
+
+def _consulta10(campos, primeiros=None):
+    q = {"campos": campos}
+    if primeiros is not None: q["primeiros"] = primeiros
+    return {"metodo": "POST", "rota": "/consulta", "cabecalhos": {"Content-Type": "application/json"}, "corpo": {"pedidos": q}}
+
+def _fundo10(niveis):
+    """consulta com `niveis` níveis de objeto: pedidos → colonia → pedidos → colonia ..."""
+    campos = ["id"]
+    for i in range(niveis - 1, 0, -1):
+        campos = [{"colonia": {"campos": campos}}] if i % 2 == 1 else [{"pedidos": {"primeiros": 2, "campos": campos}}]
+    return campos
+
+_LOTE10_INI = _JARDIM10 + r"""
+// POST /consulta
+// corpo: {"pedidos": {"primeiros": 5, "campos": ["id", "qtd", {"colonia": {"campos": ["nome"]}}]}}
+function tratar(pedido, ctx) {
+  const { primeiros = 10, campos } = pedido.corpo.pedidos;
+  const lista = buscarPedidos(ctx, primeiros);
+  const querColonia = campos.some((c) => typeof c === "object" && c.colonia);
+  const saida = lista.map((p) => {
+    const linha = { ...p }; // TODO: devolver só os campos pedidos, na ordem pedida
+    if (querColonia) {
+      // TODO: isto faz uma consulta por pedido (N+1). Junte as colônias e busque uma vez só.
+      linha.colonia = buscarColonias(ctx, [p.colonia_id])[p.colonia_id];
+    }
+    return linha;
+  });
+  return { status: 200, cabecalhos: { "content-type": "application/graphql-response+json" }, corpo: { data: { pedidos: saida } } };
+}
+"""
+
+_LOTE10_SOL = _JARDIM10 + r"""
+function projetar(registro, nomes) {
+  const saida = {};
+  for (const nome of nomes) saida[nome] = registro[nome] ?? null;
+  return saida;
+}
+
+function tratar(pedido, ctx) {
+  const { primeiros = 10, campos } = pedido.corpo.pedidos;
+  const escalares = campos.filter((c) => typeof c === "string");
+  const rel = campos.find((c) => typeof c === "object" && c.colonia);
+  const lista = buscarPedidos(ctx, primeiros);
+
+  // DataLoader na mão: junta as chaves do nível inteiro, sem repetir, e busca uma vez só
+  const colonias = rel ? buscarColonias(ctx, [...new Set(lista.map((p) => p.colonia_id))]) : {};
+
+  const errors = [];
+  const saida = lista.map((p, i) => {
+    const linha = projetar(p, escalares);
+    if (rel) {
+      const c = colonias[p.colonia_id];
+      linha.colonia = c ? projetar(c, rel.colonia.campos) : null;
+      if (!c) errors.push({ message: `colônia ${p.colonia_id} não encontrada`, path: ["pedidos", i, "colonia"], extensions: { code: "NAO_ENCONTRADO" } });
+    }
+    return linha;
+  });
+  const corpo = { data: { pedidos: saida } };
+  if (errors.length) corpo.errors = errors;
+  return { status: 200, cabecalhos: { "content-type": "application/graphql-response+json" }, corpo };
+}
+"""
+
+_EXECUTOR10 = _JARDIM10 + r"""function buscarPedidosDasColonias(ctx, ids, n) {
+  ctx.dados.consultas = (ctx.dados.consultas || 0) + 1;
+  const porColonia = {};
+  for (const id of ids) porColonia[id] = ctx.dados.pedidos.filter((p) => p.colonia_id === id).slice(0, n);
+  return porColonia;
+}
+
+// Esquema público: null = campo escalar; objeto = relação (lista ou não)
+const ESQUEMA = {
+  Pedido: { id: null, item: null, qtd: null, colonia: { tipo: "Colonia", lista: false } },
+  Colonia: { id: null, nome: null, regiao: null, pedidos: { tipo: "Pedido", lista: true } },
+};
+
+// Executor que já funciona (um lote por nível). Ele confia no que recebe: não valida nada.
+function resolver(ctx, tipo, registros, campos) {
+  const saidas = registros.map(() => ({}));
+  for (const c of campos) {
+    if (typeof c === "string") { registros.forEach((r, i) => (saidas[i][c] = r[c] ?? null)); continue; }
+    const [nome, sub] = Object.entries(c)[0];
+    if (tipo === "Pedido" && nome === "colonia") {
+      const mapa = buscarColonias(ctx, [...new Set(registros.map((r) => r.colonia_id))]);
+      const filhos = registros.map((r) => mapa[r.colonia_id]);
+      const resolvidos = resolver(ctx, "Colonia", filhos.filter(Boolean), sub.campos);
+      let k = 0;
+      filhos.forEach((f, i) => (saidas[i].colonia = f ? resolvidos[k++] : null));
+    } else if (tipo === "Colonia" && nome === "pedidos") {
+      const mapa = buscarPedidosDasColonias(ctx, registros.map((r) => r.id), sub.primeiros ?? 50);
+      const resolvidos = resolver(ctx, "Pedido", registros.flatMap((r) => mapa[r.id]), sub.campos);
+      let k = 0;
+      registros.forEach((r, i) => (saidas[i].pedidos = mapa[r.id].map(() => resolvidos[k++])));
+    }
+  }
+  return saidas;
+}
+
+function executar(ctx, consulta) {
+  const lista = buscarPedidos(ctx, consulta.primeiros ?? 50);
+  return { status: 200, cabecalhos: { "content-type": "application/graphql-response+json" }, corpo: { data: { pedidos: resolver(ctx, "Pedido", lista, consulta.campos) } } };
+}
+"""
+
+_LIMITES10_INI = _EXECUTOR10 + r"""
+const LIMITE_PROFUNDIDADE = 3;
+const LIMITE_CUSTO = 200;
+
+// POST /consulta
+function tratar(pedido, ctx) {
+  // TODO: recusar com 400 e {errors: [{message, extensions: {code}}]}, SEM executar nada:
+  //   corpo inválido (CORPO_INVALIDO), campo fora do ESQUEMA (CAMPO_DESCONHECIDO),
+  //   profundidade acima de 3 (PROFUNDIDADE_EXCEDIDA) e custo acima de 200 (CUSTO_EXCEDIDO)
+  return executar(ctx, pedido.corpo.pedidos);
+}
+"""
+
+_LIMITES10_SOL = _EXECUTOR10 + r"""
+const LIMITE_PROFUNDIDADE = 3;
+const LIMITE_CUSTO = 200;
+const LISTA_SEM_LIMITE = 50; // lista sem primeiros conta o máximo
+
+function recusar(code, message) {
+  return { status: 400, cabecalhos: { "content-type": "application/graphql-response+json" }, corpo: { errors: [{ message, extensions: { code } }] } };
+}
+
+// Mede UM registro do tipo: custo (objetos que podem voltar) e profundidade (níveis de objeto).
+function medir(tipo, campos) {
+  if (!Array.isArray(campos)) throw { code: "CORPO_INVALIDO", message: `campos de ${tipo} precisa ser uma lista` };
+  let custo = 1, profundidade = 1;
+  for (const c of campos) {
+    if (typeof c === "string") {
+      if (!Object.hasOwn(ESQUEMA[tipo], c) || ESQUEMA[tipo][c] !== null) throw { code: "CAMPO_DESCONHECIDO", message: `${tipo}.${c} não existe` };
+      continue;
+    }
+    for (const [nome, sub] of Object.entries(c || {})) {
+      const rel = Object.hasOwn(ESQUEMA[tipo], nome) ? ESQUEMA[tipo][nome] : null;
+      if (!rel) throw { code: "CAMPO_DESCONHECIDO", message: `${tipo}.${nome} não é uma relação` };
+      const filho = medir(rel.tipo, sub && sub.campos);
+      custo += (rel.lista ? sub.primeiros ?? LISTA_SEM_LIMITE : 1) * filho.custo;
+      profundidade = Math.max(profundidade, 1 + filho.profundidade);
+    }
+  }
+  return { custo, profundidade };
+}
+
+function tratar(pedido, ctx) {
+  const consulta = pedido.corpo && pedido.corpo.pedidos;
+  if (!consulta || typeof consulta !== "object") return recusar("CORPO_INVALIDO", 'esperado {"pedidos": {"campos": [...]}}');
+  let medida;
+  try {
+    medida = medir("Pedido", consulta.campos);
+  } catch (e) {
+    if (e && e.code) return recusar(e.code, e.message);
+    throw e;
+  }
+  if (medida.profundidade > LIMITE_PROFUNDIDADE) return recusar("PROFUNDIDADE_EXCEDIDA", `profundidade ${medida.profundidade} excede o limite ${LIMITE_PROFUNDIDADE}`);
+  const custo = (consulta.primeiros ?? LISTA_SEM_LIMITE) * medida.custo;
+  if (custo > LIMITE_CUSTO) return recusar("CUSTO_EXCEDIDO", `custo ${custo} excede o limite ${LIMITE_CUSTO}`);
+  return executar(ctx, consulta); // só agora o jardim é tocado
+}
+"""
+
+_AUTZ10_BASE = _JARDIM10 + r"""function projetar(registro, nomes) {
+  const saida = {};
+  for (const nome of nomes) saida[nome] = registro[nome] ?? null;
+  return saida;
+}
+"""
+
+_AUTZ10_INI = _AUTZ10_BASE + r"""
+// POST /consulta  ·  Authorization: Bearer <token>  ·  ctx.dados.tokens[token] = id da colônia que chama
+// Quadro da rota norte: toda colônia da rota vê os pedidos da rota. Regra nova: colonia.contato só para a própria colônia.
+function tratar(pedido, ctx) {
+  // TODO: 401 sem token válido, sem tocar no jardim
+  const { primeiros = 10, campos } = pedido.corpo.pedidos;
+  const escalares = campos.filter((c) => typeof c === "string");
+  const rel = campos.find((c) => typeof c === "object" && c.colonia);
+  const lista = buscarPedidos(ctx, primeiros);
+  const colonias = rel ? buscarColonias(ctx, [...new Set(lista.map((p) => p.colonia_id))]) : {};
+  const saida = lista.map((p) => {
+    const linha = projetar(p, escalares);
+    if (rel) linha.colonia = projetar(colonias[p.colonia_id], rel.colonia.campos); // TODO: contato só da própria colônia
+    return linha;
+  });
+  return { status: 200, cabecalhos: { "content-type": "application/graphql-response+json" }, corpo: { data: { pedidos: saida } } };
+}
+"""
+
+_AUTZ10_SOL = _AUTZ10_BASE + r"""
+function tratar(pedido, ctx) {
+  const auth = pedido.cabecalhos.authorization || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  const quem = Object.hasOwn(ctx.dados.tokens, token) ? ctx.dados.tokens[token] : null;
+  if (!quem) {
+    return { status: 401, cabecalhos: { "www-authenticate": 'Bearer realm="atlas"', "content-type": "application/problem+json" },
+             corpo: { type: "about:blank", title: "Token ausente ou inválido", status: 401 } };
+  }
+  const { primeiros = 10, campos } = pedido.corpo.pedidos;
+  const escalares = campos.filter((c) => typeof c === "string");
+  const rel = campos.find((c) => typeof c === "object" && c.colonia);
+  const lista = buscarPedidos(ctx, primeiros);
+  const colonias = rel ? buscarColonias(ctx, [...new Set(lista.map((p) => p.colonia_id))]) : {};
+  const errors = [];
+  const saida = lista.map((p, i) => {
+    const linha = projetar(p, escalares);
+    if (rel) {
+      const c = colonias[p.colonia_id];
+      const visivel = projetar(c, rel.colonia.campos);
+      // autorização no campo, por objeto: o pedido aparece, o contato de outra colônia não
+      if ("contato" in visivel && c.id !== quem) {
+        visivel.contato = null;
+        errors.push({ message: "contato só é visível para a própria colônia", path: ["pedidos", i, "colonia", "contato"], extensions: { code: "FORBIDDEN" } });
+      }
+      linha.colonia = visivel;
+    }
+    return linha;
+  });
+  const corpo = { data: { pedidos: saida } };
+  if (errors.length) corpo.errors = errors;
+  return { status: 200, cabecalhos: { "content-type": "application/graphql-response+json" }, corpo };
+}
+"""
+
+def _com_token10(token, campos, primeiros=None):
+    p = _consulta10(campos, primeiros)
+    if token: p["cabecalhos"]["Authorization"] = "Bearer " + token
+    return p
+
+M.append(missao("m10c", 10, L("O resolvedor que você escreve", "The resolver you write"), "ruth",
+  L("Segunda depois da consulta de 30 níveis. A Dona Ruth chama a equipe do portão: “Configurar o GraphQL da Brejo vocês já sabem. Agora quero ver escrever.” O quadro de entregas da rota norte vai ganhar um mini resolvedor próprio, sem biblioteca: o app manda em `POST /consulta` um JSON com os campos que quer, e o portão responde só aquilo. Na versão do Tico, abrir o quadro com 50 pedidos de 7 colônias fazia 51 consultas ao jardim, e um teste pediu o campo `nota_interna`, que nem está no esquema público, e recebeu “atrasa pagamento desde março”.",
+    "The Monday after the 30-level query. Ruth calls the gate team over: “You already know how to configure Brejo's GraphQL. Now I want to see you write one.” The northern route's delivery board is getting its own small resolver, no library: the app sends `POST /consulta` with JSON describing the fields it wants, and the gate returns just that. In Tico's version, opening the board with 50 orders from 7 colonies made 51 queries to the garden, and one test asked for the `nota_interna` field, which isn't even in the public schema, and got back “late payer since March”."),
+  L("Um resolvedor recebe a **forma** pedida e preenche nível por nível. Para não cair no N+1, cada nível **junta as chaves** de todos os registros, tira as repetidas e faz **uma** busca; é o que o DataLoader faz por você. Tudo o que o cliente controla é validado **antes de executar**: cada campo precisa estar no **esquema público** (o registro do banco tem mais coisa do que a API promete), e a profundidade e o **custo** são calculados só olhando a estrutura, contando o máximo quando a lista não diz `primeiros`. Erro de pedido (corpo inválido, campo desconhecido, limite estourado) volta como 4xx sem `data`, como em `application/graphql-response+json`. Erro de um campo não derruba o resto: o campo vira `null` e entra em `errors` com o `path` exato, e a resposta segue 200 com os dados parciais.",
+    "A resolver takes the requested **shape** and fills it in level by level. To avoid N+1, each level **gathers the keys** of every record, drops duplicates and does **one** fetch; that's what DataLoader does for you. Everything the client controls is validated **before executing**: each field has to be in the **public schema** (the database row holds more than the API promises), and depth and **cost** are worked out from the structure alone, counting the maximum when a list doesn't say `primeiros`. A request error (invalid body, unknown field, limit exceeded) comes back as a 4xx with no `data`, as with `application/graphql-response+json`. A field error doesn't bring down the rest: the field becomes `null` and goes into `errors` with its exact `path`, and the response stays 200 with partial data."),
+  [termo(L("Lote por nível", "Per-level batch"), L("Juntar as chaves de todos os registros de um nível, sem repetir, e buscar tudo numa consulta só.", "Gathering the keys of every record on one level, without duplicates, and fetching them all in a single query.")),
+   termo(L("Esquema público", "Public schema"), L("A lista de campos que a API promete. Campo fora dela é recusado, mesmo que exista no banco.", "The list of fields the API promises. A field outside it is rejected, even if it exists in the database.")),
+   termo(L("Resposta parcial", "Partial response"), L("`data` com os campos que deram certo e `errors` com o `path` de cada campo que falhou.", "`data` with the fields that worked and `errors` with the `path` of each field that failed."))],
+  [oficina(L("Escreva o resolvedor do quadro. Devolva em `data.pedidos` só os campos pedidos, na ordem pedida, respeitando `primeiros` (padrão 10). Quando vier `{\"colonia\": {\"campos\": [...]}}`, busque as colônias de todos os pedidos numa chamada só a `buscarColonias`, sem ids repetidos, e não busque colônia nenhuma se ela não foi pedida. Colônia que não existe vira `null`, com uma entrada em `errors` (`path` até o campo, `extensions.code` = `NAO_ENCONTRADO`); sem erros, a resposta não leva `errors`.",
+       "Write the board's resolver. Return in `data.pedidos` only the requested fields, in the requested order, honouring `primeiros` (default 10). When `{\"colonia\": {\"campos\": [...]}}` is present, fetch the colonies for every order in a single call to `buscarColonias`, with no repeated ids, and don't fetch any colony if it wasn't requested. A colony that doesn't exist becomes `null`, with an entry in `errors` (`path` down to the field, `extensions.code` = `NAO_ENCONTRADO`); with no errors, the response carries no `errors`."),
+     _LOTE10_INI,
+     [{"nome": L("Só os campos pedidos, e nenhuma colônia buscada à toa", "Only the requested fields, and no colony fetched for nothing"), "dados": _dados10(),
+       "passos": [passo(_consulta10(["id", "qtd"], 3), {"status": 200, "campos": {"data.pedidos.length": 3, "data.pedidos.0": {"id": "4512", "qtd": 12}}, "naoTem": ["errors"], "dados": {"consultas": 1}})]},
+      {"nome": L("5 pedidos de 3 colônias: 2 consultas, 3 chaves", "5 orders from 3 colonies: 2 queries, 3 keys"), "dados": _dados10(),
+       "passos": [passo(_consulta10(["id", {"colonia": {"campos": ["nome"]}}], 5), {"status": 200, "campos": {"data.pedidos.4": {"id": "4516", "colonia": {"nome": "Estação Brejo"}}}, "naoTem": ["errors"], "dados": {"consultas": 2, "chavesBuscadas": 3}})]},
+      {"nome": L("Colônia que sumiu: o resto da lista continua", "A missing colony: the rest of the list carries on"),
+       "dados": _dados10(pedidos=[dict(_PEDIDOS10[0]), {"id": "4520", "item": "folha", "qtd": 7, "colonia_id": "sauva-sul", "nota_interna": ""}, dict(_PEDIDOS10[2])]),
+       "passos": [passo(_consulta10(["id", {"colonia": {"campos": ["nome", "regiao"]}}], 3), {"status": 200, "campos": {"data.pedidos.1.colonia": None, "data.pedidos.2.colonia": {"nome": "Colônia Boreal", "regiao": "norte"}, "errors.length": 1, "errors.0.path": ["pedidos", 1, "colonia"], "errors.0.extensions.code": "NAO_ENCONTRADO"}, "dados": {"consultas": 2}})]}],
+     _LOTE10_SOL,
+     L("Projetar campo a campo fecha o vazamento: o que não foi pedido não sai, e `nota_interna` some da resposta. O lote vem de juntar `colonia_id` de todos os pedidos num `Set` e chamar `buscarColonias` uma vez: 5 pedidos de 3 colônias viram 2 consultas e 3 chaves, e 50 pedidos de 7 colônias também viram 2. A colônia ausente vira `null` com `path: [\"pedidos\", 1, \"colonia\"]`, e os outros pedidos chegam inteiros: é a resposta parcial que a tela sabe desenhar.",
+       "Projecting field by field closes the leak: what wasn't requested doesn't go out, and `nota_interna` disappears from the response. The batch comes from gathering every order's `colonia_id` into a `Set` and calling `buscarColonias` once: 5 orders from 3 colonies become 2 queries and 3 keys, and 50 orders from 7 colonies also become 2. The missing colony becomes `null` with `path: [\"pedidos\", 1, \"colonia\"]`, and the other orders arrive whole: it's the partial response the screen knows how to draw."),
+     [L("Quantas vezes `buscarColonias` deve rodar por requisição, seja qual for o tamanho da lista?", "How many times should `buscarColonias` run per request, whatever the list's size?"),
+      L("`const ids = [...new Set(lista.map((p) => p.colonia_id))]` e uma chamada só; depois, para cada pedido, `colonias[p.colonia_id]` ou `null` com um erro.", "`const ids = [...new Set(lista.map((p) => p.colonia_id))]` and a single call; then, for each order, `colonias[p.colonia_id]` or `null` with an error.")]),
+   numero(L("O portão vai calcular o custo antes de executar: cada objeto que pode voltar conta 1, e uma lista sem `primeiros` conta 50. Qual é o custo desta consulta (o limite será 200)?", "The gate will work out the cost before executing: every object that may come back counts 1, and a list without `primeiros` counts 50. What is this query's cost (the limit will be 200)?"),
+     210, L("Cada pedido custa 1 (ele) + 1 (a colônia) + 5 (os pedidos da colônia) = 7. São até 30 pedidos: 30 × 7 = **210**, acima de 200, e a consulta é recusada sem tocar no jardim. Repare que o custo nasce da multiplicação pelos tamanhos das listas, e não do número de campos escalares, que não acrescentam objetos.", "Each order costs 1 (itself) + 1 (the colony) + 5 (the colony's orders) = 7. There are up to 30 orders: 30 × 7 = **210**, above 200, and the query is rejected without touching the garden. Notice the cost comes from multiplying by the list sizes, not from the number of scalar fields, which add no objects."),
+     [L("Calcule o custo de UM pedido e multiplique pelo tamanho da lista de cima.", "Work out the cost of ONE order and multiply by the size of the list above it."),
+      L("Um pedido: 1 + colônia (1) + 5 pedidos da colônia. Depois, vezes 30.", "One order: 1 + colony (1) + the colony's 5 orders. Then times 30.")],
+     contexto=troca(L("Corpo recebido", "Incoming body"), '{"pedidos": {"primeiros": 30, "campos": [\n  "id",\n  {"colonia": {"campos": [\n    "nome",\n    {"pedidos": {"primeiros": 5, "campos": ["id", "qtd"]}}\n  ]}}\n]}}'),
+     tolerancia=0.5, dica_erro=L("Os campos escalares (id, nome, qtd) não contam; só os objetos: pedido, colônia e os 5 pedidos dela.", "Scalar fields (id, nome, qtd) don't count; only objects: the order, the colony and its 5 orders.")),
+   escolha(L("O Tico propõe outra proteção: “executa normalmente e, se `ctx.dados.consultas` passar de 50, interrompe e devolve erro”. O que você responde?", "Tico proposes a different guard: “run it as usual and, if `ctx.dados.consultas` goes over 50, stop and return an error”. What do you reply?"),
+     [(L("Funciona, desde que o corte seja em 10 consultas", "It works, as long as the cut-off is 10 queries"), False, L("Com lote, uma consulta abusiva faz poucas consultas, mas cada uma traz milhares de linhas: o contador nem dispara.", "With batching, an abusive query makes few queries, but each brings back thousands of rows: the counter never fires.")),
+      (L("O dano já aconteceu quando o contador dispara", "The damage is done when the counter fires"), True, L("Isso: a estrutura já diz quanto a consulta vai custar. Calcular antes é barato e recusa sem tocar no jardim.", "Right: the structure already tells you what the query will cost. Working it out first is cheap and rejects without touching the garden.")),
+      (L("Melhor ainda: um timeout de 5 s por consulta", "Better still: a 5 s timeout per query"), False, L("O timeout corta depois de 5 s de CPU e jardim ocupados, e repetido por um robô derruba o portão do mesmo jeito.", "The timeout cuts in after 5 s of busy CPU and garden, and repeated by a bot it brings the gate down just the same."))],
+     L("Contar durante a execução mede o estrago; não evita. A consulta é um dado que chega antes de qualquer trabalho: dá para medir profundidade e custo só percorrendo o JSON, recusar com 400 e deixar o jardim intocado. Timeout continua útil como última rede, não como limite principal.", "Counting during execution measures the damage; it doesn't prevent it. The query is data that arrives before any work: you can measure depth and cost just by walking the JSON, reject with a 400 and leave the garden untouched. A timeout is still useful as a last safety net, not as the main limit."),
+     [L("Em que momento o portão já sabe tudo o que precisa para recusar?", "At what point does the gate already know everything it needs to reject?"), L("A estrutura do corpo chega antes da primeira consulta.", "The body's structure arrives before the first query.")]),
+   oficina(L("O executor já funciona (um lote por nível), mas confia em tudo o que recebe. Escreva a validação que roda **antes** dele. Recuse com 400 e `{errors: [{message, extensions: {code}}]}`, sem `data` e sem nenhuma consulta: corpo inválido (`CORPO_INVALIDO`); campo que não está no `ESQUEMA`, inclusive escalar usado como relação ou o contrário (`CAMPO_DESCONHECIDO`); mais de 3 níveis de objeto, contando a lista de pedidos como 1 (`PROFUNDIDADE_EXCEDIDA`); custo acima de 200, com a mesma conta do exercício anterior (`CUSTO_EXCEDIDO`). Confira a profundidade antes do custo.",
+       "The executor already works (one batch per level), but it trusts whatever it gets. Write the validation that runs **before** it. Reject with 400 and `{errors: [{message, extensions: {code}}]}`, with no `data` and no queries at all: invalid body (`CORPO_INVALIDO`); a field not in `ESQUEMA`, including a scalar used as a relation or the other way round (`CAMPO_DESCONHECIDO`); more than 3 object levels, counting the order list as 1 (`PROFUNDIDADE_EXCEDIDA`); cost above 200, using the previous exercise's calculation (`CUSTO_EXCEDIDO`). Check depth before cost."),
+     _LIMITES10_INI,
+     [{"nome": L("A consulta do quadro passa (custo 40)", "The board's query passes (cost 40)"), "dados": _dados10(),
+       "passos": [passo(_consulta10(["id", {"colonia": {"campos": ["nome"]}}], 20), {"status": 200, "campos": {"data.pedidos.length": 5, "data.pedidos.3.colonia.nome": "Colônia Cupim"}, "dados": {"consultas": 2}})]},
+      {"nome": L("Campo fora do esquema não vaza; corpo quebrado não vira 500", "A field outside the schema doesn't leak; a broken body doesn't become a 500"), "dados": _dados10(),
+       "passos": [passo(_consulta10(["id", "nota_interna"], 5), {"status": 400, "campos": {"errors.0.extensions.code": "CAMPO_DESCONHECIDO"}, "naoTem": ["data"], "dados": {"consultas": 0}}),
+                  passo({"metodo": "POST", "rota": "/consulta", "cabecalhos": {"Content-Type": "application/json"}, "corpo": '{"pedidos": {"campos": ['}, {"status": 400, "campos": {"errors.0.extensions.code": "CORPO_INVALIDO"}, "dados": {"consultas": 0}})]},
+      {"nome": L("30 níveis: recusada antes de tocar no jardim", "30 levels: rejected before touching the garden"), "dados": _dados10(),
+       "passos": [passo(_consulta10(_fundo10(30), 2), {"status": 400, "campos": {"errors.0.extensions.code": "PROFUNDIDADE_EXCEDIDA"}, "naoTem": ["data"], "dados": {"consultas": 0}})]},
+      {"nome": L("Lista sem primeiros conta 50 (custo 250)", "A list without primeiros counts 50 (cost 250)"), "dados": _dados10(),
+       "passos": [passo(_consulta10(["id", {"colonia": {"campos": [{"pedidos": {"primeiros": 3, "campos": ["id"]}}]}}]), {"status": 400, "campos": {"errors.0.extensions.code": "CUSTO_EXCEDIDO"}, "dados": {"consultas": 0}})]},
+      {"nome": L("Custo 200 passa; 202 não", "Cost 200 passes; 202 doesn't"), "dados": _dados10(),
+       "passos": [passo(_consulta10(["id", {"colonia": {"campos": ["nome"]}}], 100), {"status": 200, "dados": {"consultas": 2}}),
+                  passo(_consulta10(["id", {"colonia": {"campos": ["nome"]}}], 101), {"status": 400, "campos": {"errors.0.extensions.code": "CUSTO_EXCEDIDO"}, "dados": {"consultas": 2}})]}],
+     _LIMITES10_SOL,
+     L("Uma função recursiva `medir(tipo, campos)` resolve tudo numa passada: para cada campo, confere no `ESQUEMA` se ele existe com aquele formato, soma o custo dos filhos (vezes `primeiros`, ou 50 se a lista não disser) e guarda a maior profundidade. Só se a medida couber nos limites o executor é chamado. Os erros comuns caem nos testes: usar 10 como padrão quando falta `primeiros` (aí a consulta de custo 250 passa), contar só a lista de cima, ou validar depois de executar, quando `consultas` já não é 0. E o `nota_interna` mostra por que o esquema é uma lista permitida: o executor devolveria qualquer coluna que existisse no registro.",
+       "A recursive `medir(tipo, campos)` function handles everything in one pass: for each field, it checks in `ESQUEMA` that it exists in that form, adds the children's cost (times `primeiros`, or 50 if the list doesn't say) and keeps the greatest depth. The executor is only called if the measurement fits the limits. The common mistakes fall into the tests: using 10 as the default when `primeiros` is missing (then the cost-250 query passes), counting only the top list, or validating after executing, when `consultas` is no longer 0. And `nota_interna` shows why the schema is an allow-list: the executor would hand back any column that existed in the row."),
+     [L("Dá para escrever uma função que devolve `{custo, profundidade}` de UM registro e chama a si mesma para cada relação?", "Can you write a function that returns `{custo, profundidade}` for ONE record and calls itself for each relation?"),
+      L("Para cada relação: `const filho = medir(rel.tipo, sub.campos); custo += (rel.lista ? sub.primeiros ?? 50 : 1) * filho.custo; profundidade = Math.max(profundidade, 1 + filho.profundidade);`. No fim, custo total = `(primeiros ?? 50) * medida.custo`.", "For each relation: `const filho = medir(rel.tipo, sub.campos); custo += (rel.lista ? sub.primeiros ?? 50 : 1) * filho.custo; profundidade = Math.max(profundidade, 1 + filho.profundidade);`. At the end, total cost = `(primeiros ?? 50) * medida.custo`.")])],
+  oficina(L("Caso novo: o quadro da rota norte agora exige `Authorization: Bearer <token>`, e `ctx.dados.tokens[token]` diz qual colônia chama. Todas as colônias da rota veem os pedidos da rota, mas `colonia.contato` só aparece para a própria colônia. Sem token válido, 401 com `WWW-Authenticate` e nenhuma consulta. Contato de outra colônia vira `null`, com um erro por ocorrência (`path` até `contato`, `code` = `FORBIDDEN`), e o resto dos dados continua na resposta 200.",
+     "New case: the northern route's board now requires `Authorization: Bearer <token>`, and `ctx.dados.tokens[token]` says which colony is calling. Every colony on the route sees the route's orders, but `colonia.contato` only appears to the colony itself. Without a valid token, 401 with `WWW-Authenticate` and no queries. Another colony's contact becomes `null`, with one error per occurrence (`path` down to `contato`, `code` = `FORBIDDEN`), and the rest of the data stays in the 200 response."),
+   _AUTZ10_INI,
+   [{"nome": L("Sem token: 401 e nada consultado", "No token: 401 and nothing queried"), "dados": _dados10(tokens={"tk-boreal": "boreal", "tk-brejo": "brejo"}),
+     "passos": [passo(_com_token10(None, ["id"], 3), {"status": 401, "cabecalhos": {"WWW-Authenticate": True}, "dados": {"consultas": 0}})]},
+    {"nome": L("Contato só da própria colônia; nome e pedidos ficam", "Contact only for the colony itself; names and orders stay"), "dados": _dados10(tokens={"tk-boreal": "boreal", "tk-brejo": "brejo"}),
+     "passos": [passo(_com_token10("tk-boreal", ["id", {"colonia": {"campos": ["nome", "contato"]}}], 4),
+                      {"status": 200, "campos": {"data.pedidos.0.colonia": {"nome": "Colônia Boreal", "contato": "compras@boreal.col"}, "data.pedidos.1.colonia": {"nome": "Estação Brejo", "contato": None},
+                                                  "errors.length": 2, "errors.0.path": ["pedidos", 1, "colonia", "contato"], "errors.1.path": ["pedidos", 3, "colonia", "contato"], "errors.0.extensions.code": "FORBIDDEN"}})]},
+    {"nome": L("Sem pedir contato, sem errors", "Not asking for contact, no errors"), "dados": _dados10(tokens={"tk-boreal": "boreal", "tk-brejo": "brejo"}),
+     "passos": [passo(_com_token10("tk-brejo", ["id", {"colonia": {"campos": ["nome"]}}], 3), {"status": 200, "campos": {"data.pedidos.0.colonia": {"nome": "Colônia Boreal"}}, "naoTem": ["errors"], "dados": {"consultas": 2}})]},
+    {"nome": L("Token desconhecido também é 401", "An unknown token is also a 401"), "dados": _dados10(tokens={"tk-boreal": "boreal", "tk-brejo": "brejo"}),
+     "passos": [passo(_com_token10("tk-falso", ["id"], 3), {"status": 401, "dados": {"consultas": 0}})]}],
+   _AUTZ10_SOL,
+   L("Autenticação é da requisição inteira: sem token válido, 401 antes de qualquer consulta. Autorização aqui é **por campo e por objeto**: o mesmo token pode ler `contato` do pedido 4512 (Boreal) e não do 4513 (Brejo). Recusar a requisição inteira com 403 quebraria o quadro, que é legítimo; esconder o campo sem avisar deixaria o app sem saber se o contato está vazio ou proibido. O `null` com `FORBIDDEN` no `path` exato diz as duas coisas (OWASP API3:2023, autorização por propriedade).",
+     "Authentication covers the whole request: without a valid token, 401 before any query. Authorisation here is **per field and per object**: the same token may read `contato` on order 4512 (Boreal) and not on 4513 (Brejo). Rejecting the whole request with 403 would break the board, which is legitimate; hiding the field silently would leave the app unable to tell whether the contact is empty or forbidden. A `null` with `FORBIDDEN` at the exact `path` says both (OWASP API3:2023, property-level authorisation)."),
+   [L("A decisão de mostrar o contato depende de quem chama e de qual colônia é dona daquele pedido. Onde, no código, você tem as duas coisas ao mesmo tempo?", "The decision to show the contact depends on who's calling and which colony owns that order. Where in the code do you have both at once?"),
+    L("Dentro do `map`, depois de projetar: `if (\"contato\" in visivel && c.id !== quem) { visivel.contato = null; errors.push({ path: [\"pedidos\", i, \"colonia\", \"contato\"], extensions: { code: \"FORBIDDEN\" } }); }`.", "Inside the `map`, after projecting: `if (\"contato\" in visivel && c.id !== quem) { visivel.contato = null; errors.push({ path: [\"pedidos\", i, \"colonia\", \"contato\"], extensions: { code: \"FORBIDDEN\" } }); }`.")]),
+  L("Junte as chaves **por nível**, valide a estrutura **antes** de executar e deixe cada campo falhar **sozinho**, com `null` e `path`.", "Gather keys **per level**, validate the structure **before** executing and let each field fail **on its own**, with `null` and a `path`."),
+  [escolha(L("Uma consulta pede um campo que não está no esquema público, mas existe no registro do banco. O que o portão faz?", "A query asks for a field that isn't in the public schema but exists in the database row. What does the gate do?"),
+     [(L("Devolve o campo, já que o dado existe", "Returns the field, since the data exists"), False, L("É o vazamento do `nota_interna`: o banco tem mais do que a API promete.", "That's the `nota_interna` leak: the database holds more than the API promises.")),
+      (L("Recusa com 400 antes de executar", "Rejects with 400 before executing"), True, L("Isso: o esquema é uma lista permitida, e a recusa não toca no jardim.", "Right: the schema is an allow-list, and the rejection doesn't touch the garden.")),
+      (L("Devolve o campo como null, sem erro", "Returns the field as null, with no error"), False, L("Esconde um erro do cliente e ainda executa a consulta.", "It hides a client error and still runs the query."))],
+     L("Esquema público é lista permitida; o resto é 400 antes de executar.", "The public schema is an allow-list; anything else is a 400 before executing."), [L("Quem decide o que a API expõe: o banco ou o esquema?", "Who decides what the API exposes: the database or the schema?"), L("Erro de pedido vem antes da execução.", "A request error comes before execution.")])],
+  resumo=L("O resolvedor escrito à mão faz N+1, devolve campos fora do esquema e aceita consultas sem limite de profundidade e custo.", "The hand-written resolver does N+1, returns fields outside the schema and accepts queries with no depth or cost limit."),
+  oficina=True))
+
 # ======================= Mundo 11 · Resilience =======================
 M.append(missao("m11a", 11, L("A noite em que o estoque ficou lento", "The night inventory went slow"), "ruth",
   L("Sexta, 21h12. O serviço de estoque passou a responder em 25 s, em vez dos 80 ms de sempre. Em 4 minutos, o portão parou de responder até em `/catalogo` e `/status`, que nem usam o estoque. O log de pedidos dizia “pool de conexões esgotado”, e o estoque recebeu 27 vezes o tráfego normal. A Dona Ruth fecha o caderno: “Serviço morto a gente percebe na hora. Serviço lento leva todo mundo junto.”",
@@ -348,6 +690,318 @@ M.append(missao("m11b", 11, L("Achar a agulha às 3 da manhã", "Finding the nee
      L("Média esconde cauda; percentil mostra.", "The mean hides the tail; percentiles show it."), [L("Pense em 2% em 6 s.", "Think of 2% at 6 s."), L("Média ≈ 238 ms.", "Mean ≈ 238 ms.")])],
   resumo=L("Pedidos lentos de 6 s escapam do painel pela média, os ids não se cruzam entre serviços e os logs vazam tokens.", "6 s requests slip past the dashboard via the mean, ids don't match across services and the logs leak tokens.")))
 
+# ---------- m11c · Oficina: prazo, disjuntor e trace escritos à mão ----------
+_ESTOQUE11 = r"""// ---- Estoque simulado (não mexa) ----
+// Cada chamada consome o próximo comportamento de ctx.dados.estoque e fica registrada em ctx.dados.chamadas.
+function chamarEstoque(ctx, item, { prazoMs, cabecalhos } = {}) {
+  const plano = (ctx.dados.estoque || []).shift() || { ms: 80, status: 200, corpo: { item, disponivel: 0 } };
+  (ctx.dados.chamadas ??= []).push({ item, prazoMs, cabecalhos });
+  if (!(prazoMs > 0)) throw new Error(`chamada sem prazo: a conexão ficou pendurada ${plano.ms} ms no estoque`);
+  if (plano.ms > prazoMs) return { erro: "timeout", ms: prazoMs };
+  return { status: plano.status, corpo: plano.corpo, ms: plano.ms };
+}
+"""
+
+_TRACE11 = _ESTOQUE11 + r"""function registrar(ctx, evento) { (ctx.dados.log ??= []).push(evento); } // o coletor lê ctx.dados.log
+function novoTraceId(ctx) { ctx.dados.seqTrace = (ctx.dados.seqTrace || 0) + 1; return "a7" + String(ctx.dados.seqTrace).padStart(30, "0"); }
+function novoSpanId(ctx) { ctx.dados.seqSpan = (ctx.dados.seqSpan || 0) + 1; return "5b" + String(ctx.dados.seqSpan).padStart(14, "0"); }
+"""
+
+_PRAZO11_INI = _TRACE11 + r"""
+const PRAZO_MAXIMO_MS = 2000; // nunca esperamos mais que isto, diga o cliente o que disser
+const GASTO_LOCAL_MS = 100;   // o que este serviço gasta antes de chamar o estoque
+
+// GET /disponibilidade/semente-12  ·  cabeçalhos: x-prazo-ms (orçamento que resta ao chamador), traceparent
+function tratar(pedido, ctx) {
+  const item = pedido.caminho.split("/")[2];
+  // TODO: calcular o prazo que sobra e repassá-lo em prazoMs; prazo esgotado → 504 sem chamar
+  // TODO: continuar o trace (mesmo trace-id, nosso span como pai) ou começar um novo se não vier um válido
+  // TODO: registrar(ctx, { trace_id, status, resultado }) em toda resposta
+  const r = chamarEstoque(ctx, item, { cabecalhos: {} });
+  return { status: 200, cabecalhos: { "content-type": "application/json" }, corpo: r.corpo };
+}
+"""
+
+_PRAZO11_SOL = _TRACE11 + r"""
+const PRAZO_MAXIMO_MS = 2000;
+const GASTO_LOCAL_MS = 100;
+const TRACEPARENT = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/;
+
+function lerTrace(valor) {
+  const m = TRACEPARENT.exec(valor || "");
+  if (!m || /^0+$/.test(m[1]) || /^0+$/.test(m[2])) return null; // ids só com zeros são inválidos
+  return { traceId: m[1], flags: m[3] };
+}
+
+function problema(status, title, detail) {
+  return { status, cabecalhos: { "content-type": "application/problem+json" }, corpo: { type: "about:blank", title, status, detail } };
+}
+
+function tratar(pedido, ctx) {
+  const item = pedido.caminho.split("/")[2];
+  const recebido = lerTrace(pedido.cabecalhos.traceparent);
+  const traceId = recebido ? recebido.traceId : novoTraceId(ctx);
+  const flags = recebido ? recebido.flags : "01";
+  const spanId = novoSpanId(ctx);
+
+  const bruto = pedido.cabecalhos["x-prazo-ms"];
+  const pedidoMs = bruto !== undefined && Number.isFinite(Number(bruto)) ? Number(bruto) : PRAZO_MAXIMO_MS;
+  const prazoMs = Math.min(pedidoMs, PRAZO_MAXIMO_MS) - GASTO_LOCAL_MS;
+  const base = { trace_id: traceId, span_id: spanId, rota: "GET /disponibilidade/{item}", dependencia: "estoque" };
+
+  if (prazoMs <= 0) {
+    registrar(ctx, { ...base, status: 504, resultado: "prazo_esgotado" });
+    return problema(504, "Prazo esgotado", "o orçamento acabou antes de chamar o estoque");
+  }
+  const r = chamarEstoque(ctx, item, { prazoMs, cabecalhos: { traceparent: `00-${traceId}-${spanId}-${flags}` } });
+  if (r.erro) {
+    registrar(ctx, { ...base, status: 504, resultado: "timeout", estoque_ms: r.ms });
+    return problema(504, "O estoque não respondeu a tempo", `sem resposta em ${prazoMs} ms`);
+  }
+  registrar(ctx, { ...base, status: 200, resultado: "ok", estoque_ms: r.ms });
+  return { status: 200, cabecalhos: { "content-type": "application/json" }, corpo: r.corpo };
+}
+"""
+
+_DISJ11_INI = _ESTOQUE11 + r"""
+const PRAZO_MS = 800;
+
+// GET /disponibilidade/semente-12
+function tratar(pedido, ctx) {
+  const item = pedido.caminho.split("/")[2];
+  // TODO: disjuntor em ctx.dados.disjuntor: abre com 3 falhas seguidas, meio-aberto depois de 30 s
+  // TODO: resposta degradada: último valor do cache marcado com degradado: true, ou 503 com Retry-After
+  const r = chamarEstoque(ctx, item, { prazoMs: PRAZO_MS, cabecalhos: {} });
+  if (r.erro || r.status >= 500) {
+    return { status: 503, cabecalhos: { "content-type": "application/problem+json" }, corpo: { title: "Estoque indisponível", status: 503 } };
+  }
+  return { status: 200, cabecalhos: { "content-type": "application/json" }, corpo: r.corpo };
+}
+"""
+
+_DISJ11_SOL = _ESTOQUE11 + r"""
+const PRAZO_MS = 800;
+const FALHAS_PARA_ABRIR = 3;
+const ABERTO_MS = 30000;
+
+function degradar(ctx, item, retryAfter) {
+  const guardado = (ctx.dados.cache || {})[item];
+  if (guardado) {
+    return { status: 200, cabecalhos: { "content-type": "application/json" },
+             corpo: { item, disponivel: guardado.disponivel, degradado: true, atualizadoEm: new Date(guardado.em).toISOString() } };
+  }
+  const cabecalhos = { "content-type": "application/problem+json" };
+  if (retryAfter) cabecalhos["retry-after"] = String(retryAfter);
+  return { status: 503, cabecalhos, corpo: { type: "about:blank", title: "Estoque indisponível", status: 503 } };
+}
+
+function tratar(pedido, ctx) {
+  const item = pedido.caminho.split("/")[2];
+  const d = (ctx.dados.disjuntor ??= { estado: "fechado", falhas: 0, abertoEm: 0 });
+  const agora = ctx.agora();
+
+  if (d.estado === "aberto") {
+    const resta = d.abertoEm + ABERTO_MS - agora;
+    if (resta > 0) return degradar(ctx, item, Math.ceil(resta / 1000)); // nem chama
+    d.estado = "meio-aberto"; // passou o tempo: deixa UMA chamada de teste
+  }
+
+  const r = chamarEstoque(ctx, item, { prazoMs: PRAZO_MS, cabecalhos: {} });
+  if (r.erro || r.status >= 500) {
+    d.falhas += 1;
+    if (d.estado === "meio-aberto" || d.falhas >= FALHAS_PARA_ABRIR) {
+      d.estado = "aberto";
+      d.abertoEm = agora;
+      return degradar(ctx, item, ABERTO_MS / 1000);
+    }
+    return degradar(ctx, item, null);
+  }
+  d.estado = "fechado";
+  d.falhas = 0;
+  (ctx.dados.cache ??= {})[item] = { disponivel: r.corpo.disponivel, em: agora };
+  return { status: 200, cabecalhos: { "content-type": "application/json" }, corpo: r.corpo };
+}
+"""
+
+_PAG11 = r"""// ---- Parceiro de pagamentos simulado (não mexa) ----
+function chamarPagamentos(ctx, { prazoMs, cabecalhos, corpo } = {}) {
+  const plano = (ctx.dados.pagamentos || []).shift() || { ms: 300, status: 201, corpo: { id: "pag_1", status: "aprovado" } };
+  (ctx.dados.chamadas ??= []).push({ prazoMs, cabecalhos });
+  if (!(prazoMs > 0)) throw new Error("chamada sem prazo");
+  if (plano.ms > prazoMs) return { erro: "timeout", ms: prazoMs };
+  return { status: plano.status, cabecalhos: plano.cabecalhos || {}, corpo: plano.corpo, ms: plano.ms };
+}
+function esperar(ctx, ms) { (ctx.dados.esperas ??= []).push(ms); } // espera simulada: só registra
+"""
+
+_PAG11_INI = _PAG11 + r"""
+const ORCAMENTO_MAXIMO_MS = 3000;
+
+// POST /pagamentos  ·  cabeçalhos: idempotency-key, x-prazo-ms
+function tratar(pedido, ctx) {
+  // TODO: 428 sem Idempotency-Key; no máximo UMA nova tentativa, só para 503 ou timeout,
+  //       dentro do orçamento, esperando Retry-After (ou 200 ms) e com a MESMA chave
+  const r = chamarPagamentos(ctx, { prazoMs: ORCAMENTO_MAXIMO_MS, cabecalhos: {}, corpo: pedido.corpo });
+  if (r.erro) return { status: 504, cabecalhos: { "content-type": "application/problem+json" }, corpo: { title: "Pagamentos não respondeu", status: 504 } };
+  return { status: r.status, cabecalhos: { "content-type": "application/json" }, corpo: r.corpo };
+}
+"""
+
+_PAG11_SOL = _PAG11 + r"""
+const ORCAMENTO_MAXIMO_MS = 3000;
+const ESPERA_PADRAO_MS = 200;
+const MINIMO_PARA_TENTAR_MS = 300;
+
+function problema(status, title, extra = {}) {
+  return { status, cabecalhos: { "content-type": "application/problem+json", ...extra }, corpo: { type: "about:blank", title, status } };
+}
+
+function tratar(pedido, ctx) {
+  const chave = pedido.cabecalhos["idempotency-key"];
+  if (!chave) return problema(428, "Idempotency-Key é obrigatória neste POST");
+
+  const bruto = pedido.cabecalhos["x-prazo-ms"];
+  const pedidoMs = bruto !== undefined && Number.isFinite(Number(bruto)) ? Number(bruto) : ORCAMENTO_MAXIMO_MS;
+  const orcamento = Math.min(pedidoMs, ORCAMENTO_MAXIMO_MS);
+  if (orcamento <= 0) return problema(504, "Prazo esgotado");
+
+  let gasto = 0, r;
+  for (let tentativa = 1; tentativa <= 2; tentativa++) {
+    r = chamarPagamentos(ctx, { prazoMs: orcamento - gasto, cabecalhos: { "idempotency-key": chave }, corpo: pedido.corpo });
+    gasto += r.ms;
+    const transitorio = r.erro === "timeout" || r.status === 503;
+    if (!transitorio || tentativa === 2) break;
+    const ra = Number(r.cabecalhos && r.cabecalhos["retry-after"]);
+    const espera = ra > 0 ? ra * 1000 : ESPERA_PADRAO_MS;
+    if (gasto + espera + MINIMO_PARA_TENTAR_MS > orcamento) break; // não cabe: devolve já
+    esperar(ctx, espera);
+    gasto += espera;
+  }
+  if (r.erro) return problema(504, "Pagamentos não respondeu a tempo");
+  if (r.status === 503) return problema(503, "Pagamentos indisponível", r.cabecalhos["retry-after"] ? { "retry-after": r.cabecalhos["retry-after"] } : {});
+  return { status: r.status, cabecalhos: { "content-type": "application/json" }, corpo: r.corpo };
+}
+"""
+
+_TP11 = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+_TRACE_NOVO11 = "a7" + "1".zfill(30)
+_SPAN1_11 = "5b" + "1".zfill(14)
+_OK11 = {"ms": 80, "status": 200, "corpo": {"item": "semente-12", "disponivel": 340}}
+_LENTO11 = {"ms": 25000, "status": 200, "corpo": {"item": "semente-12", "disponivel": 340}}
+_T11 = {"ms": 5000, "status": 200, "corpo": {"item": "semente-12", "disponivel": 0}}
+_F503_11 = {"ms": 20, "status": 503, "corpo": {"title": "estoque sobrecarregado"}}
+
+def _disp11(cab=None, avancar=None, espera=None):
+    return passo({"metodo": "GET", "rota": "/disponibilidade/semente-12", "cabecalhos": cab or {}}, espera or {}, avancar=avancar)
+
+def _dd11(estoque, **extra):
+    return {"estoque": [dict(x) for x in estoque], "chamadas": [], "log": [], **extra}
+
+def _pag11(cab, espera):
+    return passo({"metodo": "POST", "rota": "/pagamentos", "cabecalhos": {"Content-Type": "application/json", **cab}, "corpo": {"pedido": "4512", "valor_centavos": 1250}}, espera)
+
+M.append(missao("m11c", 11, L("O disjuntor que o Tico escreveu", "The breaker Tico wrote"), "tico",
+  L("Depois da noite de sexta, o Tico se oferece: “Deixa que eu escrevo a chamada ao estoque direito.” O serviço novo `GET /disponibilidade/{item}` é chamado pelo portão, que repassa no cabeçalho `x-prazo-ms` quanto tempo ainda resta do pedido do usuário e manda o `traceparent`. Na primeira versão do Tico, a chamada não tinha prazo, o trace começava do zero em cada serviço, e quando o estoque caiu às 22h03 cada um dos 50 pedidos por segundo continuou batendo nele. A Dona Ruth deixa um bilhete: “Prazo, disjuntor, trace. Nessa ordem. E com teste.”",
+    "After Friday night, Tico volunteers: “Let me write the inventory call properly.” The new service `GET /disponibilidade/{item}` is called by the gate, which passes on, in the `x-prazo-ms` header, how much time is left of the user's request, and sends the `traceparent`. In Tico's first version, the call had no deadline, the trace started from scratch in each service, and when inventory went down at 22:03 every one of the 50 requests per second kept hammering it. Ruth leaves a note: “Deadline, breaker, trace. In that order. And with tests.”"),
+  L("Na prática, resiliência é um punhado de regras escritas no cliente da dependência. O **prazo** chega com o pedido e só diminui: desconte o que você já gastou, ponha um teto próprio (não confie no cliente sem limite) e, se não sobrou nada, responda já sem chamar. O **trace** continua: mesmo trace-id, o seu span como pai, e um `traceparent` inválido (inclusive com id só de zeros) é descartado e começa um novo. Todo log leva o `trace_id`. O **disjuntor** é uma pequena máquina de estados guardada fora da requisição: conta falhas **seguidas**, abre, responde sem chamar até o tempo passar, deixa **uma** chamada de teste e decide. Enquanto ele está aberto, a resposta **degradada** precisa ser honesta: dado velho marcado como velho, ou 503 com `Retry-After` dizendo quando tentar.",
+    "In practice, resilience is a handful of rules written into the dependency's client. The **deadline** arrives with the request and only shrinks: take off what you've already spent, apply your own ceiling (don't trust the client without a limit) and, if nothing is left, answer straight away without calling. The **trace** carries on: same trace-id, your span as the parent, and an invalid `traceparent` (including an all-zero id) is discarded and a new one is started. Every log line carries the `trace_id`. The **breaker** is a small state machine kept outside the request: it counts **consecutive** failures, opens, answers without calling until the time is up, lets **one** test call through and decides. While it's open, the **degraded** response has to be honest: old data marked as old, or a 503 with `Retry-After` saying when to try."),
+  [termo(L("Orçamento de tempo", "Time budget"), L("O que resta do prazo do pedido original; cada salto desconta o que gastou e repassa o resto.", "What's left of the original request's deadline; each hop takes off what it spent and passes on the rest.")),
+   termo(L("Resposta degradada", "Degraded response"), L("O que o serviço devolve quando a dependência falha: dado em cache marcado como tal, ou 503 com Retry-After.", "What the service returns when the dependency fails: cached data marked as such, or a 503 with Retry-After.")),
+   termo(L("Falhas seguidas", "Consecutive failures"), L("Contagem que zera a cada sucesso; é o que decide abrir o disjuntor neste serviço.", "A count that resets on every success; it's what decides to open the breaker in this service."))],
+  [oficina(L("Escreva a chamada com prazo e trace. O prazo para o estoque é `min(x-prazo-ms, 2000) − 100` (sem cabeçalho, vale 2000); se der 0 ou menos, responda 504 em problem+json sem chamar. Repasse `traceparent` (nome em minúsculas) com o mesmo trace-id e flags e o seu span (`novoSpanId`) como pai; se o recebido for ausente ou inválido, use `novoTraceId` e flags `01`. Timeout do estoque vira 504 em problem+json. Em toda resposta, chame `registrar(ctx, {...})` com pelo menos `trace_id`, `status` e `resultado` (`\"ok\"`, `\"timeout\"` ou `\"prazo_esgotado\"`).",
+       "Write the call with a deadline and a trace. Inventory's deadline is `min(x-prazo-ms, 2000) − 100` (with no header, it's 2000); if that gives 0 or less, answer 504 in problem+json without calling. Pass on `traceparent` (lowercase name) with the same trace-id and flags and your span (`novoSpanId`) as the parent; if the incoming one is missing or invalid, use `novoTraceId` and flags `01`. An inventory timeout becomes a 504 in problem+json. On every response, call `registrar(ctx, {...})` with at least `trace_id`, `status` and `resultado` (`\"ok\"`, `\"timeout\"` or `\"prazo_esgotado\"`)."),
+     _PRAZO11_INI,
+     [{"nome": L("O prazo desce com o pedido e tem teto; o trace continua", "The deadline travels down and has a ceiling; the trace carries on"), "dados": _dd11([_OK11]),
+       "passos": [_disp11({"x-prazo-ms": "1500", "traceparent": _TP11}, espera={"status": 200, "campos": {"disponivel": 340},
+                    "dados": {"chamadas.0.prazoMs": 1400, "chamadas.0.cabecalhos.traceparent": f"00-4bf92f3577b34da6a3ce929d0e0e4736-{_SPAN1_11}-01", "log.0.trace_id": "4bf92f3577b34da6a3ce929d0e0e4736", "log.0.resultado": "ok"}}),
+                  _disp11({"x-prazo-ms": "9000", "traceparent": _TP11}, espera={"status": 200, "dados": {"chamadas.1.prazoMs": 1900}})]},
+      {"nome": L("Sem traceparent, começa um trace novo", "No traceparent: a new trace starts"), "dados": _dd11([_OK11]),
+       "passos": [_disp11({}, espera={"status": 200, "dados": {"chamadas.0.prazoMs": 1900, "chamadas.0.cabecalhos.traceparent": f"00-{_TRACE_NOVO11}-{_SPAN1_11}-01", "log.0.trace_id": _TRACE_NOVO11}})]},
+      {"nome": L("traceparent com trace-id só de zeros não é repassado", "A traceparent with an all-zero trace-id isn't passed on"), "dados": _dd11([_OK11]),
+       "passos": [_disp11({"x-prazo-ms": "1500", "traceparent": "00-00000000000000000000000000000000-00f067aa0ba902b7-01"}, espera={"status": 200, "dados": {"chamadas.0.cabecalhos.traceparent": f"00-{_TRACE_NOVO11}-{_SPAN1_11}-01"}})]},
+      {"nome": L("O estoque passou do prazo: 504 e o trace no log", "Inventory overran the deadline: 504 and the trace in the log"), "dados": _dd11([_LENTO11]),
+       "passos": [_disp11({"x-prazo-ms": "1500", "traceparent": _TP11}, espera={"status": 504, "cabecalhos": {"Content-Type": "application/problem+json"},
+                    "dados": {"chamadas.0.prazoMs": 1400, "log.0.resultado": "timeout", "log.0.trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"}})]},
+      {"nome": L("Prazo já gasto: nem chama o estoque", "Deadline already spent: don't even call inventory"), "dados": _dd11([_OK11]),
+       "passos": [_disp11({"x-prazo-ms": "80", "traceparent": _TP11}, espera={"status": 504, "dados": {"chamadas.length": 0, "log.0.resultado": "prazo_esgotado"}})]}],
+     _PRAZO11_SOL,
+     L("Três decisões pequenas fazem a diferença. O prazo é `min(recebido, 2000) − 100`: o teto protege contra um cliente que manda 9000, e o desconto garante que o estoque não trabalhe depois que o portão já desistiu. Com 80 ms restantes, o certo é responder 504 na hora, sem gastar uma conexão. O `traceparent` mantém o trace-id e troca o pai pelo seu span; um id só de zeros é inválido pela W3C e precisa virar um trace novo, senão milhares de pedidos sem relação aparecem como um só no coletor. E o log com `trace_id` é o que liga a reclamação das 22h03 ao pedido certo.",
+       "Three small decisions make the difference. The deadline is `min(received, 2000) − 100`: the ceiling protects against a client sending 9000, and the deduction makes sure inventory doesn't work after the gate has already given up. With 80 ms left, the right thing is to answer 504 at once, without using up a connection. `traceparent` keeps the trace-id and swaps the parent for your span; an all-zero id is invalid under W3C and has to become a new trace, or thousands of unrelated requests show up as one in the collector. And the log with `trace_id` is what links the 22:03 complaint to the right request."),
+     [L("Escreva primeiro uma função `lerTrace(valor)` que devolve `{traceId, flags}` ou `null`. O que torna um traceparent inválido?", "First write a `lerTrace(valor)` function that returns `{traceId, flags}` or `null`. What makes a traceparent invalid?"),
+      L("`/^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/` e recuse ids só de zeros. O prazo: `Math.min(Number(cab ?? 2000), 2000) - 100`; se `<= 0`, `registrar` e 504.", "`/^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/` and reject all-zero ids. The deadline: `Math.min(Number(cab ?? 2000), 2000) - 100`; if `<= 0`, `registrar` and 504.")]),
+   numero(L("O estoque fica fora do ar por um minuto inteiro, com 50 pedidos por segundo. Sem disjuntor, são 3.000 chamadas a ele nesse minuto. Com o disjuntor da próxima oficina (abre com 3 falhas seguidas, fica aberto 30 s, depois deixa passar 1 chamada de teste, que falha e reabre por mais 30 s), quantas chamadas chegam ao estoque nesse minuto?", "Inventory is down for a whole minute, with 50 requests per second. Without a breaker, that's 3,000 calls to it in that minute. With the next workshop's breaker (opens on 3 consecutive failures, stays open 30 s, then lets 1 test call through, which fails and reopens it for another 30 s), how many calls reach inventory in that minute?"),
+     4, L("As 3 primeiras falham e abrem o disjuntor nos primeiros 60 ms. Aos 30 s, passa **1** chamada de teste, que falha e reabre por mais 30 s, até depois do fim do minuto. Total: 3 + 1 = **4** chamadas, contra 3.000. O estoque ganha ar para voltar, e os usuários recebem uma resposta em milissegundos em vez de esperar o prazo inteiro.", "The first 3 fail and open the breaker within the first 60 ms. At 30 s, **1** test call goes through, fails and reopens it for another 30 s, until after the minute is over. Total: 3 + 1 = **4** calls, against 3,000. Inventory gets room to recover, and users get an answer in milliseconds instead of waiting out the whole deadline."),
+     [L("Quantas chamadas passam antes de abrir, e quantas vezes o meio-aberto acontece dentro do minuto?", "How many calls go through before it opens, and how many times does half-open happen within the minute?"),
+      L("3 para abrir, 1 de teste aos 30 s; o próximo teste seria aos 60 s, já fora.", "3 to open, 1 test at 30 s; the next test would be at 60 s, already outside.")],
+     tolerancia=0.1, dica_erro=L("Enquanto aberto, nenhuma chamada passa; só a de teste, uma vez a cada 30 s.", "While open, no call goes through; only the test call, once every 30 s.")),
+   oficina(L("Escreva o disjuntor em `ctx.dados.disjuntor` (ele persiste entre os pedidos; o relógio é `ctx.agora()`). Fechado: chama com prazo de 800 ms; 3 falhas **seguidas** (timeout ou 5xx) abrem; um sucesso zera a contagem e grava `ctx.dados.cache[item] = {disponivel, em}`. Aberto: não chama; responde degradado até completar 30 s. Depois, meio-aberto: deixa passar **uma** chamada; sucesso fecha, falha reabre por mais 30 s. Resposta degradada: se houver cache, 200 com `{item, disponivel, degradado: true, atualizadoEm}` (ISO 8601); se não, 503 em problem+json, com `Retry-After` em segundos até o próximo teste quando o disjuntor estiver aberto.",
+       "Write the breaker in `ctx.dados.disjuntor` (it persists between requests; the clock is `ctx.agora()`). Closed: call with an 800 ms deadline; 3 **consecutive** failures (timeout or 5xx) open it; a success resets the count and stores `ctx.dados.cache[item] = {disponivel, em}`. Open: don't call; answer degraded until 30 s have passed. Then half-open: let **one** call through; success closes, failure reopens for another 30 s. Degraded response: if there's a cache entry, 200 with `{item, disponivel, degradado: true, atualizadoEm}` (ISO 8601); if not, a 503 in problem+json, with `Retry-After` in seconds until the next test while the breaker is open."),
+     _DISJ11_INI,
+     [{"nome": L("Três falhas seguidas abrem; a quarta nem chama", "Three consecutive failures open it; the fourth doesn't even call"), "dados": _dd11([_T11, _T11, _F503_11]),
+       "passos": [_disp11(espera={"status": 503}), _disp11(espera={"status": 503}), _disp11(espera={"status": 503, "cabecalhos": {"Retry-After": "30"}}),
+                  _disp11(espera={"status": 503, "cabecalhos": {"Retry-After": "30"}, "dados": {"chamadas.length": 3}})]},
+      {"nome": L("Aberto com cache: dado velho, marcado como velho", "Open with a cache: old data, marked as old"), "dados": _dd11([_T11, _T11, _T11], cache={"semente-12": {"disponivel": 340, "em": 1797850500000}}),
+       "passos": [_disp11(espera={"status": 200, "campos": {"degradado": True}}), _disp11(espera={"status": 200}), _disp11(espera={"status": 200}),
+                  _disp11(espera={"status": 200, "campos": {"disponivel": 340, "degradado": True, "atualizadoEm": "2026-12-21T10:55:00.000Z"}, "dados": {"chamadas.length": 3}})]},
+      {"nome": L("Depois de 30 s, uma chamada de teste; deu certo, fecha", "After 30 s, one test call; it works, so it closes"),
+       "dados": _dd11([_T11, _T11, _T11, {"ms": 60, "status": 200, "corpo": {"item": "semente-12", "disponivel": 290}}, {"ms": 60, "status": 200, "corpo": {"item": "semente-12", "disponivel": 280}}]),
+       "passos": [_disp11(espera={"status": 503}), _disp11(espera={"status": 503}), _disp11(espera={"status": 503}),
+                  _disp11(avancar=10, espera={"status": 503, "cabecalhos": {"Retry-After": "20"}, "dados": {"chamadas.length": 3}}),
+                  _disp11(avancar=20, espera={"status": 200, "campos": {"disponivel": 290}, "naoTem": ["degradado"], "dados": {"chamadas.length": 4}}),
+                  _disp11(espera={"status": 200, "campos": {"disponivel": 280}, "dados": {"chamadas.length": 5}})]},
+      {"nome": L("O teste no meio-aberto falhou: reabre por mais 30 s", "The half-open test failed: it reopens for another 30 s"), "dados": _dd11([_T11, _T11, _T11, _F503_11]),
+       "passos": [_disp11(espera={"status": 503}), _disp11(espera={"status": 503}), _disp11(espera={"status": 503}),
+                  _disp11(avancar=30, espera={"status": 503, "cabecalhos": {"Retry-After": "30"}, "dados": {"chamadas.length": 4}}),
+                  _disp11(avancar=5, espera={"status": 503, "cabecalhos": {"Retry-After": "25"}, "dados": {"chamadas.length": 4}})]},
+      {"nome": L("Um sucesso no meio zera a contagem e renova o cache", "A success in between resets the count and refreshes the cache"),
+       "dados": _dd11([_T11, _T11, {"ms": 60, "status": 200, "corpo": {"item": "semente-12", "disponivel": 290}}, _T11, _T11, {"ms": 60, "status": 200, "corpo": {"item": "semente-12", "disponivel": 275}}]),
+       "passos": [_disp11(espera={"status": 503}), _disp11(espera={"status": 503}), _disp11(espera={"status": 200, "campos": {"disponivel": 290}}),
+                  _disp11(espera={"status": 200, "campos": {"disponivel": 290, "degradado": True}}), _disp11(espera={"status": 200}),
+                  _disp11(espera={"status": 200, "campos": {"disponivel": 275}, "dados": {"chamadas.length": 6}})]}],
+     _DISJ11_SOL,
+     L("O estado mora em `ctx.dados.disjuntor`, fora da requisição, com três campos: `estado`, `falhas` e `abertoEm`. No começo de cada pedido, se está aberto e ainda faltam milissegundos, responde degradado sem chamar, com `Retry-After` arredondado para cima. Passado o tempo, vira meio-aberto e deixa a chamada passar; se ela falha, reabre com `abertoEm = agora` (esquecer de renovar a hora faz o disjuntor chamar em todo pedido depois do primeiro teste). Contar falhas totais em vez de seguidas abre o disjuntor num estoque que está só oscilando, que é o que o último teste pega. E o cache marcado com `degradado` e `atualizadoEm` deixa a tela mostrar “estoque de 5 minutos atrás” em vez de um número falso como se fosse atual.",
+       "The state lives in `ctx.dados.disjuntor`, outside the request, with three fields: `estado`, `falhas` and `abertoEm`. At the start of each request, if it's open and milliseconds are still left, answer degraded without calling, with `Retry-After` rounded up. Once the time is up, it goes half-open and lets the call through; if it fails, it reopens with `abertoEm = agora` (forgetting to renew the time makes the breaker call on every request after the first test). Counting total failures instead of consecutive ones opens the breaker on an inventory service that's merely flapping, which is what the last test catches. And the cache marked with `degradado` and `atualizadoEm` lets the screen show “stock as of 5 minutes ago” instead of a false number passed off as current."),
+     [L("Desenhe as transições antes do código: o que muda em `estado`, `falhas` e `abertoEm` em cada caso?", "Draw the transitions before the code: what changes in `estado`, `falhas` and `abertoEm` in each case?"),
+      L("No topo: `if (d.estado === \"aberto\") { const resta = d.abertoEm + 30000 - agora; if (resta > 0) return degradar(ctx, item, Math.ceil(resta / 1000)); d.estado = \"meio-aberto\"; }`. Na falha: `if (d.estado === \"meio-aberto\" || ++d.falhas >= 3) { d.estado = \"aberto\"; d.abertoEm = agora; }`.", "At the top: `if (d.estado === \"aberto\") { const resta = d.abertoEm + 30000 - agora; if (resta > 0) return degradar(ctx, item, Math.ceil(resta / 1000)); d.estado = \"meio-aberto\"; }`. On failure: `if (d.estado === \"meio-aberto\" || ++d.falhas >= 3) { d.estado = \"aberto\"; d.abertoEm = agora; }`.")]),
+   escolha(L("Funcionou tão bem que o Tico quer usar o mesmo fallback em `POST /reservas`: com o disjuntor aberto, responder 201 com a última reserva parecida do cache, marcada como degradada. O que você diz?", "It worked so well that Tico wants the same fallback on `POST /reservas`: with the breaker open, answer 201 with the latest similar reservation from the cache, marked as degraded. What do you say?"),
+     [(L("Pode, desde que o corpo tenha degradado: true", "Fine, as long as the body has degradado: true"), False, L("O 201 diz que a reserva foi criada. O cliente vai cobrar e despachar uma reserva que não existe.", "The 201 says the reservation was created. The client will charge and ship a reservation that doesn't exist.")),
+      (L("Recusar com 503 e Retry-After", "Refuse with 503 and Retry-After"), True, L("Isso: cache serve para leitura. Uma escrita que não aconteceu precisa dizer isso, para o cliente repetir com a mesma Idempotency-Key.", "Right: caching is for reads. A write that didn't happen has to say so, so the client retries with the same Idempotency-Key.")),
+      (L("Guardar o pedido e responder 201 agora", "Store the request and answer 201 now"), False, L("Se a reserva vai ser feita depois, o status honesto é 202 com um recurso de status, não 201.", "If the reservation will be made later, the honest status is 202 with a status resource, not 201."))],
+     L("Resposta degradada precisa ser verdade. Numa leitura, dado velho marcado como velho é útil. Numa escrita, não existe “versão velha” do efeito: ou ela aconteceu, ou não. Sem o estoque, `POST /reservas` responde 503 com Retry-After; se a equipe quiser aceitar o pedido para processar depois, é 202 com fila e status, uma decisão de produto, não um fallback.", "A degraded response has to be true. On a read, old data marked as old is useful. On a write, there's no “old version” of the effect: either it happened or it didn't. Without inventory, `POST /reservas` answers 503 with Retry-After; if the team wants to accept the request to process later, that's a 202 with a queue and a status resource, a product decision, not a fallback."),
+     [L("O que o cliente faz quando recebe 201?", "What does the client do when it gets a 201?"), L("Leitura pode ser velha; escrita ou aconteceu ou não.", "A read can be stale; a write either happened or didn't.")])],
+  oficina(L("Caso novo: agora é o serviço de pedidos que chama o parceiro de pagamentos, e esta é a **única** camada que repete. Sem `Idempotency-Key`, responda 428 em problem+json sem chamar. O orçamento é `min(x-prazo-ms, 3000)` (sem cabeçalho, 3000), e cada chamada recebe em `prazoMs` só o que sobrou. Faça no máximo **uma** nova tentativa, só para 503 ou timeout, com a **mesma** chave: espere `Retry-After` (em segundos) ou 200 ms com `esperar(ctx, ms)`, mas só se depois da espera ainda sobrarem pelo menos 300 ms; se não couber, devolva na hora. No fim: timeout vira 504; 503 vira 503 repassando o `Retry-After`; o resto (201, 422...) é repassado como veio.",
+     "New case: now it's the orders service calling the payment partner, and this is the **only** layer that retries. Without `Idempotency-Key`, answer 428 in problem+json without calling. The budget is `min(x-prazo-ms, 3000)` (with no header, 3000), and each call gets in `prazoMs` only what's left. Make at most **one** retry, only for 503 or a timeout, with the **same** key: wait `Retry-After` (in seconds) or 200 ms with `esperar(ctx, ms)`, but only if at least 300 ms will still be left after waiting; if it doesn't fit, answer straight away. At the end: a timeout becomes 504; a 503 becomes a 503 passing on `Retry-After`; anything else (201, 422...) is passed on as it came."),
+   _PAG11_INI,
+   [{"nome": L("503 e depois aprovado: uma nova tentativa, mesma chave", "503 then approved: one retry, same key"),
+     "dados": {"pagamentos": [{"ms": 400, "status": 503}, {"ms": 300, "status": 201, "corpo": {"id": "pag_88", "status": "aprovado"}}], "chamadas": [], "esperas": []},
+     "passos": [_pag11({"Idempotency-Key": "pag-4512-1"}, {"status": 201, "campos": {"id": "pag_88"},
+                  "dados": {"chamadas.length": 2, "chamadas.0.cabecalhos.idempotency-key": "pag-4512-1", "chamadas.1.cabecalhos.idempotency-key": "pag-4512-1", "chamadas.1.prazoMs": 2400, "esperas": [200]}})]},
+    {"nome": L("422 não se repete", "A 422 isn't retried"),
+     "dados": {"pagamentos": [{"ms": 120, "status": 422, "corpo": {"title": "valor_centavos precisa ser positivo", "status": 422}}], "chamadas": [], "esperas": []},
+     "passos": [_pag11({"Idempotency-Key": "pag-4512-2"}, {"status": 422, "dados": {"chamadas.length": 1}})]},
+    {"nome": L("Retry-After maior que o orçamento: devolve 503 sem esperar", "Retry-After bigger than the budget: return 503 without waiting"),
+     "dados": {"pagamentos": [{"ms": 100, "status": 503, "cabecalhos": {"retry-after": "5"}}], "chamadas": [], "esperas": []},
+     "passos": [_pag11({"Idempotency-Key": "pag-4512-3", "x-prazo-ms": "1500"}, {"status": 503, "cabecalhos": {"Retry-After": "5"}, "dados": {"chamadas.length": 1, "esperas.length": 0}})]},
+    {"nome": L("A segunda tentativa só leva o que sobrou do prazo", "The second attempt only gets what's left of the deadline"),
+     "dados": {"pagamentos": [{"ms": 700, "status": 503}, {"ms": 5000, "status": 201, "corpo": {"id": "pag_90"}}], "chamadas": [], "esperas": []},
+     "passos": [_pag11({"Idempotency-Key": "pag-4512-4", "x-prazo-ms": "2000"}, {"status": 504, "dados": {"chamadas.length": 2, "chamadas.1.prazoMs": 1100, "esperas": [200]}})]},
+    {"nome": L("Sem Idempotency-Key: 428 antes de cobrar", "No Idempotency-Key: 428 before charging"),
+     "dados": {"pagamentos": [], "chamadas": [], "esperas": []},
+     "passos": [_pag11({}, {"status": 428, "cabecalhos": {"Content-Type": "application/problem+json"}, "dados": {"chamadas.length": 0}})]}],
+   _PAG11_SOL,
+   L("Cada regra fecha um incidente conhecido. Sem chave, a nova tentativa pode cobrar duas vezes: 428 (RFC 6585) obriga o cliente a mandar uma antes de qualquer cobrança. A chave é a do cliente, repetida igual na segunda tentativa; gerar uma nova por tentativa anula a idempotência. 422 é erro de dados e falha igual na próxima vez. Um Retry-After de 5 s num orçamento de 1,5 s não cabe: esperar só faz o usuário receber o 504 mais tarde, então o 503 sobe com o Retry-After para quem tem mais tempo decidir. E a segunda tentativa recebe 2000 − 700 − 200 = 1100 ms, não o orçamento inteiro de novo.",
+     "Each rule closes a known incident. Without a key, the retry can charge twice: 428 (RFC 6585) forces the client to send one before any charge. The key is the client's, repeated unchanged on the second attempt; generating a new one per attempt cancels idempotency. A 422 is a data error and will fail the same way next time. A 5 s Retry-After in a 1.5 s budget doesn't fit: waiting only means the user gets the 504 later, so the 503 goes up with its Retry-After for whoever has more time to decide. And the second attempt gets 2000 − 700 − 200 = 1100 ms, not the whole budget again."),
+   [L("Escreva um laço de no máximo 2 tentativas com uma variável `gasto`. O que precisa ser verdade para fazer a segunda?", "Write a loop of at most 2 attempts with a `gasto` variable. What has to be true to make the second?"),
+    L("Transitório (`r.erro === \"timeout\" || r.status === 503`) e `gasto + espera + 300 <= orcamento`; a chamada leva `prazoMs: orcamento - gasto` e `{ \"idempotency-key\": chave }`.", "Transient (`r.erro === \"timeout\" || r.status === 503`) and `gasto + espera + 300 <= orcamento`; the call carries `prazoMs: orcamento - gasto` and `{ \"idempotency-key\": chave }`.")]),
+  L("**Prazo** que só diminui, **trace** que continua, **disjuntor** que para de chamar, e resposta degradada que **não mente**.", "A **deadline** that only shrinks, a **trace** that carries on, a **breaker** that stops calling, and a degraded response that **doesn't lie**."),
+  [escolha(L("O portão manda `x-prazo-ms: 1500` e o serviço gasta 100 ms antes de chamar o estoque. Qual prazo vai para o estoque?", "The gate sends `x-prazo-ms: 1500` and the service spends 100 ms before calling inventory. What deadline goes to inventory?"),
+     [(L("1.400 ms", "1,400 ms"), True, L("Isso: o que sobrou do orçamento.", "Right: what's left of the budget.")),
+      (L("1.500 ms", "1,500 ms"), False, L("Ignora os 100 ms já gastos.", "It ignores the 100 ms already spent.")),
+      (L("2.000 ms, o teto do serviço", "2,000 ms, the service's ceiling"), False, L("O teto só corta para baixo, nunca aumenta o prazo do cliente.", "The ceiling only cuts down, it never extends the client's deadline."))],
+     L("Prazo repassado = orçamento recebido (com teto) − o que já foi gasto.", "Deadline passed on = received budget (with a ceiling) − what's already been spent."), [L("O orçamento é do pedido inteiro.", "The budget belongs to the whole request."), L("1.500 − 100.", "1,500 − 100.")])],
+  resumo=L("A chamada ao estoque não tem prazo, o trace se perde entre serviços e, quando o estoque cai, todo pedido continua batendo nele.", "The inventory call has no deadline, the trace gets lost between services and, when inventory goes down, every request keeps hitting it."),
+  oficina=True))
+
 # ======================= Mundo 12 · Delivery =======================
 M.append(missao("m12a", 12, L("Mudar sem quebrar quem já integrou", "Changing without breaking who's integrated"), "tico",
   L("O Tico preparou a próxima versão de `GET /pedidos/{id}`: renomeou `nome` para `nome_completo`, mudou `valor` de reais (12.5) para centavos (1250), tornou `endereco_entrega` obrigatório no POST e acrescentou o status `em_quarentena`. “É só atualizar a documentação e mandar um e-mail”, ele diz. Há 63 colônias integradas com a versão atual, e três delas usam clientes gerados automaticamente a partir do OpenAPI.",
@@ -507,3 +1161,242 @@ M.append(missao("m12b", 12, L("Desligar a versão antiga sem desligar ninguém",
       (L("Voltar o canário e investigar", "Roll the canary back and investigate"), True, L("Isso: a métrica decide, não o silêncio.", "Right: the metric decides, not the silence."))],
      L("Métrica acima da base: volta.", "Metric above baseline: roll back."), [L("Quem decide no canário?", "Who decides in a canary?"), L("Silêncio não é métrica.", "Silence isn't a metric.")])],
   resumo=L("O plano é soltar tudo na sexta e desligar a versão antiga pelo calendário, com a Cupim ainda fazendo 127.800 chamadas por dia nela.", "The plan is to ship everything on Friday and switch off the old version by the calendar, with Cupim still making 127,800 calls a day on it.")))
+
+# ---------- m12c · Oficina: duas versões, aviso na resposta e desligamento ----------
+_VERSOES12 = r"""const ANTIGA = "2025-06-01";
+const NOVA = "2026-11-01";
+const SUPORTADAS = [ANTIGA, NOVA];
+const STATUS_ANTIGOS = ["recebido", "em_espera", "a_caminho", "entregue", "cancelado"];
+
+function formaNova(p) {
+  return { id: p.id, nome_completo: p.nome_completo, valor_centavos: p.valor_centavos, status: p.status };
+}
+function formaAntiga(p) {
+  return {
+    id: p.id,
+    nome: p.nome_completo,          // o campo de sempre, intacto
+    nome_completo: p.nome_completo, // o novo ao lado: acrescentar não quebra
+    valor: p.valor_centavos / 100,  // reais, como sempre foi
+    valor_centavos: p.valor_centavos,
+    status: STATUS_ANTIGOS.includes(p.status) ? p.status : "em_espera",
+  };
+}
+function problema(status, type, title, extra = {}, cabecalhos = {}) {
+  return { status, cabecalhos: { "content-type": "application/problem+json", ...cabecalhos }, corpo: { type, title, status, ...extra } };
+}
+"""
+
+_V12_INI = r"""// GET /pedidos/4512  ·  cabeçalho opcional: atlas-versao (2025-06-01 ou 2026-11-01; sem cabeçalho = 2025-06-01)
+// No jardim, o pedido já está no formato novo: {id, nome_completo, valor_centavos, status}
+function tratar(pedido, ctx) {
+  const id = pedido.caminho.split("/")[2];
+  const p = ctx.dados.pedidos[id];
+  if (!p) return { status: 404, cabecalhos: { "content-type": "application/problem+json" }, corpo: { title: "Pedido não encontrado", status: 404 } };
+  // TODO: o deploy de ontem passou a mandar o formato do jardim para todo mundo.
+  //       Sirva cada versão no seu formato, recuse versão desconhecida e avise os caches com Vary.
+  return { status: 200, cabecalhos: { "content-type": "application/json" }, corpo: p };
+}
+"""
+
+_V12_SOL = _VERSOES12 + r"""
+function tratar(pedido, ctx) {
+  const versao = pedido.cabecalhos["atlas-versao"] ?? ANTIGA;
+  if (!SUPORTADAS.includes(versao)) {
+    return problema(400, "https://docs.atlas.col/erros/versao-desconhecida", "Versão desconhecida", { detail: `Atlas-Versao ${versao} não existe`, suportadas: SUPORTADAS });
+  }
+  const id = pedido.caminho.split("/")[2];
+  const p = ctx.dados.pedidos[id];
+  if (!p) return problema(404, "https://docs.atlas.col/erros/pedido-inexistente", "Pedido não encontrado");
+  const corpo = versao === NOVA ? formaNova(p) : formaAntiga(p);
+  return { status: 200, cabecalhos: { "content-type": "application/json", "atlas-versao": versao, vary: "Atlas-Versao" }, corpo };
+}
+"""
+
+_SUNSET12_INI = _VERSOES12 + r"""
+const DEPRECATION = "@1796083200"; // 2026-12-01T00:00:00Z
+const SUNSET = "Wed, 30 Jun 2027 23:59:59 GMT";
+const LINK_MIGRACAO = '<https://docs.atlas.col/migrar/2026-11-01>; rel="deprecation"';
+
+function tratar(pedido, ctx) {
+  const versao = pedido.cabecalhos["atlas-versao"] ?? ANTIGA;
+  if (!SUPORTADAS.includes(versao)) {
+    return problema(400, "https://docs.atlas.col/erros/versao-desconhecida", "Versão desconhecida", { suportadas: SUPORTADAS });
+  }
+  const id = pedido.caminho.split("/")[2];
+  const p = ctx.dados.pedidos[id];
+  if (!p) return problema(404, "https://docs.atlas.col/erros/pedido-inexistente", "Pedido não encontrado");
+  const cabecalhos = { "content-type": "application/json", "atlas-versao": versao, vary: "Atlas-Versao" };
+  // TODO: a versão antiga avisa em toda resposta (Deprecation, Sunset, Link)
+  // TODO: depois do Sunset (ctx.agora()), a versão antiga responde 410 em problem+json apontando a migração
+  return { status: 200, cabecalhos, corpo: versao === NOVA ? formaNova(p) : formaAntiga(p) };
+}
+"""
+
+_SUNSET12_SOL = _VERSOES12 + r"""
+const DEPRECATION = "@1796083200"; // 2026-12-01T00:00:00Z
+const SUNSET = "Wed, 30 Jun 2027 23:59:59 GMT";
+const SUNSET_MS = Date.parse(SUNSET);
+const LINK_MIGRACAO = '<https://docs.atlas.col/migrar/2026-11-01>; rel="deprecation"';
+
+function tratar(pedido, ctx) {
+  const versao = pedido.cabecalhos["atlas-versao"] ?? ANTIGA;
+  if (!SUPORTADAS.includes(versao)) {
+    return problema(400, "https://docs.atlas.col/erros/versao-desconhecida", "Versão desconhecida", { suportadas: SUPORTADAS });
+  }
+  if (versao === ANTIGA && ctx.agora() > SUNSET_MS) {
+    // sem cabeçalho também cai aqui: mandar a versão nova em silêncio seria trocar reais por centavos sem aviso
+    return problema(410, "https://docs.atlas.col/erros/versao-desligada", "A versão 2025-06-01 foi desligada",
+      { detail: "Envie Atlas-Versao: 2026-11-01. O guia de migração está no cabeçalho Link.", versao_atual: NOVA }, { link: LINK_MIGRACAO });
+  }
+  const id = pedido.caminho.split("/")[2];
+  const p = ctx.dados.pedidos[id];
+  if (!p) return problema(404, "https://docs.atlas.col/erros/pedido-inexistente", "Pedido não encontrado");
+  const cabecalhos = { "content-type": "application/json", "atlas-versao": versao, vary: "Atlas-Versao" };
+  if (versao === ANTIGA) Object.assign(cabecalhos, { deprecation: DEPRECATION, sunset: SUNSET, link: LINK_MIGRACAO });
+  return { status: 200, cabecalhos, corpo: versao === NOVA ? formaNova(p) : formaAntiga(p) };
+}
+"""
+
+_CONTAS12_BASE = _VERSOES12 + r"""
+// ---- Telemetria (não mexa): o painel de migração lê ctx.dados.uso ----
+function contarAntiga(ctx, chave) { ctx.dados.uso[chave] = (ctx.dados.uso[chave] || 0) + 1; }
+"""
+
+_CONTAS12_INI = _CONTAS12_BASE + r"""
+// GET /pedidos/4512  ·  Authorization: Bearer <chave>  ·  atlas-versao opcional
+// ctx.dados.contas[chave] = { versao } (versão fixada da conta)  ·  ctx.dados.brownouts = [[inicioMs, fimMs], ...]
+function tratar(pedido, ctx) {
+  const versao = pedido.cabecalhos["atlas-versao"] ?? ANTIGA; // TODO: sem cabeçalho, vale a versão fixada da conta
+  // TODO: 401 para chave ausente ou desconhecida
+  // TODO: contar cada chamada à versão antiga por chave (contarAntiga)
+  // TODO: durante um brownout, a versão antiga responde 410
+  const p = ctx.dados.pedidos[pedido.caminho.split("/")[2]];
+  const corpo = versao === NOVA ? formaNova(p) : formaAntiga(p);
+  return { status: 200, cabecalhos: { "content-type": "application/json", "atlas-versao": versao, vary: "Atlas-Versao" }, corpo };
+}
+"""
+
+_CONTAS12_SOL = _CONTAS12_BASE + r"""
+function tratar(pedido, ctx) {
+  const auth = pedido.cabecalhos.authorization || "";
+  const chave = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  const conta = Object.hasOwn(ctx.dados.contas, chave) ? ctx.dados.contas[chave] : null;
+  if (!conta) {
+    return problema(401, "https://docs.atlas.col/erros/chave-invalida", "Chave de API ausente ou desconhecida", {}, { "www-authenticate": 'Bearer realm="atlas"' });
+  }
+  const versao = pedido.cabecalhos["atlas-versao"] ?? conta.versao; // cabeçalho vence a fixação da conta
+  if (!SUPORTADAS.includes(versao)) return problema(400, "https://docs.atlas.col/erros/versao-desconhecida", "Versão desconhecida", { suportadas: SUPORTADAS });
+
+  if (versao === ANTIGA) {
+    contarAntiga(ctx, chave); // conta também a tentativa barrada: é ela que mostra quem ainda depende
+    const agora = ctx.agora();
+    if (ctx.dados.brownouts.some(([inicio, fim]) => agora >= inicio && agora < fim)) {
+      return problema(410, "https://docs.atlas.col/erros/brownout", "Versão 2025-06-01 desligada temporariamente (brownout anunciado)",
+        { detail: "Teste de desligamento. Migre para Atlas-Versao: 2026-11-01.", versao_atual: NOVA });
+    }
+  }
+  const p = ctx.dados.pedidos[pedido.caminho.split("/")[2]];
+  const corpo = versao === NOVA ? formaNova(p) : formaAntiga(p);
+  return { status: 200, cabecalhos: { "content-type": "application/json", "atlas-versao": versao, vary: "Atlas-Versao" }, corpo };
+}
+"""
+
+_PEDIDOS12 = {"4512": {"id": "4512", "nome_completo": "Ninho Leste", "valor_centavos": 1250, "status": "em_quarentena"},
+              "4513": {"id": "4513", "nome_completo": "Câmara Funda", "valor_centavos": 1999, "status": "entregue"}}
+_AGORA12 = 1797850800000  # relógio padrão dos testes: 2026-12-21 11:00 UTC
+_ATE_SUNSET12 = 1814400000 - 1797850800  # segundos até 1 s depois do Sunset
+
+def _dp12(**extra):
+    return {"pedidos": {k: dict(v) for k, v in _PEDIDOS12.items()}, **extra}
+
+def _get12(id_, cab=None, avancar=None, espera=None):
+    return passo({"metodo": "GET", "rota": f"/pedidos/{id_}", "cabecalhos": cab or {}}, espera or {}, avancar=avancar)
+
+def _dc12():
+    return _dp12(contas={"cupim-prod": {"versao": "2025-06-01"}, "boreal-prod": {"versao": "2025-06-01"}, "brejo-prod": {"versao": "2026-11-01"}},
+                 brownouts=[[_AGORA12 - 600000, _AGORA12 + 3600000]], uso={})
+
+_LINK12 = '<https://docs.atlas.col/migrar/2026-11-01>; rel="deprecation"'
+_SUNSET12 = "Wed, 30 Jun 2027 23:59:59 GMT"
+
+M.append(missao("m12c", 12, L("Duas versões no mesmo balcão", "Two versions at the same counter"), "ada",
+  L("Quarta, 09h20. O deploy de ontem à noite do `GET /pedidos/{id}` mandou o formato novo para todo mundo, e a etiqueta da Boreal saiu com o destinatário em branco. A Ada reverte e chama a pessoa que vai escrever o roteamento de versões: `Atlas-Versao: 2025-06-01` (a atual, que também vale para quem não manda cabeçalho) e `Atlas-Versao: 2026-11-01` (a nova). A antiga está obsoleta desde 1º/12/2026 e sai do ar em 30/06/2027 às 23h59min59s GMT. A Cupim, que responde por 71% do tráfego da antiga, só lê o que vem na resposta.",
+    "Wednesday, 09:20. Last night's deploy of `GET /pedidos/{id}` sent the new format to everyone, and Boreal's label came out with a blank recipient. Ada rolls it back and calls over whoever will write the version routing: `Atlas-Versao: 2025-06-01` (the current one, which also applies to anyone sending no header) and `Atlas-Versao: 2026-11-01` (the new one). The old one has been deprecated since 1 Dec 2026 and goes offline on 30 Jun 2027 at 23:59:59 GMT. Cupim, which accounts for 71% of the old version's traffic, only reads what comes in the response."),
+  L("Versionar é guardar o dado **uma vez**, no formato novo, e ter uma **camada de tradução** por versão na saída. A versão antiga continua exatamente como era (mesmos nomes, mesma unidade, só os valores de enum que ela conhece) e pode **ganhar campos novos ao lado**, o que ajuda quem vai migrar. A versão vem do cabeçalho; sem ele, vale a padrão, que **não pode mudar** em silêncio; versão desconhecida é 400 com a lista das suportadas; e `Vary` avisa os caches. Na versão antiga, toda resposta leva o aviso: `Deprecation` com `@` e segundos Unix (RFC 9745), `Sunset` com data HTTP (RFC 8594) e `Link` com `rel=\"deprecation\"` para o guia. Passada a data, a antiga responde **410 Gone** em problem+json apontando a migração, nunca a versão nova no lugar dela.",
+    "Versioning means storing the data **once**, in the new format, and having a **translation layer** per version on the way out. The old version stays exactly as it was (same names, same unit, only the enum values it knows) and may **gain new fields alongside**, which helps whoever is migrating. The version comes from the header; without it, the default applies, and the default **mustn't change** silently; an unknown version is a 400 listing the supported ones; and `Vary` tells caches. On the old version, every response carries the notice: `Deprecation` with `@` and Unix seconds (RFC 9745), `Sunset` with an HTTP date (RFC 8594) and `Link` with `rel=\"deprecation\"` to the guide. Once the date has passed, the old version answers **410 Gone** in problem+json pointing to the migration, never the new version in its place."),
+  [termo(L("Camada de tradução", "Translation layer"), L("A função que converte o dado guardado no formato de cada versão, só na saída.", "The function that converts the stored data into each version's format, on the way out only.")),
+   termo(L("Versão padrão", "Default version"), L("A que vale quando o cliente não pede nenhuma; trocá-la é uma mudança incompatível para todos que não mandam o cabeçalho.", "The one that applies when the client asks for none; changing it is a breaking change for everyone who doesn't send the header.")),
+   termo(L("410 Gone", "410 Gone"), L("O recurso existiu e foi retirado de propósito, sem endereço novo equivalente.", "The resource existed and was deliberately withdrawn, with no equivalent new address."))],
+  [oficina(L("Escreva o roteamento de versões de `GET /pedidos/{id}`. No jardim o pedido está no formato novo. Versão nova (`2026-11-01`): `{id, nome_completo, valor_centavos, status}`. Versão antiga (`2025-06-01`, e também sem cabeçalho): `{id, nome, nome_completo, valor, valor_centavos, status}`, com `nome` igual a `nome_completo`, `valor` em reais e `status` limitado aos valores que ela conhece (`recebido`, `em_espera`, `a_caminho`, `entregue`, `cancelado`; qualquer outro vira `em_espera`). Responda com `Atlas-Versao` (a versão servida) e `Vary: Atlas-Versao`. Versão desconhecida: 400 em problem+json com `suportadas`.",
+       "Write the version routing for `GET /pedidos/{id}`. In the garden, the order is in the new format. New version (`2026-11-01`): `{id, nome_completo, valor_centavos, status}`. Old version (`2025-06-01`, and also with no header): `{id, nome, nome_completo, valor, valor_centavos, status}`, with `nome` equal to `nome_completo`, `valor` in reais and `status` limited to the values it knows (`recebido`, `em_espera`, `a_caminho`, `entregue`, `cancelado`; anything else becomes `em_espera`). Respond with `Atlas-Versao` (the version served) and `Vary: Atlas-Versao`. Unknown version: a 400 in problem+json with `suportadas`."),
+     _V12_INI,
+     [{"nome": L("Sem cabeçalho: a versão antiga, intacta e com os campos novos ao lado", "No header: the old version, intact and with the new fields alongside"), "dados": _dp12(),
+       "passos": [_get12("4512", espera={"status": 200, "cabecalhos": {"Vary": True, "Atlas-Versao": "2025-06-01"}, "campos": {"nome": "Ninho Leste", "valor": 12.5, "status": "em_espera"}, "tem": ["nome_completo", "valor_centavos"]})]},
+      {"nome": L("Atlas-Versao: 2026-11-01 recebe o formato novo", "Atlas-Versao: 2026-11-01 gets the new format"), "dados": _dp12(),
+       "passos": [_get12("4512", {"Atlas-Versao": "2026-11-01"}, espera={"status": 200, "cabecalhos": {"Atlas-Versao": "2026-11-01"}, "campos": {"valor_centavos": 1250, "status": "em_quarentena"}, "naoTem": ["valor", "nome"]})]},
+      {"nome": L("Valor quebrado e status conhecido passam como são", "Odd amounts and known statuses pass through as they are"), "dados": _dp12(),
+       "passos": [_get12("4513", espera={"status": 200, "campos": {"valor": 19.99, "status": "entregue", "nome": "Câmara Funda"}})]},
+      {"nome": L("Versão que não existe: 400 com as suportadas", "A version that doesn't exist: 400 with the supported ones"), "dados": _dp12(),
+       "passos": [_get12("4512", {"Atlas-Versao": "2026-13-01"}, espera={"status": 400, "cabecalhos": {"Content-Type": "application/problem+json"}, "campos": {"suportadas": ["2025-06-01", "2026-11-01"]}})]}],
+     _V12_SOL,
+     L("O dado mora num formato só; as versões são duas funções de saída. `formaAntiga` deriva `nome` de `nome_completo` e `valor` de `valor_centavos / 100`, e traduz `em_quarentena` para `em_espera`, um valor que o cliente Java com enum fechado conhece. Acrescentar `nome_completo` e `valor_centavos` à antiga não quebra ninguém e deixa a migração gradual: o cliente passa a ler os campos novos antes de trocar de versão. `Vary: Atlas-Versao` impede a CDN de servir uma versão para a outra, e o 400 com `suportadas` transforma um erro de digitação em algo que se corrige sem abrir chamado.",
+       "The data lives in a single format; the versions are two output functions. `formaAntiga` derives `nome` from `nome_completo` and `valor` from `valor_centavos / 100`, and translates `em_quarentena` into `em_espera`, a value the Java client with a closed enum knows. Adding `nome_completo` and `valor_centavos` to the old version breaks nobody and makes migration gradual: the client starts reading the new fields before switching version. `Vary: Atlas-Versao` stops the CDN serving one version for the other, and the 400 with `suportadas` turns a typo into something fixed without opening a ticket."),
+     [L("Em vez de um `if` por campo espalhado, dá para ter duas funções, `formaNova(p)` e `formaAntiga(p)`, e escolher uma pela versão?", "Instead of an `if` per field scattered around, can you have two functions, `formaNova(p)` and `formaAntiga(p)`, and pick one by version?"),
+      L("`const versao = pedido.cabecalhos[\"atlas-versao\"] ?? \"2025-06-01\";` e, na antiga, `valor: p.valor_centavos / 100` e `status: CONHECIDOS.includes(p.status) ? p.status : \"em_espera\"`.", "`const versao = pedido.cabecalhos[\"atlas-versao\"] ?? \"2025-06-01\";` and, in the old one, `valor: p.valor_centavos / 100` and `status: CONHECIDOS.includes(p.status) ? p.status : \"em_espera\"`.")]),
+   numero(L("O `Deprecation: @1796083200` corresponde a 01/12/2026 00:00:00 UTC. A versão `2026-11-01` também vai ser declarada obsoleta, a partir de 01/03/2027 00:00:00 UTC. Que número vai depois do `@`?", "`Deprecation: @1796083200` corresponds to 01 Dec 2026 00:00:00 UTC. Version `2026-11-01` will also be declared deprecated, from 01 Mar 2027 00:00:00 UTC. What number goes after the `@`?"),
+     1803859200, L("De 1º/12 a 1º/03 são 31 (dezembro) + 31 (janeiro) + 28 (fevereiro de 2027, que não é bissexto) = 90 dias. 90 × 86.400 = 7.776.000 s. 1.796.083.200 + 7.776.000 = **1.803.859.200**. Errar um dia aqui manda um aviso com data errada para todos os clientes que automatizaram a leitura do cabeçalho.", "From 1 Dec to 1 Mar is 31 (December) + 31 (January) + 28 (February 2027, not a leap year) = 90 days. 90 × 86,400 = 7,776,000 s. 1,796,083,200 + 7,776,000 = **1,803,859,200**. Getting a day wrong here sends a notice with the wrong date to every client that automated reading the header."),
+     [L("Quantos dias há entre as duas datas? E quantos segundos tem um dia?", "How many days are there between the two dates? And how many seconds in a day?"),
+      L("31 + 31 + 28 dias, vezes 86.400, somado a 1.796.083.200.", "31 + 31 + 28 days, times 86,400, added to 1,796,083,200.")],
+     tolerancia=0.5, dica_erro=L("Confira fevereiro: 2027 não é bissexto, são 28 dias.", "Check February: 2027 isn't a leap year, so it has 28 days.")),
+   escolha(L("Passado o Sunset, o Tico sugere: “Em vez de 410, a versão antiga podia responder 301 para a mesma URL com `Atlas-Versao: 2026-11-01`, aí ninguém fica sem resposta.” O que você responde?", "After the Sunset, Tico suggests: “Instead of a 410, the old version could answer 301 to the same URL with `Atlas-Versao: 2026-11-01`, so nobody is left without an answer.” What do you reply?"),
+     [(L("Boa ideia: o cliente segue o redirecionamento sozinho", "Good idea: the client follows the redirect by itself"), False, L("Um redirecionamento não muda o cabeçalho do pedido, e se mudasse o cliente receberia centavos onde espera reais: quebra silenciosa.", "A redirect doesn't change the request header, and if it did the client would get cents where it expects reais: a silent break.")),
+      (L("404, já que a versão antiga não existe mais", "A 404, since the old version no longer exists"), False, L("404 diz que o pedido 4512 não existe; a Cupim vai investigar os ids em vez da versão.", "A 404 says order 4512 doesn't exist; Cupim will investigate the ids instead of the version.")),
+      (L("410 em problem+json, com o caminho da migração", "A 410 in problem+json, with the way to migrate"), True, L("Isso: falha barulhenta e explicada. O cliente sabe o que aconteceu e o que fazer.", "Right: a loud, explained failure. The client knows what happened and what to do."))],
+     L("Depois do Sunset, a pior saída é qualquer uma que pareça funcionar. Mandar o formato novo para quem espera o antigo é o caso dos centavos lidos como reais. 404 aponta para o lugar errado. **410 Gone** diz que existiu e foi retirado de propósito, e o corpo problem+json com `type`, `detail` e o Link do guia diz como sair dali.", "After the Sunset, the worst way out is any that looks like it works. Sending the new format to someone expecting the old one is the cents-read-as-reais case. A 404 points at the wrong place. **410 Gone** says it existed and was deliberately withdrawn, and the problem+json body with `type`, `detail` and the guide's Link says how to get out of there."),
+     [L("Qual resposta faz o cliente perceber na hora, e saber o que fazer?", "Which response makes the client notice straight away, and know what to do?"), L("Lembre da quebra silenciosa da unidade do valor.", "Remember the silent break of the value's unit.")]),
+   oficina(L("Agora o aviso e o desligamento. Na versão antiga (pedida ou padrão), toda resposta 200 leva `Deprecation: @1796083200`, `Sunset: Wed, 30 Jun 2027 23:59:59 GMT` e `Link: <https://docs.atlas.col/migrar/2026-11-01>; rel=\"deprecation\"`, exatamente assim; a nova não leva nenhum dos três. Depois do instante do Sunset (`ctx.agora()` em ms), a versão antiga responde 410 em problem+json, com `type`, o mesmo `Link` e nada do formato novo. Quem não manda cabeçalho continua na antiga: depois do Sunset, recebe 410 também.",
+       "Now the notice and the switch-off. On the old version (requested or default), every 200 response carries `Deprecation: @1796083200`, `Sunset: Wed, 30 Jun 2027 23:59:59 GMT` and `Link: <https://docs.atlas.col/migrar/2026-11-01>; rel=\"deprecation\"`, exactly like that; the new one carries none of the three. After the Sunset instant (`ctx.agora()` in ms), the old version answers 410 in problem+json, with `type`, the same `Link` and nothing from the new format. Anyone sending no header stays on the old one: after the Sunset, they get a 410 too."),
+     _SUNSET12_INI,
+     [{"nome": L("A versão antiga avisa em toda resposta", "The old version gives notice on every response"), "dados": _dp12(),
+       "passos": [_get12("4512", espera={"status": 200, "cabecalhos": {"Deprecation": "@1796083200", "Sunset": _SUNSET12, "Link": _LINK12}}),
+                  _get12("4513", {"Atlas-Versao": "2025-06-01"}, espera={"status": 200, "cabecalhos": {"Deprecation": "@1796083200", "Sunset": _SUNSET12}})]},
+      {"nome": L("A versão nova não leva aviso", "The new version carries no notice"), "dados": _dp12(),
+       "passos": [_get12("4512", {"Atlas-Versao": "2026-11-01"}, espera={"status": 200, "cabecalhos": {"Deprecation": False, "Sunset": False}})]},
+      {"nome": L("Um dia antes ainda responde; passou o Sunset, 410 com o caminho da migração", "A day before it still answers; past the Sunset, a 410 with the way to migrate"), "dados": _dp12(),
+       "passos": [_get12("4512", {"Atlas-Versao": "2025-06-01"}, avancar=_ATE_SUNSET12 - 86401, espera={"status": 200, "campos": {"valor": 12.5}}),
+                  _get12("4512", {"Atlas-Versao": "2025-06-01"}, avancar=86401, espera={"status": 410, "cabecalhos": {"Content-Type": "application/problem+json", "Link": _LINK12}, "campos": {"status": 410}, "tem": ["type"]}),
+                  _get12("4512", {"Atlas-Versao": "2026-11-01"}, espera={"status": 200, "campos": {"valor_centavos": 1250}})]},
+      {"nome": L("Sem cabeçalho depois do Sunset: 410, nunca a versão nova em silêncio", "No header after the Sunset: a 410, never the new version silently"), "dados": _dp12(),
+       "passos": [_get12("4512", avancar=_ATE_SUNSET12, espera={"status": 410, "naoTem": ["valor_centavos", "valor"]})]}],
+     _SUNSET12_SOL,
+     L("Os três cabeçalhos são constantes e entram só no ramo da versão antiga; quem automatizou a leitura (como a Cupim) recebe o aviso em toda chamada, seis meses antes. `Date.parse(SUNSET)` dá o instante do desligamento em ms, comparável com `ctx.agora()`. A armadilha está no último teste: quando a antiga sai, é tentador mudar o padrão para a nova, e todo cliente sem cabeçalho passaria a ler centavos como reais sem nenhum erro. Com o 410 explicado, a falha é barulhenta, chega com o caminho da migração no `Link`, e a versão nova continua respondendo normalmente para quem já migrou.",
+       "The three headers are constants and only go on the old version's branch; anyone who automated reading them (like Cupim) gets the notice on every call, six months ahead. `Date.parse(SUNSET)` gives the switch-off instant in ms, comparable with `ctx.agora()`. The trap is in the last test: when the old version goes, it's tempting to change the default to the new one, and every client without the header would start reading cents as reais with no error at all. With an explained 410, the failure is loud, arrives with the way to migrate in the `Link`, and the new version keeps answering normally for those who have already migrated."),
+     [L("Em que ponto do código você já sabe a versão e a hora, antes de montar o corpo?", "At what point in the code do you already know the version and the time, before building the body?"),
+      L("`if (versao === ANTIGA && ctx.agora() > Date.parse(SUNSET)) return problema(410, ..., { link: LINK_MIGRACAO });` e, no 200 da antiga, `Object.assign(cabecalhos, { deprecation, sunset, link })`.", "`if (versao === ANTIGA && ctx.agora() > Date.parse(SUNSET)) return problema(410, ..., { link: LINK_MIGRACAO });` and, on the old version's 200, `Object.assign(cabecalhos, { deprecation, sunset, link })`.")])],
+  oficina(L("Caso novo, do jeito que Stripe faz: cada conta tem uma versão fixada em `ctx.dados.contas[chave].versao`, e a chave vem em `Authorization: Bearer <chave>`. Chave ausente ou desconhecida: 401 com `WWW-Authenticate`. Sem `Atlas-Versao`, vale a versão fixada da conta; com o cabeçalho, ele vence. Toda chamada que cair na versão antiga é contada com `contarAntiga(ctx, chave)`, inclusive as barradas, porque o painel usa isso para saber quem falta migrar. Durante um brownout anunciado (`ctx.dados.brownouts`, pares `[inicioMs, fimMs)`), a versão antiga responde 410 em problem+json; a nova segue normal.",
+     "New case, the way Stripe does it: each account has a pinned version in `ctx.dados.contas[chave].versao`, and the key comes in `Authorization: Bearer <chave>`. Missing or unknown key: 401 with `WWW-Authenticate`. Without `Atlas-Versao`, the account's pinned version applies; with the header, the header wins. Every call that lands on the old version is counted with `contarAntiga(ctx, chave)`, including the blocked ones, because the dashboard uses this to see who still has to migrate. During an announced brownout (`ctx.dados.brownouts`, `[inicioMs, fimMs)` pairs), the old version answers 410 in problem+json; the new one carries on as normal."),
+   _CONTAS12_INI,
+   [{"nome": L("Conta fixada na antiga, sem cabeçalho: antiga, e contada", "Account pinned to the old version, no header: old version, and counted"), "dados": _dc12() | {"brownouts": []},
+     "passos": [_get12("4512", {"Authorization": "Bearer cupim-prod"}, espera={"status": 200, "campos": {"valor": 12.5}, "dados": {"uso.cupim-prod": 1}})]},
+    {"nome": L("O cabeçalho vence a fixação e não conta como antiga", "The header beats the pin and doesn't count as old"), "dados": _dc12() | {"brownouts": []},
+     "passos": [_get12("4512", {"Authorization": "Bearer cupim-prod", "Atlas-Versao": "2026-11-01"}, espera={"status": 200, "campos": {"valor_centavos": 1250}, "naoTem": ["valor"], "dados": {"uso": {}}})]},
+    {"nome": L("Brownout: 410 só para a antiga, e a tentativa conta", "Brownout: a 410 only for the old version, and the attempt counts"), "dados": _dc12(),
+     "passos": [_get12("4512", {"Authorization": "Bearer boreal-prod"}, espera={"status": 410, "cabecalhos": {"Content-Type": "application/problem+json"}, "dados": {"uso.boreal-prod": 1}}),
+                _get12("4512", {"Authorization": "Bearer brejo-prod"}, espera={"status": 200, "campos": {"valor_centavos": 1250}}),
+                _get12("4512", {"Authorization": "Bearer boreal-prod"}, avancar=3601, espera={"status": 200, "campos": {"valor": 12.5}, "dados": {"uso.boreal-prod": 2}})]},
+    {"nome": L("Chave desconhecida: 401, e nada contado", "Unknown key: 401, and nothing counted"), "dados": _dc12(),
+     "passos": [_get12("4512", {"Authorization": "Bearer sk_test_boreal"}, espera={"status": 401, "cabecalhos": {"WWW-Authenticate": True}, "dados": {"uso": {}}}),
+                _get12("4512", {}, espera={"status": 401})]}],
+   _CONTAS12_SOL,
+   L("A versão efetiva sai de duas fontes, nessa ordem: o cabeçalho, se veio, e a fixação da conta. É o que permite à Cupim testar a nova numa chamada só, sem mudar a conta inteira. Contar por chave transforma “71% do tráfego” num nome e num número para a Dona Ruth ligar. A tentativa barrada no brownout também conta: é justamente ela que revela quem ainda depende da antiga sem ter dito nada. E o brownout só afeta quem está na antiga: a Brejo, já migrada, nem percebe.",
+     "The effective version comes from two sources, in this order: the header, if present, and the account's pin. That's what lets Cupim try the new version on a single call, without changing the whole account. Counting per key turns “71% of the traffic” into a name and a number for Ruth to call. The attempt blocked during the brownout counts too: that's exactly what reveals who still depends on the old version without having said anything. And the brownout only affects those on the old version: Brejo, already migrated, doesn't even notice."),
+   [L("Separe em passos: quem é a conta, qual a versão efetiva, e só então o que acontece com a versão antiga.", "Split it into steps: who the account is, what the effective version is, and only then what happens with the old version."),
+    L("`const versao = pedido.cabecalhos[\"atlas-versao\"] ?? conta.versao;` e, se for a antiga: `contarAntiga(ctx, chave)` e `ctx.dados.brownouts.some(([i, f]) => agora >= i && agora < f)` para o 410.", "`const versao = pedido.cabecalhos[\"atlas-versao\"] ?? conta.versao;` and, if it's the old one: `contarAntiga(ctx, chave)` and `ctx.dados.brownouts.some(([i, f]) => agora >= i && agora < f)` for the 410.")]),
+  L("Guarde **um** formato, traduza **por versão** na saída, avise **na resposta** e desligue com **410**, nunca trocando o padrão em silêncio.", "Store **one** format, translate **per version** on the way out, give notice **in the response** and switch off with a **410**, never changing the default silently."),
+  [escolha(L("A versão antiga sai do ar. O que acontece com quem não manda `Atlas-Versao`?", "The old version goes offline. What happens to clients that don't send `Atlas-Versao`?"),
+     [(L("Passa a receber a versão nova automaticamente", "They start getting the new version automatically"), False, L("Quebra silenciosa: centavos lidos como reais, campos sumidos sem erro.", "A silent break: cents read as reais, fields gone with no error.")),
+      (L("Recebe 410 com o caminho da migração", "They get a 410 with the way to migrate"), True, L("Isso: a padrão era a antiga, e ela foi desligada de forma explícita.", "Right: the default was the old version, and it was switched off explicitly.")),
+      (L("Continua na antiga para sempre", "They stay on the old version forever"), False, L("Aí a versão nunca é desligada, e o Sunset não vale nada.", "Then the version is never switched off, and the Sunset means nothing."))],
+     L("Mudar a versão padrão é uma mudança incompatível para todos que não mandam o cabeçalho. O desligamento explícito é o 410.", "Changing the default version is a breaking change for everyone who doesn't send the header. The explicit switch-off is the 410."), [L("Qual era a versão de quem não manda cabeçalho?", "What version were header-less clients on?"), L("Barulhento é melhor que silencioso.", "Loud beats silent.")])],
+  resumo=L("O deploy mandou o formato novo para todo mundo; agora é preciso servir duas versões, avisar a antiga na resposta e desligá-la na data sem quebrar ninguém em silêncio.", "The deploy sent the new format to everyone; now two versions have to be served, the old one announced in the response and switched off on the date without silently breaking anyone."),
+  oficina=True))

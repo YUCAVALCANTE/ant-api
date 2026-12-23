@@ -211,6 +211,380 @@ M.append(missao("m04b", 4, L("O pedido que chegou duas vezes", "The order that a
      [L("Até quando o cliente pode repetir?", "Until when can the client retry?"), L("A chave precisa estar viva nesse momento.", "The key must still be alive at that moment.")])],
   resumo=L("O cliente repete um POST depois do timeout e o portão cria pedidos duplicados.", "The client retries a POST after a timeout and the gate creates duplicate orders.")))
 
+# ---------- Oficina do mundo 4 (a pessoa escreve o código) ----------
+def _req(metodo, rota, cab=None, corpo=None):
+    d = {"metodo": metodo, "rota": rota}
+    if cab: d["cabecalhos"] = cab
+    if corpo is not None: d["corpo"] = corpo
+    return d
+
+_C12 = {"item": "semente", "qtd": 12}
+_C40 = {"item": "semente", "qtd": 40}
+def _ipe(chave=None, colonia="ipe"):
+    h = {"x-colonia": colonia}
+    if chave: h["Idempotency-Key"] = chave
+    return h
+
+_M04C_INI1 = r'''// POST /pedidos
+// O portão já conferiu o token e pôs a colônia do cliente em x-colonia (o cliente não consegue mandar esse cabeçalho).
+function tratar(pedido, ctx) {
+  if (pedido.metodo !== "POST" || pedido.caminho !== "/pedidos") {
+    return { status: 404, corpo: { erro: "rota desconhecida" } };
+  }
+  // TODO 1: sem Idempotency-Key → 400
+  // TODO 2: a chave vale dentro de (colônia, método, rota): monte esse identificador
+  // TODO 3: chave já vista → devolva a resposta guardada, sem criar nada
+
+  ctx.dados.pedidos ??= [];
+  const novo = { id: ctx.novoId("ped"), item: pedido.corpo.item, qtd: pedido.corpo.qtd };
+  ctx.dados.pedidos.push(novo);
+  return { status: 201, cabecalhos: { Location: `/pedidos/${novo.id}` }, corpo: novo };
+  // TODO 4: guarde a resposta em ctx.dados antes de devolver
+}
+'''
+
+_M04C_SOL1 = r'''function tratar(pedido, ctx) {
+  if (pedido.metodo !== "POST" || pedido.caminho !== "/pedidos") {
+    return { status: 404, corpo: { erro: "rota desconhecida" } };
+  }
+  const chave = pedido.cabecalhos["idempotency-key"];
+  if (!chave) {
+    return { status: 400, cabecalhos: { "Content-Type": "application/problem+json" },
+             corpo: { type: "/erros/sem-chave", title: "Envie o cabeçalho Idempotency-Key", status: 400 } };
+  }
+  const id = `${pedido.cabecalhos["x-colonia"]} ${pedido.metodo} ${pedido.caminho} ${chave}`;
+  const chaves = (ctx.dados.chaves ??= {});
+  if (chaves[id]) return chaves[id];
+
+  ctx.dados.pedidos ??= [];
+  const novo = { id: ctx.novoId("ped"), item: pedido.corpo.item, qtd: pedido.corpo.qtd };
+  ctx.dados.pedidos.push(novo);
+  const resposta = { status: 201, cabecalhos: { Location: `/pedidos/${novo.id}` }, corpo: novo };
+  chaves[id] = resposta;
+  return resposta;
+}
+'''
+
+_M04C_T1 = [
+  {"nome": L("Sem chave: 400 e nenhum pedido criado", "No key: 400 and no order created"), "passos": [
+    passo(_req("POST", "/pedidos", _ipe(), _C12), {"status": 400}),
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_1"}, "dados": {"pedidos.length": 1}})]},
+  {"nome": L("A repetição devolve a mesma resposta", "The retry returns the same response"), "passos": [
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_1"}, "cabecalhos": {"Location": "/pedidos/ped_1"}}),
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_1"}, "cabecalhos": {"Location": "/pedidos/ped_1"}, "dados": {"pedidos.length": 1}})]},
+  {"nome": L("A mesma chave em outra colônia é outro pedido", "The same key from another colony is another order"), "passos": [
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_1"}}),
+    passo(_req("POST", "/pedidos", _ipe("folha-77", "sul"), _C12), {"status": 201, "campos": {"id": "ped_2"}}),
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_1"}, "dados": {"pedidos.length": 2}})]},
+  {"nome": L("Chave nova é compra nova, mesmo com corpo igual", "A new key is a new purchase, even with the same body"), "passos": [
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_1"}}),
+    passo(_req("POST", "/pedidos", _ipe("folha-78"), _C12), {"status": 201, "campos": {"id": "ped_2"}, "dados": {"pedidos.length": 2}})]},
+]
+
+_M04C_INI2 = r'''// Registro de cada chave em ctx.dados.chaves[chaveDe(pedido)]:
+// { estado: "processando" | "concluido", impressao: corpoCru, criadoEm: ms, resposta }
+// Outras réplicas do portão gravam no mesmo lugar, no mesmo formato.
+function tratar(pedido, ctx) {
+  if (pedido.metodo !== "POST" || pedido.caminho !== "/pedidos") {
+    return { status: 404, corpo: { erro: "rota desconhecida" } };
+  }
+  if (!pedido.cabecalhos["idempotency-key"]) return problema(400, "sem-chave", "Envie o cabeçalho Idempotency-Key");
+  const chaves = (ctx.dados.chaves ??= {});
+  const reg = chaves[chaveDe(pedido)];
+  // TODO: a chave vale 24 h; mesma chave com outro corpo → 422; primeira tentativa ainda processando → 409
+  if (reg) return reg.resposta;
+
+  chaves[chaveDe(pedido)] = { estado: "processando", impressao: pedido.corpoCru, criadoEm: ctx.agora() };
+  ctx.dados.pedidos ??= [];
+  const novo = { id: ctx.novoId("ped"), item: pedido.corpo.item, qtd: pedido.corpo.qtd };
+  ctx.dados.pedidos.push(novo);
+  const resposta = { status: 201, cabecalhos: { Location: `/pedidos/${novo.id}` }, corpo: novo };
+  chaves[chaveDe(pedido)].estado = "concluido";
+  chaves[chaveDe(pedido)].resposta = resposta;
+  return resposta;
+}
+
+function chaveDe(pedido) {
+  return `${pedido.cabecalhos["x-colonia"]} ${pedido.metodo} ${pedido.caminho} ${pedido.cabecalhos["idempotency-key"]}`;
+}
+
+function problema(status, tipo, titulo) {
+  return { status, cabecalhos: { "Content-Type": "application/problem+json" },
+           corpo: { type: `/erros/${tipo}`, title: titulo, status } };
+}
+'''
+
+_M04C_SOL2 = r'''const VALIDADE_MS = 24 * 60 * 60 * 1000;
+
+function tratar(pedido, ctx) {
+  if (pedido.metodo !== "POST" || pedido.caminho !== "/pedidos") {
+    return { status: 404, corpo: { erro: "rota desconhecida" } };
+  }
+  if (!pedido.cabecalhos["idempotency-key"]) return problema(400, "sem-chave", "Envie o cabeçalho Idempotency-Key");
+  const chaves = (ctx.dados.chaves ??= {});
+  const id = chaveDe(pedido);
+  const reg = chaves[id];
+  if (reg && ctx.agora() - reg.criadoEm < VALIDADE_MS) {
+    if (reg.impressao !== pedido.corpoCru) return problema(422, "chave-reusada", "Esta chave já foi usada com outro corpo");
+    if (reg.estado === "processando") return problema(409, "em-andamento", "A primeira tentativa ainda está em andamento");
+    return reg.resposta;
+  }
+  // chave nova ou vencida: ocupa a chave antes de criar, para outra réplica ver
+  chaves[id] = { estado: "processando", impressao: pedido.corpoCru, criadoEm: ctx.agora() };
+  ctx.dados.pedidos ??= [];
+  const novo = { id: ctx.novoId("ped"), item: pedido.corpo.item, qtd: pedido.corpo.qtd };
+  ctx.dados.pedidos.push(novo);
+  const resposta = { status: 201, cabecalhos: { Location: `/pedidos/${novo.id}` }, corpo: novo };
+  chaves[id] = { ...chaves[id], estado: "concluido", resposta };
+  return resposta;
+}
+
+function chaveDe(pedido) {
+  return `${pedido.cabecalhos["x-colonia"]} ${pedido.metodo} ${pedido.caminho} ${pedido.cabecalhos["idempotency-key"]}`;
+}
+
+function problema(status, tipo, titulo) {
+  return { status, cabecalhos: { "Content-Type": "application/problem+json" },
+           corpo: { type: `/erros/${tipo}`, title: titulo, status } };
+}
+'''
+
+_M04C_T2 = [
+  {"nome": L("Mesma chave, outro corpo: 422 e nada novo", "Same key, different body: 422 and nothing new"), "passos": [
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_1"}}),
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C40), {"status": 422, "dados": {"pedidos.length": 1}})]},
+  {"nome": L("Outra réplica ainda processa a chave: 409", "Another replica is still processing the key: 409"),
+   "dados": {"pedidos": [], "chaves": {"ipe POST /pedidos folha-90": {"estado": "processando", "impressao": "{\"item\":\"semente\",\"qtd\":12}", "criadoEm": 1797850800000 - 2000}}},
+   "passos": [passo(_req("POST", "/pedidos", _ipe("folha-90"), _C12), {"status": 409, "dados": {"pedidos.length": 0}})]},
+  {"nome": L("A repetição honesta continua devolvendo o guardado", "An honest retry still returns the stored response"), "passos": [
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_1"}}),
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_1"}, "cabecalhos": {"Location": "/pedidos/ped_1"}, "dados": {"pedidos.length": 1}})]},
+  {"nome": L("A chave vale 24 h, e não mais", "The key lasts 24 h, and no longer"), "passos": [
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_1"}}),
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_1"}, "dados": {"pedidos.length": 1}}, avancar=86399),
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_2"}, "dados": {"pedidos.length": 2}}, avancar=2)]},
+  {"nome": L("Vencida, a chave aceita outro corpo", "Once expired, the key accepts another body"), "passos": [
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C12), {"status": 201, "campos": {"id": "ped_1"}}),
+    passo(_req("POST", "/pedidos", _ipe("folha-77"), _C40), {"status": 201, "campos": {"id": "ped_2", "qtd": 40}}, avancar=90000)]},
+]
+
+_M04C_INI3 = r'''// GET e PUT /produtos/{nome}. Cada produto em ctx.dados.produtos tem { preco, versao }.
+function tratar(pedido, ctx) {
+  const m = pedido.caminho.match(/^\/produtos\/([a-z-]+)$/);
+  const produto = m && ctx.dados.produtos[m[1]];
+  if (!produto) return { status: 404, corpo: { erro: "produto não encontrado" } };
+
+  if (pedido.metodo === "GET") {
+    return { status: 200, corpo: { preco: produto.preco } }; // TODO: mande a versão no ETag
+  }
+  if (pedido.metodo === "PUT") {
+    // TODO: sem If-Match → 428; nenhuma ETag do If-Match bate (comparação forte) → 412 com o ETag atual
+    produto.preco = pedido.corpo.preco;
+    return { status: 200, corpo: { preco: produto.preco } }; // TODO: suba a versão e mande o ETag novo
+  }
+  return { status: 405, cabecalhos: { Allow: "GET, PUT" } };
+}
+'''
+
+_M04C_SOL3 = r'''function tratar(pedido, ctx) {
+  const m = pedido.caminho.match(/^\/produtos\/([a-z-]+)$/);
+  const produto = m && ctx.dados.produtos[m[1]];
+  if (!produto) return { status: 404, corpo: { erro: "produto não encontrado" } };
+  const etag = `"v${produto.versao}"`;
+
+  if (pedido.metodo === "GET") {
+    return { status: 200, cabecalhos: { ETag: etag }, corpo: { preco: produto.preco } };
+  }
+  if (pedido.metodo === "PUT") {
+    const ifMatch = pedido.cabecalhos["if-match"];
+    if (ifMatch === undefined) {
+      return { status: 428, corpo: { erro: "envie If-Match com o ETag de GET /produtos/" + m[1] } };
+    }
+    // comparação forte: W/"v8" nunca casa; o cliente pode mandar uma lista
+    const aceitas = ifMatch.split(",").map((s) => s.trim());
+    if (!aceitas.includes(etag)) {
+      return { status: 412, cabecalhos: { ETag: etag }, corpo: { erro: "a versão mudou; releia antes de gravar" } };
+    }
+    produto.preco = pedido.corpo.preco;
+    produto.versao += 1;
+    return { status: 200, cabecalhos: { ETag: `"v${produto.versao}"` }, corpo: { preco: produto.preco } };
+  }
+  return { status: 405, cabecalhos: { Allow: "GET, PUT" } };
+}
+'''
+
+_PROD = {"produtos": {"semente": {"preco": 32, "versao": 8}}}
+def _put(if_match, preco):
+    return _req("PUT", "/produtos/semente", {"If-Match": if_match} if if_match else None, {"preco": preco})
+
+_M04C_T3 = [
+  {"nome": L("GET entrega a versão no ETag", "GET delivers the version in the ETag"), "dados": _PROD, "passos": [
+    passo(_req("GET", "/produtos/semente"), {"status": 200, "cabecalhos": {"ETag": "\"v8\""}, "campos": {"preco": 32}})]},
+  {"nome": L("PUT sem If-Match: 428 e nada muda", "PUT without If-Match: 428 and nothing changes"), "dados": _PROD, "passos": [
+    passo(_put(None, 25), {"status": 428, "dados": {"produtos.semente.preco": 32}})]},
+  {"nome": L("Versão velha: 412 com o ETag atual", "Stale version: 412 with the current ETag"), "dados": _PROD, "passos": [
+    passo(_put("\"v7\"", 28), {"status": 412, "cabecalhos": {"ETag": "\"v8\""}, "dados": {"produtos.semente.preco": 32}})]},
+  {"nome": L("Ruth grava; a aba antiga do Tico leva 412", "Ruth saves; Tico's old tab gets a 412"), "dados": _PROD, "passos": [
+    passo(_put("\"v8\"", 30), {"status": 200, "cabecalhos": {"ETag": "\"v9\""}, "dados": {"produtos.semente.preco": 30, "produtos.semente.versao": 9}}),
+    passo(_req("GET", "/produtos/semente"), {"status": 200, "cabecalhos": {"ETag": "\"v9\""}, "campos": {"preco": 30}}),
+    passo(_put("\"v8\"", 28), {"status": 412, "dados": {"produtos.semente.preco": 30}})]},
+  {"nome": L("ETag fraco não serve para gravar", "A weak ETag can't be used to write"), "dados": _PROD, "passos": [
+    passo(_put("W/\"v8\"", 28), {"status": 412, "dados": {"produtos.semente.preco": 32}})]},
+  {"nome": L("If-Match com uma lista de ETags", "If-Match with a list of ETags"), "dados": _PROD, "passos": [
+    passo(_put("\"v7\", \"v8\"", 27), {"status": 200, "cabecalhos": {"ETag": "\"v9\""}, "dados": {"produtos.semente.preco": 27}})]},
+]
+
+_M04C_INI4 = r'''// POST /reservas reserva sementes do estoque (ctx.dados.estoque = { semente: 10, ... }).
+// POST /reposicoes já está pronta e não usa chave.
+function tratar(pedido, ctx) {
+  const d = ctx.dados;
+  if (pedido.metodo === "POST" && pedido.caminho === "/reposicoes") {
+    const { item, qtd } = pedido.corpo;
+    d.estoque[item] = (d.estoque[item] ?? 0) + qtd;
+    return { status: 200, corpo: { item, estoque: d.estoque[item] } };
+  }
+  if (pedido.metodo !== "POST" || pedido.caminho !== "/reservas") {
+    return { status: 404, corpo: { erro: "rota desconhecida" } };
+  }
+  const { item, qtd } = pedido.corpo;
+  // TODO: Idempotency-Key, formato de qtd, estoque insuficiente e o que guardar com a chave
+  d.estoque[item] -= qtd;
+  const reserva = { id: ctx.novoId("res"), item, qtd };
+  return { status: 201, corpo: reserva };
+}
+'''
+
+_M04C_SOL4 = r'''function tratar(pedido, ctx) {
+  const d = ctx.dados;
+  if (pedido.metodo === "POST" && pedido.caminho === "/reposicoes") {
+    const { item, qtd } = pedido.corpo;
+    d.estoque[item] = (d.estoque[item] ?? 0) + qtd;
+    return { status: 200, corpo: { item, estoque: d.estoque[item] } };
+  }
+  if (pedido.metodo !== "POST" || pedido.caminho !== "/reservas") {
+    return { status: 404, corpo: { erro: "rota desconhecida" } };
+  }
+  const chave = pedido.cabecalhos["idempotency-key"];
+  if (!chave) return problema(400, "sem-chave", "Envie o cabeçalho Idempotency-Key");
+  const { item, qtd } = pedido.corpo ?? {};
+  // erro de formato: nada começou a executar, então nada fica guardado
+  if (typeof item !== "string" || !Number.isInteger(qtd) || qtd <= 0) {
+    return problema(400, "formato", "item é texto e qtd é um inteiro positivo");
+  }
+  const id = `${pedido.cabecalhos["x-colonia"]} POST /reservas ${chave}`;
+  const chaves = (d.chaves ??= {});
+  const reg = chaves[id];
+  if (reg) {
+    return reg.impressao === pedido.corpoCru ? reg.resposta : problema(422, "chave-reusada", "Esta chave já foi usada com outro corpo");
+  }
+  let resposta;
+  if ((d.estoque[item] ?? 0) < qtd) {
+    resposta = problema(409, "estoque-insuficiente", `Só há ${d.estoque[item] ?? 0} ${item} em estoque`);
+  } else {
+    d.estoque[item] -= qtd; // conferir e baixar no mesmo passo
+    const reserva = { id: ctx.novoId("res"), item, qtd };
+    (d.reservas ??= []).push(reserva);
+    resposta = { status: 201, corpo: reserva };
+  }
+  // a regra executou: o resultado, sucesso ou erro de negócio, fica com a chave
+  chaves[id] = { impressao: pedido.corpoCru, resposta };
+  return resposta;
+}
+
+function problema(status, tipo, titulo) {
+  return { status, cabecalhos: { "Content-Type": "application/problem+json" },
+           corpo: { type: `/erros/${tipo}`, title: titulo, status } };
+}
+'''
+
+_EST = {"estoque": {"semente": 10}}
+def _res(chave, qtd):
+    return _req("POST", "/reservas", {"x-colonia": "ipe", "Idempotency-Key": chave}, {"item": "semente", "qtd": qtd})
+
+_M04C_T4 = [
+  {"nome": L("A repetição não baixa o estoque duas vezes", "The retry doesn't decrement stock twice"), "dados": _EST, "passos": [
+    passo(_res("r-1", 6), {"status": 201, "campos": {"id": "res_1"}}),
+    passo(_res("r-1", 6), {"status": 201, "campos": {"id": "res_1"}, "dados": {"estoque.semente": 4}})]},
+  {"nome": L("Sem estoque: 409 e nada baixa", "Out of stock: 409 and nothing is decremented"), "dados": _EST, "passos": [
+    passo(_res("r-1", 6), {"status": 201}),
+    passo(_res("r-2", 6), {"status": 409, "dados": {"estoque.semente": 4}})]},
+  {"nome": L("Mesma chave, outro corpo: 422", "Same key, different body: 422"), "dados": _EST, "passos": [
+    passo(_res("r-1", 6), {"status": 201}),
+    passo(_res("r-1", 7), {"status": 422, "dados": {"estoque.semente": 4}})]},
+  {"nome": L("Erro de formato não queima a chave", "A format error doesn't burn the key"), "dados": _EST, "passos": [
+    passo(_res("r-1", -3), {"status": 400, "dados": {"estoque.semente": 10}}),
+    passo(_res("r-1", 3), {"status": 201, "dados": {"estoque.semente": 7}})]},
+  {"nome": L("Erro de negócio fica guardado com a chave", "A business error is stored with the key"), "dados": _EST, "passos": [
+    passo(_res("r-1", 12), {"status": 409}),
+    passo(_req("POST", "/reposicoes", None, {"item": "semente", "qtd": 20}), {"status": 200, "dados": {"estoque.semente": 30}}),
+    passo(_res("r-1", 12), {"status": 409, "dados": {"estoque.semente": 30}}),
+    passo(_res("r-2", 12), {"status": 201, "dados": {"estoque.semente": 18}})]},
+]
+
+M.append(missao("m04c", 4, L("Oficina: o portão que não duplica", "Workshop: the gate that doesn't duplicate"), "ruth",
+  L("Sábado, 9h. A Ruth fecha a bancada: \"Configurar vocês já sabem. Segunda o portão novo de POST /pedidos entra no ar, e quem escreve são vocês.\" A Colônia Ipê continua desistindo depois de 2,5 s e repetindo; a Estação Sul usa as mesmas chaves que a Ipê (folha-77, folha-78...), porque as duas copiaram o mesmo exemplo da documentação; e o painel de preços ainda deixa a aba velha do Tico gravar por cima da Ruth. A Ada deixa um recado no código: \"cada teste é um incidente que já aconteceu\".",
+    "Saturday, 9:00. Ruth closes the workbench: \"You already know how to configure it. On Monday the new POST /pedidos gate goes live, and you're the ones writing it.\" Colônia Ipê still gives up after 2.5 s and retries; Estação Sul uses the same keys as Ipê (folha-77, folha-78...), because both copied the same example from the docs; and the price dashboard still lets Tico's stale tab overwrite Ruth. Ada leaves a note in the code: \"every test is an incident that has already happened\"."),
+  L("Na oficina você escreve a função `tratar(pedido, ctx)` e o jogo confere pelo comportamento. A idempotência mora num registro por **(colônia, método, rota, chave)** com quatro peças: a **impressão** do corpo (aqui, o `corpoCru` exato), o **estado** (processando ou concluído), a **resposta** guardada e a hora de criação, que define o **prazo**. O registro é ocupado **antes** de executar, para outra réplica responder 409 em vez de executar de novo; no banco de verdade isso é um \"inserir se não existir\" atômico. Erro de formato não fica guardado (nada executou), mas erro de negócio fica: a repetição recebe o mesmo 409, como na Stripe. Na edição, o ETag é a versão; If-Match usa **comparação forte** e pode trazer uma lista.",
+    "In the workshop you write the `tratar(pedido, ctx)` function and the game checks it by behaviour. Idempotency lives in one record per **(colony, method, route, key)** with four parts: the body **fingerprint** (here, the exact `corpoCru`), the **state** (processing or done), the stored **response** and the creation time, which sets the **expiry**. The record is claimed **before** executing, so another replica answers 409 instead of running it again; in a real database that's an atomic \"insert if absent\". A format error isn't stored (nothing ran), but a business error is: the retry gets the same 409, as at Stripe. For edits, the ETag is the version; If-Match uses **strong comparison** and may carry a list."),
+  [termo(L("Registro de idempotência", "Idempotency record"), L("O que o servidor guarda por chave: impressão do corpo, estado, resposta e hora de criação.", "What the server stores per key: body fingerprint, state, response and creation time.")),
+   termo(L("Ocupar a chave", "Claiming the key"), L("Gravar o registro como \"processando\" antes de executar, num passo atômico, para a repetição concorrente não executar de novo.", "Writing the record as \"processing\" before executing, in one atomic step, so a concurrent retry doesn't run it again.")),
+   termo(L("Comparação forte", "Strong comparison"), L("Dois ETags casam só se nenhum for fraco (W/) e os textos forem idênticos. É a que o If-Match usa.", "Two ETags match only if neither is weak (W/) and the strings are identical. It's the one If-Match uses."))],
+  [oficina(L("Escreva a primeira versão da idempotência em POST /pedidos. Sem Idempotency-Key, responda 400. A chave vale dentro de (colônia, método, rota): a mesma chave vinda de outra colônia é outra operação. Chave já vista devolve a resposta guardada (mesmo status, Location e corpo) sem criar pedido.",
+       "Write the first version of idempotency on POST /pedidos. Without an Idempotency-Key, answer 400. The key is scoped to (colony, method, route): the same key from another colony is another operation. A key already seen returns the stored response (same status, Location and body) without creating an order."),
+     _M04C_INI1, _M04C_T1, _M04C_SOL1,
+     L("Guardar a resposta inteira faz a repetição ser indistinguível da primeira resposta, que o cliente perdeu. O identificador inclui a colônia: guardar só a chave faria a Estação Sul receber o pedido da Ipê. E um corpo igual com chave nova é uma compra nova, que só o cliente sabe distinguir.",
+       "Storing the whole response makes the retry indistinguishable from the first response, which the client lost. The identifier includes the colony: storing the key alone would hand Ipê's order to Estação Sul. And an identical body with a new key is a new purchase, which only the client can tell apart."),
+     [L("Onde você guarda as respostas para que o próximo pedido do mesmo teste as encontre?", "Where do you store responses so the next request in the same test finds them?"),
+      L("Algo como ctx.dados.chaves[`${colonia} ${metodo} ${caminho} ${chave}`] = resposta.", "Something like ctx.dados.chaves[`${colonia} ${metodo} ${caminho} ${chave}`] = resposta.")],
+     contexto=troca(L("Sexta, 18h02, de novo", "Friday, 18:02, again"),
+       "POST /pedidos   x-colonia: ipe   Idempotency-Key: folha-77   {\"item\":\"semente\",\"qtd\":12}\n  → 201 Created  Location: /pedidos/ped_1      (a Ipê desistiu aos 2,5 s)\nPOST /pedidos   x-colonia: ipe   Idempotency-Key: folha-77   {\"item\":\"semente\",\"qtd\":12}\n  → ???\nPOST /pedidos   x-colonia: sul   Idempotency-Key: folha-77   {\"item\":\"semente\",\"qtd\":12}\n  → ???")),
+   oficina(L("Agora o caso de produção. Use o formato de registro do comentário (outras réplicas gravam igual). Mesma chave com corpo diferente: 422. Primeira tentativa ainda processando: 409. A chave vale 24 h a partir da criação; depois disso, é como se nunca tivesse existido.",
+       "Now the production case. Use the record format from the comment (other replicas write the same way). Same key with a different body: 422. First attempt still processing: 409. The key lasts 24 h from creation; after that, it's as if it never existed."),
+     _M04C_INI2, _M04C_T2, _M04C_SOL2,
+     L("A ordem importa: primeiro o prazo (registro vencido não vale nada), depois a impressão (corpo diferente é bug do cliente, 422), depois o estado (em andamento, 409, tente depois) e só então a resposta guardada. Devolver reg.resposta de um registro em andamento devolve undefined: o cliente recebe uma resposta vazia e acha que deu certo.",
+       "Order matters: first the expiry (an expired record counts for nothing), then the fingerprint (a different body is a client bug, 422), then the state (in progress, 409, try later) and only then the stored response. Returning reg.resposta from an in-progress record returns undefined: the client gets an empty response and thinks it worked."),
+     [L("Um registro com estado \"processando\" tem resposta guardada?", "Does a record in the \"processing\" state have a stored response?"),
+      L("if (reg && ctx.agora() - reg.criadoEm < 24 * 3600 * 1000) { if (reg.impressao !== pedido.corpoCru) ...; if (reg.estado === \"processando\") ...; }", "if (reg && ctx.agora() - reg.criadoEm < 24 * 3600 * 1000) { if (reg.impressao !== pedido.corpoCru) ...; if (reg.estado === \"processando\") ...; }")]),
+   escolha(L("No seu código, o registro é gravado como \"processando\" antes de criar o pedido. O Tico pergunta se dá para gravar só no fim, junto com a resposta. O que responder?", "In your code, the record is written as \"processing\" before creating the order. Tico asks whether it could be written only at the end, together with the response. What do you answer?"),
+     [(L("Antes, para a outra réplica ver a chave ocupada e dar 409, com gravação atômica", "Before, so the other replica sees the key taken and answers 409, with an atomic write"), True,
+       L("Isso: entre ler \"não existe\" e gravar no fim, uma repetição em outra réplica também lê \"não existe\" e cria o segundo pedido.", "Right: between reading \"absent\" and writing at the end, a retry on another replica also reads \"absent\" and creates the second order.")),
+      (L("Tanto faz: o Node roda um pedido por vez, então dois tratar nunca se cruzam", "It makes no difference: Node runs one request at a time, so two tratar calls never overlap"), False,
+       L("Vale para um processo e só até o primeiro await. A colônia roda 3 réplicas, cada uma com o seu processo.", "That holds for one process and only until the first await. The colony runs 3 replicas, each with its own process.")),
+      (L("Antes, para devolver a resposta guardada se o processo morrer antes do commit", "Before, so the stored response can be returned if the process dies before commit"), False,
+       L("Se morreu antes do commit, não há resposta nenhuma. O registro fica preso em \"processando\" e precisa de prazo ou limpeza.", "If it died before commit there's no response at all. The record stays stuck in \"processing\" and needs an expiry or cleanup."))],
+     L("Ocupar a chave antes é o que transforma duas tentativas simultâneas em uma execução e um 409. Só funciona se a gravação for atômica (\"inserir se não existir\" ou restrição de unicidade): ler e depois gravar tem a mesma corrida do estoque do m04a.", "Claiming the key first is what turns two simultaneous attempts into one execution and one 409. It only works if the write is atomic (\"insert if absent\" or a uniqueness constraint): read-then-write has the same race as the stock in m04a."),
+     [L("Pense em duas réplicas recebendo a mesma chave com 20 ms de diferença.", "Picture two replicas receiving the same key 20 ms apart."),
+      L("O que cada uma lê se ninguém gravou nada ainda?", "What does each one read if nobody has written anything yet?")]),
+   oficina(L("Feche o painel de preços com concorrência otimista. GET devolve o ETag \"v{versao}\". PUT sem If-Match: 428. Se nenhuma ETag do If-Match casar com a atual por comparação forte (o cliente pode mandar uma lista separada por vírgulas): 412 com o ETag atual, sem gravar. Se casar: grava, sobe a versão e devolve o ETag novo.",
+       "Lock down the price dashboard with optimistic concurrency. GET returns the ETag \"v{versao}\". PUT without If-Match: 428. If no ETag in If-Match matches the current one by strong comparison (the client may send a comma-separated list): 412 with the current ETag, without writing. If one matches: write, bump the version and return the new ETag."),
+     _M04C_INI3, _M04C_T3, _M04C_SOL3,
+     L("A versão vem do registro, não do corpo: assim o ETag é forte e muda a cada gravação. W/\"v8\" é diferente de \"v8\" na comparação forte, então tirar o W/ do cabeçalho para \"fazer passar\" seria aceitar um validador que não garante nada. E o 412 leva o ETag atual para o cliente saber que precisa reler.",
+       "The version comes from the record, not the body: that way the ETag is strong and changes on every write. W/\"v8\" differs from \"v8\" under strong comparison, so stripping the W/ from the header to \"make it pass\" would accept a validator that guarantees nothing. And the 412 carries the current ETag so the client knows it has to reread."),
+     [L("Como transformar o texto \"v7\", \"v8\" numa lista para comparar?", "How do you turn the text \"v7\", \"v8\" into a list to compare?"),
+      L("const etag = `\"v${produto.versao}\"`; const aceitas = ifMatch.split(\",\").map((s) => s.trim()); if (!aceitas.includes(etag)) ...", "const etag = `\"v${produto.versao}\"`; const aceitas = ifMatch.split(\",\").map((s) => s.trim()); if (!aceitas.includes(etag)) ...")])],
+  oficina(L("Caso novo: POST /reservas reserva sementes do estoque com Idempotency-Key. Sem chave: 400. qtd que não é inteiro positivo: 400, e esse erro não fica guardado. Mesma chave com outro corpo: 422. Estoque insuficiente: 409 sem baixar nada, e esse resultado fica guardado com a chave (a repetição recebe 409 mesmo depois de uma reposição). Sucesso: 201 com a reserva, baixando o estoque uma vez só.",
+       "New case: POST /reservas reserves seeds from stock with an Idempotency-Key. No key: 400. A qtd that isn't a positive integer: 400, and that error isn't stored. Same key with a different body: 422. Not enough stock: 409 without decrementing anything, and that result is stored with the key (the retry gets 409 even after a restock). Success: 201 with the reservation, decrementing stock only once."),
+     _M04C_INI4, _M04C_T4, _M04C_SOL4,
+     L("O que fica guardado com a chave é o **resultado de uma execução**. Formato inválido não chegou a executar, então o cliente corrige e reusa a chave. Estoque insuficiente executou a regra: a repetição devolve o mesmo 409, e quem quer tentar de novo depois da reposição faz uma operação nova, com chave nova. É o comportamento documentado pela Stripe.",
+       "What gets stored with the key is **the result of an execution**. An invalid format never got to run, so the client fixes it and reuses the key. Insufficient stock did run the rule: the retry returns the same 409, and anyone who wants to try again after the restock makes a new operation, with a new key. That's the behaviour Stripe documents."),
+     [L("Em que ponto do código a regra de negócio \"começou a executar\"? Guarde a partir dali.", "At what point in the code did the business rule \"start executing\"? Store from there on."),
+      L("Valide o formato antes de olhar a chave; depois decida 409 ou 201 e grave chaves[id] = { impressao: pedido.corpoCru, resposta } nos dois casos.", "Validate the format before looking at the key; then decide 409 or 201 and write chaves[id] = { impressao: pedido.corpoCru, resposta } in both cases.")]),
+  L("Escreva a idempotência como um registro por (cliente, rota, chave), ocupado antes de executar, com impressão, estado, resposta e prazo.", "Write idempotency as one record per (client, route, key), claimed before executing, with fingerprint, state, response and expiry."),
+  [escolha(L("A mesma Idempotency-Key chega 25 h depois da primeira tentativa, com o prazo de 24 h. O que o servidor faz?", "The same Idempotency-Key arrives 25 h after the first attempt, with a 24 h expiry. What does the server do?"),
+     [(L("Trata como chave nova e executa a operação", "Treats it as a new key and runs the operation"), True, L("Isso: vencido o prazo, o registro não vale mais. Por isso o prazo precisa cobrir a janela de reenvio do cliente.", "Right: once expired, the record no longer counts. That's why the expiry must cover the client's resend window.")),
+      (L("Devolve a resposta guardada, que nunca expira", "Returns the stored response, which never expires"), False, L("Guardar para sempre faz o armazenamento crescer sem limite; o prazo existe por isso.", "Storing forever makes storage grow without limit; that's why the expiry exists.")),
+      (L("Responde 409, porque a chave já foi usada", "Answers 409, because the key was already used"), False, L("409 é para tentativa ainda em andamento, não para chave vencida.", "409 is for an attempt still in progress, not for an expired key."))],
+     L("Depois do prazo, a chave é desconhecida: o servidor executa de novo. O prazo é um acordo com o cliente.", "After the expiry, the key is unknown: the server runs it again. The expiry is an agreement with the client."),
+     [L("O registro ainda está dentro do prazo?", "Is the record still within its expiry?"), L("25 h é mais que 24 h.", "25 h is more than 24 h.")]),
+   escolha(L("POST /reservas falhou com 400 porque qtd veio como \"seis\". O cliente corrige para 6 e repete com a mesma chave. O que acontece?", "POST /reservas failed with 400 because qtd came as \"seis\". The client fixes it to 6 and retries with the same key. What happens?"),
+     [(L("422, porque a chave foi usada com outro corpo", "422, because the key was used with another body"), False, L("Só se o 400 tivesse sido guardado; erro de formato não executou nada e não fica com a chave.", "Only if the 400 had been stored; a format error ran nothing and isn't kept with the key.")),
+      (L("400 de novo, a resposta guardada da primeira vez", "400 again, the response stored the first time"), False, L("Isso prenderia o cliente num erro que ele já corrigiu.", "That would trap the client in an error it has already fixed.")),
+      (L("A reserva é feita normalmente: 201", "The reservation goes through normally: 201"), True, L("Isso: o 400 não ocupou a chave, então a tentativa corrigida é a primeira execução.", "Right: the 400 didn't claim the key, so the corrected attempt is the first execution."))],
+     L("Erro de formato acontece antes de executar e não fica guardado com a chave.", "A format error happens before execution and isn't stored with the key."),
+     [L("A regra de negócio chegou a rodar no primeiro pedido?", "Did the business rule run on the first request?"), L("O que fica guardado é o resultado de uma execução.", "What's stored is the result of an execution.")])],
+  resumo=L("Escrever no portão a idempotência com escopo, conflito e prazo, e a concorrência otimista do painel.", "Writing into the gate idempotency with scope, conflict and expiry, plus the dashboard's optimistic concurrency."),
+  oficina=True))
+
 # ======================= Mundo 5 · Identity =======================
 M.append(missao("m05a", 5, L("Crachá na portaria", "A badge at the gate"), "ruth",
   L("Segunda, 07h40. GET /setores/estoque/relatorio devolve 403 para quem nem mandou token, e o app do turno trata 403 como \"sem permissão\" e desloga todo mundo. Ao mesmo tempo, uma operária desligada na sexta continuou baixando o relatório com um JWT que vale 7 dias. E o botão \"Excluir lote\" só some da tela de quem não é gerente; a rota DELETE /lotes/{id} aceita qualquer token válido. A Ruth suspira: \"Já vi esse trio três vezes.\"",
@@ -450,6 +824,364 @@ M.append(missao("m05b", 5, L("A colônia vizinha lendo nossos pedidos", "The nei
      [L("O que acontece se o id vazar num e-mail?", "What happens if the id leaks in an email?"), L("O servidor confere o dono?", "Does the server check the owner?")])],
   resumo=L("Uma colônia parceira lê e apaga pedidos de outra trocando ids e chamando rotas de admin.", "A partner colony reads and deletes another colony's orders by swapping ids and calling admin routes.")))
 
+# ---------- Oficina do mundo 5 ----------
+_T0S = 1797850800  # relógio padrão da oficina, em segundos
+_TOKENS = {
+  "tok_ipe_ler": {"sub": "integracao-ipe", "colonia": "ipe", "escopos": ["pedidos:ler"], "exp": _T0S + 900},
+  "tok_ipe_edit": {"sub": "painel-ipe", "colonia": "ipe", "escopos": ["pedidos:ler", "pedidos:editar"], "exp": _T0S + 900},
+  "tok_atlas_op": {"sub": "operaria-212", "colonia": "atlas", "escopos": ["pedidos:ler"], "exp": _T0S + 900},
+  "tok_atlas_ger": {"sub": "gerente-07", "colonia": "atlas", "escopos": ["pedidos:ler", "pedidos:excluir"], "exp": _T0S + 900},
+  "tok_admin": {"sub": "ada", "colonia": "atlas", "escopos": ["admin"], "exp": _T0S + 900},
+  "tok_vencido": {"sub": "operaria-198", "colonia": "atlas", "escopos": ["pedidos:ler"], "exp": _T0S - 60},
+}
+_PEDIDOS5 = [
+  {"id": "4511", "colonia": "ipe", "item": "semente", "qtd": 12, "status": "aberto"},
+  {"id": "4512", "colonia": "atlas", "item": "semente", "qtd": 30, "status": "aberto"},
+  {"id": "4513", "colonia": "atlas", "item": "folha", "qtd": 8, "status": "aberto"},
+]
+_D5 = {"tokens": _TOKENS, "pedidos": _PEDIDOS5}
+def _tok(t):
+    return {"Authorization": f"Bearer {t}"}
+_W_SEM = "Bearer realm=\"atlas\""
+_W_INV = "Bearer realm=\"atlas\", error=\"invalid_token\""
+def _w_esc(e):
+    return f"Bearer realm=\"atlas\", error=\"insufficient_scope\", scope=\"{e}\""
+
+_M05C_INI1 = r'''// GET /pedidos · lista os pedidos de quem chama.
+// ctx.dados.tokens simula o validador de JWT: a assinatura, iss e aud já foram conferidos,
+// e a tabela guarda as claims { sub, colonia, escopos, exp } (exp em segundos, como no JWT).
+function tratar(pedido, ctx) {
+  const token = (pedido.cabecalhos.authorization || "").replace("Bearer ", "");
+  const claims = ctx.dados.tokens[token];
+  if (!claims) return { status: 403, corpo: { erro: "proibido" } }; // TODO: 401 certo, com desafio; e o exp?
+
+  if (pedido.metodo === "GET" && pedido.caminho === "/pedidos") {
+    const colonia = pedido.consulta.colonia || claims.colonia; // TODO: de onde vem a colônia?
+    return { status: 200, corpo: { itens: ctx.dados.pedidos.filter((p) => p.colonia === colonia) } };
+  }
+  return { status: 404, corpo: { erro: "rota desconhecida" } };
+}
+
+// bearer() → 'Bearer realm="atlas"'   bearer('error="invalid_token"') → 'Bearer realm="atlas", error="invalid_token"'
+function bearer(extra) {
+  return extra ? `Bearer realm="atlas", ${extra}` : 'Bearer realm="atlas"';
+}
+'''
+
+_M05C_SOL1 = r'''function tratar(pedido, ctx) {
+  const quem = autenticar(pedido, ctx);
+  if (quem.erro) return quem.erro;
+
+  if (pedido.metodo === "GET" && pedido.caminho === "/pedidos") {
+    // a colônia vem da claim assinada; ?colonia= é ignorado
+    return { status: 200, corpo: { itens: ctx.dados.pedidos.filter((p) => p.colonia === quem.colonia) } };
+  }
+  return { status: 404, corpo: { erro: "rota desconhecida" } };
+}
+
+function autenticar(pedido, ctx) {
+  const [esquema = "", token] = (pedido.cabecalhos.authorization || "").split(" ");
+  if (esquema.toLowerCase() !== "bearer" || !token) return { erro: negar401() };
+  const claims = ctx.dados.tokens[token];
+  if (!claims || claims.exp * 1000 <= ctx.agora()) return { erro: negar401('error="invalid_token"') };
+  return claims;
+}
+
+function negar401(extra) {
+  return { status: 401, cabecalhos: { "WWW-Authenticate": bearer(extra) }, corpo: { erro: "não autenticado" } };
+}
+
+function bearer(extra) {
+  return extra ? `Bearer realm="atlas", ${extra}` : 'Bearer realm="atlas"';
+}
+'''
+
+_M05C_T1 = [
+  {"nome": L("Sem token: 401 com desafio, nunca 403", "No token: 401 with a challenge, never 403"), "dados": _D5, "passos": [
+    passo(_req("GET", "/pedidos"), {"status": 401, "cabecalhos": {"WWW-Authenticate": _W_SEM}})]},
+  {"nome": L("Token desconhecido: invalid_token", "Unknown token: invalid_token"), "dados": _D5, "passos": [
+    passo(_req("GET", "/pedidos", _tok("tok_forjado")), {"status": 401, "cabecalhos": {"WWW-Authenticate": _W_INV}})]},
+  {"nome": L("O token vence no meio do turno", "The token expires mid-shift"), "dados": _D5, "passos": [
+    passo(_req("GET", "/pedidos", _tok("tok_ipe_ler")), {"status": 200}),
+    passo(_req("GET", "/pedidos", _tok("tok_ipe_ler")), {"status": 401, "cabecalhos": {"WWW-Authenticate": _W_INV}}, avancar=901),
+    passo(_req("GET", "/pedidos", _tok("tok_vencido")), {"status": 401, "cabecalhos": {"WWW-Authenticate": _W_INV}})]},
+  {"nome": L("A colônia vem do token, não da URL", "The colony comes from the token, not the URL"), "dados": _D5, "passos": [
+    passo(_req("GET", "/pedidos?colonia=atlas", _tok("tok_ipe_ler")), {"status": 200, "campos": {"itens.length": 1, "itens.0.id": "4511"}})]},
+  {"nome": L("\"bearer\" minúsculo vale; Basic não", "Lower-case \"bearer\" works; Basic doesn't"), "dados": _D5, "passos": [
+    passo(_req("GET", "/pedidos", {"Authorization": "bearer tok_atlas_op"}), {"status": 200, "campos": {"itens.length": 2}}),
+    passo(_req("GET", "/pedidos", {"Authorization": "Basic aXBlOnNlbWVudGU="}), {"status": 401, "cabecalhos": {"WWW-Authenticate": _W_SEM}})]},
+]
+
+_M05C_INI2 = r'''// Rotas: GET /pedidos, GET /pedidos/{id}, DELETE /pedidos/{id}, GET /admin/colonias.
+// A autenticação já está certa. Falta a autorização.
+function tratar(pedido, ctx) {
+  const quem = autenticar(pedido, ctx);
+  if (quem.erro) return quem.erro;
+  const m = pedido.caminho.match(/^\/pedidos\/(\w+)$/);
+
+  if (pedido.metodo === "GET" && pedido.caminho === "/pedidos") {
+    return { status: 200, corpo: { itens: ctx.dados.pedidos.filter((p) => p.colonia === quem.colonia) } };
+  }
+  if (pedido.metodo === "GET" && m) {
+    const p = ctx.dados.pedidos.find((x) => x.id === m[1]); // TODO
+    return p ? { status: 200, corpo: p } : { status: 404, corpo: { erro: "pedido não encontrado" } };
+  }
+  if (pedido.metodo === "DELETE" && m) {
+    ctx.dados.pedidos = ctx.dados.pedidos.filter((x) => x.id !== m[1]); // TODO
+    return { status: 204 };
+  }
+  if (pedido.metodo === "GET" && pedido.caminho === "/admin/colonias") {
+    return { status: 200, corpo: { colonias: [...new Set(ctx.dados.pedidos.map((p) => p.colonia))] } }; // TODO
+  }
+  return { status: 404, corpo: { erro: "rota desconhecida" } };
+}
+
+function autenticar(pedido, ctx) {
+  const [esquema = "", token] = (pedido.cabecalhos.authorization || "").split(" ");
+  if (esquema.toLowerCase() !== "bearer" || !token) return { erro: negar401() };
+  const claims = ctx.dados.tokens[token];
+  if (!claims || claims.exp * 1000 <= ctx.agora()) return { erro: negar401('error="invalid_token"') };
+  return claims;
+}
+function negar401(extra) {
+  return { status: 401, cabecalhos: { "WWW-Authenticate": bearer(extra) }, corpo: { erro: "não autenticado" } };
+}
+function bearer(extra) {
+  return extra ? `Bearer realm="atlas", ${extra}` : 'Bearer realm="atlas"';
+}
+'''
+
+_M05C_SOL2 = r'''// cada rota declara o escopo que exige: nenhuma fica sem regra por esquecimento
+const ROTAS = [
+  { metodo: "GET", padrao: /^\/pedidos$/, escopo: "pedidos:ler", acao: listar },
+  { metodo: "GET", padrao: /^\/pedidos\/(\w+)$/, escopo: "pedidos:ler", acao: ler },
+  { metodo: "DELETE", padrao: /^\/pedidos\/(\w+)$/, escopo: "pedidos:excluir", acao: excluir },
+  { metodo: "GET", padrao: /^\/admin\/colonias$/, escopo: "admin", acao: listarColonias },
+];
+const NAO_ACHEI = { status: 404, corpo: { erro: "pedido não encontrado" } };
+
+function tratar(pedido, ctx) {
+  const quem = autenticar(pedido, ctx);
+  if (quem.erro) return quem.erro;
+  for (const r of ROTAS) {
+    const m = pedido.metodo === r.metodo && pedido.caminho.match(r.padrao);
+    if (!m) continue;
+    if (!quem.escopos.includes(r.escopo)) return negar403(r.escopo);
+    return r.acao(ctx, quem, m[1]);
+  }
+  return { status: 404, corpo: { erro: "rota desconhecida" } };
+}
+
+// o objeto só existe para quem é da mesma colônia: alheio e inexistente dão o mesmo 404
+function doMeu(ctx, quem, id) {
+  return ctx.dados.pedidos.find((p) => p.id === id && p.colonia === quem.colonia);
+}
+function listar(ctx, quem) {
+  return { status: 200, corpo: { itens: ctx.dados.pedidos.filter((p) => p.colonia === quem.colonia) } };
+}
+function ler(ctx, quem, id) {
+  const p = doMeu(ctx, quem, id);
+  return p ? { status: 200, corpo: p } : NAO_ACHEI;
+}
+function excluir(ctx, quem, id) {
+  const p = doMeu(ctx, quem, id);
+  if (!p) return NAO_ACHEI;
+  ctx.dados.pedidos = ctx.dados.pedidos.filter((x) => x !== p);
+  return { status: 204 };
+}
+function listarColonias(ctx) {
+  return { status: 200, corpo: { colonias: [...new Set(ctx.dados.pedidos.map((p) => p.colonia))] } };
+}
+
+function negar403(escopo) {
+  return { status: 403, cabecalhos: { "WWW-Authenticate": bearer(`error="insufficient_scope", scope="${escopo}"`) },
+           corpo: { erro: "escopo insuficiente" } };
+}
+function autenticar(pedido, ctx) {
+  const [esquema = "", token] = (pedido.cabecalhos.authorization || "").split(" ");
+  if (esquema.toLowerCase() !== "bearer" || !token) return { erro: negar401() };
+  const claims = ctx.dados.tokens[token];
+  if (!claims || claims.exp * 1000 <= ctx.agora()) return { erro: negar401('error="invalid_token"') };
+  return claims;
+}
+function negar401(extra) {
+  return { status: 401, cabecalhos: { "WWW-Authenticate": bearer(extra) }, corpo: { erro: "não autenticado" } };
+}
+function bearer(extra) {
+  return extra ? `Bearer realm="atlas", ${extra}` : 'Bearer realm="atlas"';
+}
+'''
+
+_M05C_T2 = [
+  {"nome": L("Pedido de outra colônia é 404, igual a um que não existe", "Another colony's order is a 404, same as one that doesn't exist"), "dados": _D5, "passos": [
+    passo(_req("GET", "/pedidos/4512", _tok("tok_ipe_ler")), {"status": 404, "naoTem": ["item", "colonia", "qtd"]}),
+    passo(_req("GET", "/pedidos/9999", _tok("tok_ipe_ler")), {"status": 404})]},
+  {"nome": L("A dona lê o próprio pedido", "The owner reads its own order"), "dados": _D5, "passos": [
+    passo(_req("GET", "/pedidos/4511", _tok("tok_ipe_ler")), {"status": 200, "campos": {"id": "4511", "qtd": 12}})]},
+  {"nome": L("Excluir exige o escopo pedidos:excluir", "Deleting requires the pedidos:excluir scope"), "dados": _D5, "passos": [
+    passo(_req("DELETE", "/pedidos/4512", _tok("tok_atlas_op")), {"status": 403, "cabecalhos": {"WWW-Authenticate": _w_esc("pedidos:excluir")}, "dados": {"pedidos.length": 3}})]},
+  {"nome": L("A gerente da Atlas não apaga pedido da Ipê", "Atlas's manager can't delete Ipê's order"), "dados": _D5, "passos": [
+    passo(_req("DELETE", "/pedidos/4511", _tok("tok_atlas_ger")), {"status": 404, "dados": {"pedidos.length": 3}}),
+    passo(_req("DELETE", "/pedidos/4512", _tok("tok_atlas_ger")), {"status": 204, "dados": {"pedidos.length": 2}})]},
+  {"nome": L("A rota de administração pede escopo próprio", "The admin route requires its own scope"), "dados": _D5, "passos": [
+    passo(_req("GET", "/admin/colonias", _tok("tok_atlas_ger")), {"status": 403, "cabecalhos": {"WWW-Authenticate": _w_esc("admin")}}),
+    passo(_req("GET", "/admin/colonias"), {"status": 401}),
+    passo(_req("GET", "/admin/colonias", _tok("tok_admin")), {"status": 200, "tem": ["colonias"]})]},
+]
+
+_M05C_INI3 = r'''// PATCH /pedidos/{id} · o painel da colônia corrige a quantidade de um pedido.
+// autenticar, negar403 e bearer já estão prontos.
+function tratar(pedido, ctx) {
+  const quem = autenticar(pedido, ctx);
+  if (quem.erro) return quem.erro;
+  const m = pedido.caminho.match(/^\/pedidos\/(\w+)$/);
+  if (pedido.metodo !== "PATCH" || !m) return { status: 404, corpo: { erro: "rota desconhecida" } };
+
+  const alvo = ctx.dados.pedidos.find((p) => p.id === m[1]);
+  if (!alvo) return { status: 404, corpo: { erro: "pedido não encontrado" } };
+  Object.assign(alvo, pedido.corpo); // TODO: o que o cliente pode mudar? e quem pode?
+  return { status: 200, corpo: alvo };
+}
+
+function negar403(escopo) {
+  return { status: 403, cabecalhos: { "WWW-Authenticate": bearer(`error="insufficient_scope", scope="${escopo}"`) },
+           corpo: { erro: "escopo insuficiente" } };
+}
+function autenticar(pedido, ctx) {
+  const [esquema = "", token] = (pedido.cabecalhos.authorization || "").split(" ");
+  if (esquema.toLowerCase() !== "bearer" || !token) return { erro: negar401() };
+  const claims = ctx.dados.tokens[token];
+  if (!claims || claims.exp * 1000 <= ctx.agora()) return { erro: negar401('error="invalid_token"') };
+  return claims;
+}
+function negar401(extra) {
+  return { status: 401, cabecalhos: { "WWW-Authenticate": bearer(extra) }, corpo: { erro: "não autenticado" } };
+}
+function bearer(extra) {
+  return extra ? `Bearer realm="atlas", ${extra}` : 'Bearer realm="atlas"';
+}
+'''
+
+_M05C_SOL3 = r'''const EDITAVEIS = ["qtd"]; // lista do que pode entrar, não do que é proibido
+
+function tratar(pedido, ctx) {
+  const quem = autenticar(pedido, ctx);
+  if (quem.erro) return quem.erro;
+  const m = pedido.caminho.match(/^\/pedidos\/(\w+)$/);
+  if (pedido.metodo !== "PATCH" || !m) return { status: 404, corpo: { erro: "rota desconhecida" } };
+  if (!quem.escopos.includes("pedidos:editar")) return negar403("pedidos:editar");
+
+  const alvo = ctx.dados.pedidos.find((p) => p.id === m[1] && p.colonia === quem.colonia);
+  if (!alvo) return { status: 404, corpo: { erro: "pedido não encontrado" } };
+
+  const corpo = pedido.corpo;
+  if (!corpo || typeof corpo !== "object") return { status: 422, corpo: { erro: "envie um objeto JSON" } };
+  const recusados = Object.keys(corpo).filter((k) => !EDITAVEIS.includes(k));
+  if (recusados.length) return { status: 422, corpo: { erro: "campos que o cliente não pode alterar", campos: recusados } };
+  if (!Number.isInteger(corpo.qtd) || corpo.qtd <= 0) return { status: 422, corpo: { erro: "qtd precisa ser um inteiro positivo" } };
+
+  alvo.qtd = corpo.qtd;
+  return { status: 200, corpo: alvo };
+}
+
+function negar403(escopo) {
+  return { status: 403, cabecalhos: { "WWW-Authenticate": bearer(`error="insufficient_scope", scope="${escopo}"`) },
+           corpo: { erro: "escopo insuficiente" } };
+}
+function autenticar(pedido, ctx) {
+  const [esquema = "", token] = (pedido.cabecalhos.authorization || "").split(" ");
+  if (esquema.toLowerCase() !== "bearer" || !token) return { erro: negar401() };
+  const claims = ctx.dados.tokens[token];
+  if (!claims || claims.exp * 1000 <= ctx.agora()) return { erro: negar401('error="invalid_token"') };
+  return claims;
+}
+function negar401(extra) {
+  return { status: 401, cabecalhos: { "WWW-Authenticate": bearer(extra) }, corpo: { erro: "não autenticado" } };
+}
+function bearer(extra) {
+  return extra ? `Bearer realm="atlas", ${extra}` : 'Bearer realm="atlas"';
+}
+'''
+
+def _patch(id, corpo, tok="tok_ipe_edit"):
+    return _req("PATCH", f"/pedidos/{id}", _tok(tok), corpo)
+
+_M05C_T3 = [
+  {"nome": L("Edita a quantidade do próprio pedido", "Edits the quantity of its own order"), "dados": _D5, "passos": [
+    passo(_patch("4511", {"qtd": 20}), {"status": 200, "campos": {"qtd": 20}, "dados": {"pedidos.0.qtd": 20}})]},
+  {"nome": L("A colônia não muda pelo corpo", "The colony can't be changed through the body"), "dados": _D5, "passos": [
+    passo(_patch("4511", {"qtd": 20, "colonia": "atlas"}), {"status": 422, "dados": {"pedidos.0.colonia": "ipe", "pedidos.0.qtd": 12}})]},
+  {"nome": L("Ninguém aprova o próprio pedido", "Nobody approves their own order"), "dados": _D5, "passos": [
+    passo(_patch("4511", {"status": "aprovado"}), {"status": 422, "dados": {"pedidos.0.status": "aberto"}})]},
+  {"nome": L("Pedido de outra colônia: 404", "Another colony's order: 404"), "dados": _D5, "passos": [
+    passo(_patch("4512", {"qtd": 1}), {"status": 404, "dados": {"pedidos.1.qtd": 30}})]},
+  {"nome": L("Sem pedidos:editar: 403 com o escopo que falta", "Without pedidos:editar: 403 naming the missing scope"), "dados": _D5, "passos": [
+    passo(_patch("4511", {"qtd": 20}, "tok_ipe_ler"), {"status": 403, "cabecalhos": {"WWW-Authenticate": _w_esc("pedidos:editar")}, "dados": {"pedidos.0.qtd": 12}})]},
+]
+
+M.append(missao("m05c", 5, L("Oficina: a portaria escrita à mão", "Workshop: the gate written by hand"), "tico",
+  L("Segunda, 08h15. O Tico passou o fim de semana escrevendo o middleware de autorização e está orgulhoso: \"Funciona com o meu token!\" A Ruth roda os incidentes dos últimos meses contra o código dele: GET /pedidos sem token devolve 403 e o app do turno desloga todo mundo; ?colonia=atlas na URL entrega os pedidos da Atlas para a Ipê; DELETE /pedidos/4511 apaga pedido de outra colônia; e GET /admin/colonias abre para qualquer token válido. \"Agora você conserta, e cada conserto vira teste.\"",
+    "Monday, 08:15. Tico spent the weekend writing the authorisation middleware and is proud of it: \"It works with my token!\" Ruth runs the last few months' incidents against his code: GET /pedidos without a token returns 403 and the shift app logs everyone out; ?colonia=atlas in the URL hands Atlas's orders to Ipê; DELETE /pedidos/4511 deletes another colony's order; and GET /admin/colonias is open to any valid token. \"Now you fix it, and every fix becomes a test.\""),
+  L("A portaria tem três perguntas, nesta ordem. **Quem é você?** Sem credencial Bearer, 401 com `WWW-Authenticate: Bearer realm=\"atlas\"`; credencial inválida ou vencida, o mesmo com `error=\"invalid_token\"` (RFC 6750). **Esta função é para você?** Cada rota declara o escopo que exige; faltou, 403 com `error=\"insufficient_scope\"` e o `scope` necessário (contra BFLA). **Este objeto é seu?** A busca já filtra pela colônia da claim; objeto alheio e inexistente dão o mesmo 404 (contra BOLA). E na escrita, o cliente só muda o que está numa **lista de campos permitidos** (contra mass assignment, API3:2023). O nome do esquema de autenticação não diferencia maiúsculas (RFC 9110): \"bearer\" vale.",
+    "The gate asks three questions, in this order. **Who are you?** No Bearer credential: 401 with `WWW-Authenticate: Bearer realm=\"atlas\"`; an invalid or expired credential: the same with `error=\"invalid_token\"` (RFC 6750). **Is this function for you?** Each route declares the scope it requires; if it's missing, 403 with `error=\"insufficient_scope\"` and the required `scope` (against BFLA). **Is this object yours?** The lookup already filters by the claim's colony; someone else's object and a non-existent one give the same 404 (against BOLA). And on writes, the client can only change what's on an **allow-list of fields** (against mass assignment, API3:2023). The authentication scheme name is case-insensitive (RFC 9110): \"bearer\" works."),
+  [termo(L("Desafio (WWW-Authenticate)", "Challenge (WWW-Authenticate)"), L("O cabeçalho do 401 que diz o esquema esperado e, se houver, o erro do token.", "The 401 header that states the expected scheme and, if any, the token error.")),
+   termo(L("insufficient_scope", "insufficient_scope"), L("Erro do RFC 6750 para token válido sem o escopo da rota; vai num 403 com o scope que falta.", "RFC 6750 error for a valid token lacking the route's scope; sent in a 403 with the missing scope.")),
+   termo(L("Lista de campos permitidos", "Field allow-list"), L("Os únicos campos do corpo que o cliente pode alterar; qualquer outro é recusado.", "The only body fields the client may change; anything else is rejected."))],
+  [oficina(L("Conserte a autenticação de GET /pedidos. Sem Authorization com esquema Bearer (sem diferenciar maiúsculas): 401 com WWW-Authenticate: Bearer realm=\"atlas\". Token que não está na tabela ou com exp vencido (exp em segundos, ctx.agora() em ms): 401 com error=\"invalid_token\". A lista mostra só os pedidos da colônia do token, seja qual for o ?colonia= da URL.",
+       "Fix authentication on GET /pedidos. No Authorization with the Bearer scheme (case-insensitive): 401 with WWW-Authenticate: Bearer realm=\"atlas\". A token not in the table or with an expired exp (exp in seconds, ctx.agora() in ms): 401 with error=\"invalid_token\". The list shows only the token colony's orders, whatever ?colonia= the URL carries."),
+     _M05C_INI1, _M05C_T1, _M05C_SOL1,
+     L("O 401 com desafio diz ao app \"autentique de novo\"; o 403 diria \"não adianta\", e é por isso que o app do turno deslogava todo mundo. O exp do JWT está em segundos e o relógio em milissegundos: comparar direto faz todo token parecer válido para sempre. E a colônia do filtro vem da claim, que o cliente não consegue alterar.",
+       "A 401 with a challenge tells the app \"authenticate again\"; a 403 would say \"don't bother\", which is why the shift app logged everyone out. The JWT exp is in seconds and the clock in milliseconds: comparing them directly makes every token look valid forever. And the filter's colony comes from the claim, which the client can't alter."),
+     [L("O que separa \"não mandou credencial\" de \"mandou uma credencial ruim\" no cabeçalho de resposta?", "What separates \"sent no credential\" from \"sent a bad credential\" in the response header?"),
+      L("const [esquema = \"\", token] = (pedido.cabecalhos.authorization || \"\").split(\" \"); if (esquema.toLowerCase() !== \"bearer\" || !token) ...; if (claims.exp * 1000 <= ctx.agora()) ...", "const [esquema = \"\", token] = (pedido.cabecalhos.authorization || \"\").split(\" \"); if (esquema.toLowerCase() !== \"bearer\" || !token) ...; if (claims.exp * 1000 <= ctx.agora()) ...")],
+     contexto=tabela([L("Token", "Token"), L("Colônia", "Colony"), L("Escopos", "Scopes"), L("exp", "exp")],
+       [["tok_ipe_ler", "ipe", "pedidos:ler", L("daqui a 15 min", "in 15 min")],
+        ["tok_atlas_op", "atlas", "pedidos:ler", L("daqui a 15 min", "in 15 min")],
+        ["tok_atlas_ger", "atlas", "pedidos:ler, pedidos:excluir", L("daqui a 15 min", "in 15 min")],
+        ["tok_admin", "atlas", "admin", L("daqui a 15 min", "in 15 min")],
+        ["tok_vencido", "atlas", "pedidos:ler", L("venceu há 1 min", "expired 1 min ago")]],
+       L("O que ctx.dados.tokens guarda (claims já conferidas)", "What ctx.dados.tokens holds (claims already verified)"))),
+   oficina(L("Agora a autorização das quatro rotas. GET /pedidos e GET /pedidos/{id} exigem pedidos:ler; DELETE /pedidos/{id} exige pedidos:excluir; GET /admin/colonias exige admin. Faltou o escopo: 403 com WWW-Authenticate: Bearer realm=\"atlas\", error=\"insufficient_scope\", scope=\"<escopo da rota>\". Pedido de outra colônia ou inexistente: 404, sem nenhum dado do pedido. Exclusão bem-sucedida: 204.",
+       "Now authorisation for the four routes. GET /pedidos and GET /pedidos/{id} require pedidos:ler; DELETE /pedidos/{id} requires pedidos:excluir; GET /admin/colonias requires admin. Missing scope: 403 with WWW-Authenticate: Bearer realm=\"atlas\", error=\"insufficient_scope\", scope=\"<the route's scope>\". Another colony's order or a non-existent one: 404, with no order data. Successful deletion: 204."),
+     _M05C_INI2, _M05C_T2, _M05C_SOL2,
+     L("Uma tabela de rotas com o escopo de cada uma faz a regra ser **declarada**, não lembrada: rota nova sem escopo salta aos olhos na revisão. O escopo vem antes do objeto, então o 403 sai igual para qualquer id. A busca filtra por id **e** colônia num passo só: não existe um momento em que o código tem o pedido alheio na mão e precisa lembrar de recusar.",
+       "A route table with each route's scope makes the rule **declared**, not remembered: a new route without a scope stands out in review. Scope comes before the object, so the 403 is the same for any id. The lookup filters by id **and** colony in a single step: there's no moment when the code holds someone else's order and has to remember to refuse it."),
+     [L("O que muda entre a gerente da Atlas apagar 4512 e apagar 4511?", "What changes between Atlas's manager deleting 4512 and deleting 4511?"),
+      L("const ROTAS = [{ metodo: \"DELETE\", padrao: /^\\/pedidos\\/(\\w+)$/, escopo: \"pedidos:excluir\", acao: excluir }, ...]; e find((p) => p.id === id && p.colonia === quem.colonia)", "const ROTAS = [{ metodo: \"DELETE\", padrao: /^\\/pedidos\\/(\\w+)$/, escopo: \"pedidos:excluir\", acao: excluir }, ...]; and find((p) => p.id === id && p.colonia === quem.colonia)")]),
+   escolha(L("Com o seu código, tok_ipe_ler recebe 403 em DELETE /pedidos/4511 (dela) e também em DELETE /pedidos/4512 (da Atlas). Alguém da auditoria diz que o 403 vaza a existência do 4512. Tem razão?", "With your code, tok_ipe_ler gets 403 on DELETE /pedidos/4511 (its own) and also on DELETE /pedidos/4512 (Atlas's). Someone from audit says the 403 leaks that 4512 exists. Are they right?"),
+     [(L("Sim; troque por 401 para o cliente renovar o token", "Yes; switch to 401 so the client renews the token"), False,
+       L("Renovar devolve um token com os mesmos escopos, e o app entra em laço de login, o incidente do m05a.", "Renewing returns a token with the same scopes, and the app loops through login, the m05a incident.")),
+      (L("Não: o escopo é conferido antes do objeto, e o 403 sai igual para qualquer id", "No: scope is checked before the object, and the 403 is the same for any id"), True,
+       L("Isso: até o id 9999 dá 403. A resposta não depende do objeto, então não diz nada sobre ele.", "Right: even id 9999 gives 403. The response doesn't depend on the object, so it says nothing about it.")),
+      (L("Sim; o certo é 404 para tudo, inclusive para falta de escopo", "Yes; the right answer is 404 for everything, including missing scope"), False,
+       L("O cliente perde a informação de qual escopo pedir, e o RFC 6750 define insufficient_scope num 403.", "The client loses the information about which scope to request, and RFC 6750 defines insufficient_scope in a 403."))],
+     L("Uma resposta só vaza a existência de um objeto se **muda conforme o objeto**. Conferir o escopo antes de buscar o objeto faz o 403 ser o mesmo para qualquer id. O 404 fica para quem tem o escopo e pede o que não é seu.", "A response only leaks an object's existence if it **changes depending on the object**. Checking scope before looking up the object makes the 403 identical for any id. The 404 is for those who have the scope and ask for what isn't theirs."),
+     [L("Teste mentalmente DELETE /pedidos/9999 com o mesmo token.", "Mentally try DELETE /pedidos/9999 with the same token."),
+      L("Se a resposta é igual para um id que existe e um que não existe, ela revela alguma coisa?", "If the response is the same for an id that exists and one that doesn't, does it reveal anything?")])],
+  oficina(L("Caso novo: PATCH /pedidos/{id}, para o painel corrigir a quantidade. Exige o escopo pedidos:editar (403 com insufficient_scope, como antes). Pedido de outra colônia: 404. O cliente só pode alterar qtd (inteiro positivo); qualquer outro campo no corpo (colonia, status, preco...) faz o pedido inteiro ser recusado com 422, sem gravar nada. Sucesso: 200 com o pedido.",
+       "New case: PATCH /pedidos/{id}, for the dashboard to correct the quantity. Requires the pedidos:editar scope (403 with insufficient_scope, as before). Another colony's order: 404. The client may only change qtd (positive integer); any other field in the body (colonia, status, preco...) makes the whole request be rejected with 422, writing nothing. Success: 200 with the order."),
+     _M05C_INI3, _M05C_T3, _M05C_SOL3,
+     L("Object.assign(alvo, corpo) é o mass assignment em uma linha: qualquer campo que o cliente inventar vira dado. A defesa é uma **lista do que entra**, não uma lista do que é proibido (essa sempre esquece o campo novo). Recusar com 422 em vez de ignorar em silêncio avisa o cliente de que ele tentou algo que não vale.",
+       "Object.assign(alvo, corpo) is mass assignment in one line: any field the client invents becomes data. The defence is a **list of what's allowed in**, not a list of what's forbidden (that one always misses the new field). Rejecting with 422 rather than silently ignoring tells the client it tried something that doesn't count."),
+     [L("Quais chaves do corpo o cliente tem direito de mandar?", "Which body keys is the client entitled to send?"),
+      L("const recusados = Object.keys(corpo).filter((k) => !EDITAVEIS.includes(k)); if (recusados.length) return { status: 422, ... }", "const recusados = Object.keys(corpo).filter((k) => !EDITAVEIS.includes(k)); if (recusados.length) return { status: 422, ... }")]),
+  L("Na portaria, nesta ordem: quem é (401 com desafio), se a função é sua (403 com o escopo), se o objeto é seu (404); e na escrita, só os campos da lista.", "At the gate, in this order: who you are (401 with a challenge), whether the function is yours (403 with the scope), whether the object is yours (404); and on writes, only the listed fields."),
+  [escolha(L("Um JWT tem exp = 1797851700. ctx.agora() devolve 1797851800000. O token vale?", "A JWT has exp = 1797851700. ctx.agora() returns 1797851800000. Is the token valid?"),
+     [(L("Vale: 1797851700 é menor que 1797851800000", "Yes: 1797851700 is smaller than 1797851800000"), False, L("Esse é o bug: comparou segundos com milissegundos e o token nunca vence.", "That's the bug: it compared seconds with milliseconds and the token never expires.")),
+      (L("Venceu há 100 s", "It expired 100 s ago"), True, L("Isso: 1797851700 × 1000 = 1797851700000, 100.000 ms antes de agora.", "Right: 1797851700 × 1000 = 1797851700000, 100,000 ms before now.")),
+      (L("Não dá para saber sem consultar o servidor de identidade", "You can't tell without asking the identity server"), False, L("O exp está no próprio token assinado; basta converter a unidade.", "The exp is in the signed token itself; you just convert the unit."))],
+     L("exp do JWT é em segundos (NumericDate); converta antes de comparar.", "The JWT exp is in seconds (NumericDate); convert before comparing."),
+     [L("Em que unidade está cada número?", "What unit is each number in?"), L("Multiplique o exp por 1000.", "Multiply exp by 1000.")]),
+   escolha(L("PATCH /pedidos/4511 chega com {\"qtd\": 20, \"status\": \"aprovado\"}. O que a portaria faz?", "PATCH /pedidos/4511 arrives with {\"qtd\": 20, \"status\": \"aprovado\"}. What does the gate do?"),
+     [(L("Grava qtd e ignora status em silêncio", "Saves qtd and silently ignores status"), False, L("Gravar só metade engana o cliente, que acha que o pedido foi aprovado.", "Saving only half misleads the client, who thinks the order was approved.")),
+      (L("Grava os dois, porque o token tem pedidos:editar", "Saves both, because the token has pedidos:editar")
+       , False, L("Escopo de editar não dá direito a todos os campos: status é do servidor.", "An edit scope doesn't grant every field: status belongs to the server.")),
+      (L("Recusa tudo com 422, apontando o campo status", "Rejects everything with 422, naming the status field"), True, L("Isso: nada é gravado e o cliente sabe qual campo não pode mandar.", "Right: nothing is saved and the client knows which field it can't send."))],
+     L("Campo fora da lista permitida recusa o pedido inteiro.", "A field outside the allow-list rejects the whole request."),
+     [L("status está na lista do que o cliente pode mudar?", "Is status on the list of what the client may change?"), L("Gravar metade é melhor ou pior do que recusar tudo?", "Is saving half better or worse than rejecting everything?")])],
+  resumo=L("Escrever a autenticação e a autorização por função, por objeto e por campo que o Tico deixou abertas.", "Writing the authentication and the function-, object- and field-level authorisation Tico left open."),
+  oficina=True))
+
 # ======================= Mundo 6 · Architecture =======================
 M.append(missao("m06a", 6, L("O handler que sabia demais", "The handler that knew too much"), "tico",
   L("O handler de POST /pedidos tem 340 linhas: lê o JSON, confere o estoque, calcula o desconto de parceiro, grava no jardim de fungo, manda e-mail e devolve o objeto do banco inteiro. Agora a fila de reposição precisa criar pedidos sem passar por HTTP, e o Tico copiou 200 dessas linhas para o worker. Na semana passada, GET /pedidos/4512 devolveu custo_interno e o hash de senha da operária responsável, que veio junto pelo relacionamento.",
@@ -654,3 +1386,357 @@ M.append(missao("m06b", 6, L("Testar sem a Estação Banco", "Testing without Es
      L("Transação aberta prende conexão e travas; chamada externa lenta fica fora.", "An open transaction holds a connection and locks; slow external calls stay outside."),
      [L("O que fica ocupado enquanto a transação está aberta?", "What stays occupied while the transaction is open?"), L("Pense no pool de 20 conexões.", "Think of the pool of 20 connections.")])],
   resumo=L("Os testes dependem do relógio real e de um provedor externo, e a cobrança lenta esgota o pool do banco.", "Tests depend on the real clock and an external provider, and the slow charge exhausts the database pool.")))
+
+# ---------- Oficina do mundo 6 ----------
+_REL = 1773324000000          # 2026-03-12T14:00:00.000Z: relógio fixo no passado, para Date.now() não passar
+_REL_ISO = "2026-03-12T14:00:00.000Z"
+def _d6(estoque=40, **extra):
+    return {"pedidos": {"4512": {"id": "4512", "item": "semente", "qtd": 12, "status": "aberto", "criadoEm": _REL - 10 * 60 * 1000,
+                                 "custo_interno": 3.1, "operaria_hash": "$argon2id$v=19$m=65536,t=3,p=4$c2FsdA$9f2c"}},
+            "estoque": {"semente": estoque}, **extra}
+_PROB = {"Content-Type": "application/problem+json"}
+def _conf(id="4512"):
+    return _req("POST", f"/pedidos/{id}/confirmar")
+def _fila(id="4512"):
+    return _req("POST", "/fila/confirmacoes", None, {"id": id})
+
+_M06C_INI1 = r'''// POST /pedidos/{id}/confirmar · tudo misturado no handler.
+// Pedido em ctx.dados.pedidos[id] = { id, item, qtd, status, criadoEm, custo_interno, operaria_hash }
+function tratar(pedido, ctx) {
+  const m = pedido.metodo === "POST" && pedido.caminho.match(/^\/pedidos\/(\w+)\/confirmar$/);
+  if (!m) return { status: 404, corpo: { erro: "rota desconhecida" } };
+  const p = ctx.dados.pedidos[m[1]];
+  if (!p) return { status: 404, corpo: { erro: "não achei" } };
+  if (Date.now() - p.criadoEm > 30 * 60 * 1000) return { status: 400, corpo: { erro: "expirou" } };
+  if (ctx.dados.estoque[p.item] < p.qtd) throw new Error("EstoqueInsuficiente");
+  ctx.dados.estoque[p.item] -= p.qtd;
+  p.status = "confirmado";
+  p.confirmadoEm = Date.now();
+  return { status: 200, corpo: p };
+}
+
+// TODO 1: confirmar(...) com a regra; não sabe o que é HTTP, só lança ErroDominio
+// TODO 2: um MAPA único de código de erro → { status, type, title }
+// TODO 3: devolva um DTO: id, item, qtd, status, confirmadoEm (ISO)
+class ErroDominio extends Error {
+  constructor(codigo) { super(codigo); this.codigo = codigo; }
+}
+'''
+
+_M06C_SOL1 = r'''class ErroDominio extends Error {
+  constructor(codigo) { super(codigo); this.codigo = codigo; }
+}
+const PRAZO_MS = 30 * 60 * 1000;
+
+// Regra de negócio: recebe dados e a hora, devolve o novo estado ou lança ErroDominio.
+function confirmar(p, emEstoque, agora) {
+  if (!p) throw new ErroDominio("PedidoNaoEncontrado");
+  if (p.status === "confirmado") throw new ErroDominio("PedidoJaConfirmado");
+  if (agora - p.criadoEm > PRAZO_MS) throw new ErroDominio("PedidoExpirado");
+  if (emEstoque < p.qtd) throw new ErroDominio("EstoqueInsuficiente");
+  return { pedido: { ...p, status: "confirmado", confirmadoEm: agora }, restante: emEstoque - p.qtd };
+}
+
+// Borda HTTP: o único lugar que sabe que erro vira qual status.
+const MAPA = {
+  PedidoNaoEncontrado: { status: 404, type: "/erros/pedido-nao-encontrado", title: "Pedido não encontrado" },
+  PedidoJaConfirmado: { status: 409, type: "/erros/pedido-ja-confirmado", title: "O pedido já foi confirmado" },
+  PedidoExpirado: { status: 409, type: "/erros/pedido-expirado", title: "O pedido passou de 30 minutos" },
+  EstoqueInsuficiente: { status: 409, type: "/erros/estoque-insuficiente", title: "Estoque insuficiente" },
+};
+
+function tratar(pedido, ctx) {
+  const m = pedido.metodo === "POST" && pedido.caminho.match(/^\/pedidos\/(\w+)\/confirmar$/);
+  if (!m) return { status: 404, corpo: { erro: "rota desconhecida" } };
+  const { pedidos, estoque } = ctx.dados;
+  const atual = pedidos[m[1]];
+  try {
+    const r = confirmar(atual, atual ? estoque[atual.item] ?? 0 : 0, ctx.agora());
+    pedidos[r.pedido.id] = r.pedido;
+    estoque[r.pedido.item] = r.restante;
+    return { status: 200, corpo: paraDTO(r.pedido) };
+  } catch (e) {
+    if (!(e instanceof ErroDominio)) throw e;
+    const { status, type, title } = MAPA[e.codigo];
+    return { status, cabecalhos: { "Content-Type": "application/problem+json" }, corpo: { type, title, status } };
+  }
+}
+
+function paraDTO(p) {
+  return { id: p.id, item: p.item, qtd: p.qtd, status: p.status, confirmadoEm: new Date(p.confirmadoEm).toISOString() };
+}
+'''
+
+_M06C_T1 = [
+  {"nome": L("Confirma e devolve só o DTO", "Confirms and returns only the DTO"), "relogio": _REL, "dados": _d6(), "passos": [
+    passo(_conf(), {"status": 200, "campos": {"id": "4512", "qtd": 12, "status": "confirmado", "confirmadoEm": _REL_ISO},
+                    "naoTem": ["custo_interno", "operaria_hash"], "dados": {"estoque.semente": 28, "pedidos.4512.status": "confirmado"}})]},
+  {"nome": L("Quem manda é o relógio injetado", "The injected clock is in charge"), "relogio": _REL, "dados": _d6(), "passos": [
+    passo(_conf(), {"status": 409, "cabecalhos": _PROB, "campos": {"type": "/erros/pedido-expirado", "status": 409}, "dados": {"estoque.semente": 40}}, avancar=21 * 60)]},
+  {"nome": L("Falta de estoque é 409 em problem details, não 500", "Missing stock is a 409 in problem details, not a 500"), "relogio": _REL, "dados": _d6(5), "passos": [
+    passo(_conf(), {"status": 409, "cabecalhos": _PROB, "campos": {"type": "/erros/estoque-insuficiente", "status": 409},
+                    "dados": {"estoque.semente": 5, "pedidos.4512.status": "aberto"}})]},
+  {"nome": L("Confirmar duas vezes, e um pedido que não existe", "Confirming twice, and an order that doesn't exist"), "relogio": _REL, "dados": _d6(), "passos": [
+    passo(_conf(), {"status": 200}),
+    passo(_conf(), {"status": 409, "campos": {"type": "/erros/pedido-ja-confirmado"}, "dados": {"estoque.semente": 28}}),
+    passo(_conf("9999"), {"status": 404, "cabecalhos": _PROB, "campos": {"type": "/erros/pedido-nao-encontrado"}})]},
+]
+
+_M06C_COMUM2 = r'''class ErroDominio extends Error {
+  constructor(codigo) { super(codigo); this.codigo = codigo; }
+}
+const PRAZO_MS = 30 * 60 * 1000;
+
+function confirmar(p, emEstoque, agora) {
+  if (!p) throw new ErroDominio("PedidoNaoEncontrado");
+  if (p.status === "confirmado") throw new ErroDominio("PedidoJaConfirmado");
+  if (agora - p.criadoEm > PRAZO_MS) throw new ErroDominio("PedidoExpirado");
+  if (emEstoque < p.qtd) throw new ErroDominio("EstoqueInsuficiente");
+  return { pedido: { ...p, status: "confirmado", confirmadoEm: agora }, restante: emEstoque - p.qtd };
+}
+
+// Adaptador do jardim de fungo. Se ctx.dados.foraDoAr, cada chamada estoura como um banco fora do ar.
+function repositorio(ctx) {
+  const d = ctx.dados;
+  const conferir = () => { if (d.foraDoAr) throw new Error("timeout no jardim de fungo (10.0.3.7:5432) após 3000 ms"); };
+  return {
+    buscar(id) { conferir(); return d.pedidos[id]; },
+    emEstoque(item) { conferir(); return d.estoque[item] ?? 0; },
+    salvar(p, restante) { conferir(); d.pedidos[p.id] = p; d.estoque[p.item] = restante; },
+  };
+}
+
+// Caso de uso: liga a regra ao repositório e ao relógio. Não sabe quem chamou.
+function executarConfirmacao(id, ctx) {
+  const repo = repositorio(ctx);
+  const atual = repo.buscar(id);
+  const r = confirmar(atual, atual ? repo.emEstoque(atual.item) : 0, ctx.agora());
+  repo.salvar(r.pedido, r.restante);
+  return r.pedido;
+}
+
+const MAPA_HTTP = {
+  PedidoNaoEncontrado: { status: 404, type: "/erros/pedido-nao-encontrado", title: "Pedido não encontrado" },
+  PedidoJaConfirmado: { status: 409, type: "/erros/pedido-ja-confirmado", title: "O pedido já foi confirmado" },
+  PedidoExpirado: { status: 409, type: "/erros/pedido-expirado", title: "O pedido passou de 30 minutos" },
+  EstoqueInsuficiente: { status: 409, type: "/erros/estoque-insuficiente", title: "Estoque insuficiente" },
+};
+
+function problema({ status, type, title }) {
+  return { status, cabecalhos: { "Content-Type": "application/problem+json" }, corpo: { type, title, status } };
+}
+
+function paraDTO(p) {
+  return { id: p.id, item: p.item, qtd: p.qtd, status: p.status, confirmadoEm: new Date(p.confirmadoEm).toISOString() };
+}
+'''
+
+_M06C_INI2 = r'''// Duas bordas para a mesma regra:
+//   POST /pedidos/{id}/confirmar  ← o painel (HTTP)
+//   POST /fila/confirmacoes {id}  ← a fila de reposição entrega cada mensagem aqui (push).
+//     2xx = mensagem resolvida, a fila apaga; qualquer outro status = a fila entrega de novo mais tarde.
+function tratar(pedido, ctx) {
+  if (pedido.metodo !== "POST") return { status: 404, corpo: { erro: "rota desconhecida" } };
+  const m = pedido.caminho.match(/^\/pedidos\/(\w+)\/confirmar$/);
+  if (m) {
+    try {
+      return { status: 200, corpo: paraDTO(executarConfirmacao(m[1], ctx)) };
+    } catch (e) {
+      if (e instanceof ErroDominio) return problema(MAPA_HTTP[e.codigo]);
+      return { status: 500, corpo: { erro: e.message, stack: e.stack } }; // TODO: não vaze detalhe
+    }
+  }
+  // TODO: POST /fila/confirmacoes com a MESMA regra e a tradução da fila
+  return { status: 404, corpo: { erro: "rota desconhecida" } };
+}
+''' + _M06C_COMUM2
+
+_M06C_SOL2 = r'''function tratar(pedido, ctx) {
+  if (pedido.metodo !== "POST") return { status: 404, corpo: { erro: "rota desconhecida" } };
+  const m = pedido.caminho.match(/^\/pedidos\/(\w+)\/confirmar$/);
+  if (m) return viaHttp(m[1], ctx);
+  if (pedido.caminho === "/fila/confirmacoes") return viaFila(pedido.corpo, ctx);
+  return { status: 404, corpo: { erro: "rota desconhecida" } };
+}
+
+// Borda HTTP: erro de domínio vira problem details; o resto vira 500 genérico (o detalhe vai para o log).
+function viaHttp(id, ctx) {
+  try {
+    return { status: 200, corpo: paraDTO(executarConfirmacao(id, ctx)) };
+  } catch (e) {
+    if (e instanceof ErroDominio) return problema(MAPA_HTTP[e.codigo]);
+    ctx.log("falha inesperada", e.message);
+    return problema({ status: 500, type: "about:blank", title: "Internal Server Error" });
+  }
+}
+
+// Borda da fila: erro de domínio não melhora repetindo, então descarta; falha de infraestrutura pede nova entrega.
+function viaFila(msg, ctx) {
+  try {
+    executarConfirmacao(msg.id, ctx);
+    return { status: 200, corpo: { resultado: "confirmado" } };
+  } catch (e) {
+    if (e instanceof ErroDominio) return { status: 200, corpo: { resultado: "descartado", motivo: e.codigo } };
+    ctx.log("falha inesperada", e.message);
+    return { status: 500, corpo: { resultado: "tentar de novo" } };
+  }
+}
+''' + _M06C_COMUM2
+
+_M06C_T2 = [
+  {"nome": L("A fila usa a mesma regra", "The queue uses the same rule"), "relogio": _REL, "dados": _d6(), "passos": [
+    passo(_fila(), {"status": 200, "campos": {"resultado": "confirmado"}, "dados": {"estoque.semente": 28, "pedidos.4512.status": "confirmado"}})]},
+  {"nome": L("Mesma regra, duas traduções", "Same rule, two translations"), "relogio": _REL, "dados": _d6(5), "passos": [
+    passo(_conf(), {"status": 409, "campos": {"type": "/erros/estoque-insuficiente"}}),
+    passo(_fila(), {"status": 200, "campos": {"resultado": "descartado", "motivo": "EstoqueInsuficiente"}, "dados": {"estoque.semente": 5}})]},
+  {"nome": L("Pela fila, o relógio injetado também manda", "Through the queue, the injected clock is in charge too"), "relogio": _REL, "dados": _d6(), "passos": [
+    passo(_fila(), {"status": 200, "campos": {"resultado": "descartado", "motivo": "PedidoExpirado"}, "dados": {"estoque.semente": 40}}, avancar=21 * 60)]},
+  {"nome": L("Jardim de fungo fora do ar: a fila tenta de novo", "Fungus garden down: the queue retries"), "relogio": _REL, "dados": _d6(foraDoAr=True), "passos": [
+    passo(_fila(), {"status": 500})]},
+  {"nome": L("Fora do ar no HTTP: 500 sem vazar detalhe", "Down over HTTP: a 500 without leaking details"), "relogio": _REL, "dados": _d6(foraDoAr=True), "passos": [
+    passo(_conf(), {"status": 500, "cabecalhos": _PROB, "campos": {"type": "about:blank", "title": "Internal Server Error", "status": 500},
+                    "naoTem": ["detail", "stack", "erro"]})]},
+]
+
+_M06C_INI3 = r'''// POST /pedidos/{id}/cancelamento · escreva a regra e a borda.
+// Pedido em ctx.dados.pedidos[id] = { id, item, qtd, status, confirmadoEm, custo_interno }
+function tratar(pedido, ctx) {
+  // TODO
+  return { status: 501, corpo: { erro: "não implementado" } };
+}
+
+class ErroDominio extends Error {
+  constructor(codigo) { super(codigo); this.codigo = codigo; }
+}
+
+function problema({ status, type, title }) {
+  return { status, cabecalhos: { "Content-Type": "application/problem+json" }, corpo: { type, title, status } };
+}
+'''
+
+_M06C_SOL3 = r'''const PRAZO_MS = 2 * 60 * 60 * 1000;
+
+// Regra: só pedido confirmado, e com menos de 2 h desde a confirmação.
+function cancelar(p, agora) {
+  if (!p) throw new ErroDominio("PedidoNaoEncontrado");
+  if (p.status === "faturado") throw new ErroDominio("PedidoJaFaturado");
+  if (p.status === "cancelado") throw new ErroDominio("PedidoJaCancelado");
+  if (agora - p.confirmadoEm >= PRAZO_MS) throw new ErroDominio("PrazoEncerrado");
+  return { ...p, status: "cancelado", canceladoEm: agora };
+}
+
+const MAPA = {
+  PedidoNaoEncontrado: { status: 404, type: "/erros/pedido-nao-encontrado", title: "Pedido não encontrado" },
+  PedidoJaFaturado: { status: 409, type: "/erros/pedido-ja-faturado", title: "Pedido já faturado" },
+  PedidoJaCancelado: { status: 409, type: "/erros/pedido-ja-cancelado", title: "Pedido já cancelado" },
+  PrazoEncerrado: { status: 409, type: "/erros/prazo-encerrado", title: "O prazo de cancelamento acabou" },
+};
+
+function tratar(pedido, ctx) {
+  const m = pedido.metodo === "POST" && pedido.caminho.match(/^\/pedidos\/(\w+)\/cancelamento$/);
+  if (!m) return { status: 404, corpo: { erro: "rota desconhecida" } };
+  const { pedidos, estoque } = ctx.dados;
+  try {
+    const novo = cancelar(pedidos[m[1]], ctx.agora());
+    pedidos[novo.id] = novo;
+    estoque[novo.item] = (estoque[novo.item] ?? 0) + novo.qtd;
+    return { status: 200, corpo: { id: novo.id, status: novo.status, canceladoEm: new Date(novo.canceladoEm).toISOString() } };
+  } catch (e) {
+    if (!(e instanceof ErroDominio)) throw e;
+    return problema(MAPA[e.codigo]);
+  }
+}
+
+class ErroDominio extends Error {
+  constructor(codigo) { super(codigo); this.codigo = codigo; }
+}
+
+function problema({ status, type, title }) {
+  return { status, cabecalhos: { "Content-Type": "application/problem+json" }, corpo: { type, title, status } };
+}
+'''
+
+_D6C = {"pedidos": {
+          "4512": {"id": "4512", "item": "semente", "qtd": 12, "status": "confirmado", "confirmadoEm": _REL - 3600 * 1000, "custo_interno": 3.1},
+          "4513": {"id": "4513", "item": "semente", "qtd": 8, "status": "faturado", "confirmadoEm": _REL - 1800 * 1000, "custo_interno": 2.0}},
+        "estoque": {"semente": 40}}
+def _canc(id="4512"):
+    return _req("POST", f"/pedidos/{id}/cancelamento")
+
+_M06C_T3 = [
+  {"nome": L("Cancela no prazo e devolve ao estoque", "Cancels within the window and returns stock"), "relogio": _REL, "dados": _D6C, "passos": [
+    passo(_canc(), {"status": 200, "campos": {"id": "4512", "status": "cancelado", "canceladoEm": _REL_ISO}, "naoTem": ["custo_interno"],
+                    "dados": {"estoque.semente": 52, "pedidos.4512.status": "cancelado"}})]},
+  {"nome": L("Duas horas, contadas pelo relógio injetado", "Two hours, counted by the injected clock"), "relogio": _REL, "dados": _D6C, "passos": [
+    passo(_canc(), {"status": 409, "cabecalhos": _PROB, "campos": {"type": "/erros/prazo-encerrado"}, "dados": {"estoque.semente": 40}}, avancar=3600)]},
+  {"nome": L("Pedido faturado não se cancela", "An invoiced order can't be cancelled"), "relogio": _REL, "dados": _D6C, "passos": [
+    passo(_canc("4513"), {"status": 409, "campos": {"type": "/erros/pedido-ja-faturado"}, "dados": {"estoque.semente": 40, "pedidos.4513.status": "faturado"}})]},
+  {"nome": L("Cancelar de novo não devolve o estoque duas vezes", "Cancelling again doesn't return stock twice"), "relogio": _REL, "dados": _D6C, "passos": [
+    passo(_canc(), {"status": 200}),
+    passo(_canc(), {"status": 409, "campos": {"type": "/erros/pedido-ja-cancelado"}, "dados": {"estoque.semente": 52}})]},
+  {"nome": L("Pedido que não existe", "An order that doesn't exist"), "relogio": _REL, "dados": _D6C, "passos": [
+    passo(_canc("9999"), {"status": 404, "cabecalhos": _PROB, "campos": {"type": "/erros/pedido-nao-encontrado", "status": 404}})]},
+]
+
+_MAPA6 = tabela([L("Erro de domínio", "Domain error"), L("Status", "Status"), L("type", "type")],
+  [["PedidoNaoEncontrado", "404", "/erros/pedido-nao-encontrado"],
+   ["PedidoJaConfirmado", "409", "/erros/pedido-ja-confirmado"],
+   ["PedidoExpirado", "409", "/erros/pedido-expirado"],
+   ["EstoqueInsuficiente", "409", "/erros/estoque-insuficiente"]],
+  L("O mapa da borda HTTP (problem details com Content-Type: application/problem+json)", "The HTTP edge's map (problem details with Content-Type: application/problem+json)"))
+
+M.append(missao("m06c", 6, L("Oficina: a regra que não sabe o que é HTTP", "Workshop: the rule that doesn't know what HTTP is"), "ada",
+  L("Quarta, 14h. A confirmação de pedido ainda é um handler de 60 linhas que usa Date.now(), lança Error(\"EstoqueInsuficiente\") (que vira 500) e devolve o pedido inteiro com custo_interno e o hash da operária. A fila de reposição precisa confirmar pedidos também, e o Tico já abriu o editor para copiar o handler. A Ada fecha o notebook do Tico com cuidado: \"Desta vez a regra sai do handler antes de alguém copiar. E o teste vai rodar num relógio parado em março, para ninguém depender da hora de verdade.\"",
+    "Wednesday, 14:00. Order confirmation is still a 60-line handler that uses Date.now(), throws Error(\"EstoqueInsuficiente\") (which becomes a 500) and returns the whole order with custo_interno and the worker's hash. The restocking queue needs to confirm orders too, and Tico has already opened the editor to copy the handler. Ada gently closes Tico's laptop: \"This time the rule leaves the handler before anyone copies it. And the test will run on a clock stopped in March, so nobody depends on the real time.\""),
+  L("A **regra de negócio** vira uma função que recebe dados e a hora e devolve o novo estado ou lança um **erro de domínio** (um código, como EstoqueInsuficiente, sem status HTTP). Ela não lê relógio global, não toca no banco e não monta resposta, então dá para testá-la com qualquer relógio e qualquer repositório. Cada **borda** traduz: o handler HTTP tem **um único mapa** de erro para status em problem details (RFC 9457) e devolve um **DTO**; a borda da fila traduz os mesmos erros de outro jeito (erro de domínio não melhora repetindo, então é descartado; falha de infraestrutura pede nova entrega). Erro que não é de domínio vira 500 genérico, com o detalhe só no log. Nesta oficina, o relógio do teste está parado em 12/03/2026: quem usar Date.now() reprova.",
+    "The **business rule** becomes a function that takes data and the time and returns the new state or throws a **domain error** (a code, such as EstoqueInsuficiente, with no HTTP status). It doesn't read a global clock, touch the database or build a response, so it can be tested with any clock and any repository. Each **edge** translates: the HTTP handler has **a single map** from error to status in problem details (RFC 9457) and returns a **DTO**; the queue's edge translates the same errors differently (a domain error won't improve by retrying, so it's discarded; an infrastructure failure asks for redelivery). An error that isn't a domain error becomes a generic 500, with the details only in the log. In this workshop, the test clock is stopped on 12/03/2026: anyone using Date.now() fails."),
+  [termo(L("Erro de domínio", "Domain error"), L("Um erro com nome de negócio (EstoqueInsuficiente) que a regra lança sem saber de HTTP.", "An error with a business name (EstoqueInsuficiente) that the rule throws without knowing about HTTP.")),
+   termo(L("Borda", "Edge"), L("O código que recebe o mundo de fora (rota, fila) e traduz entrada e erros para a regra e de volta.", "The code that receives the outside world (route, queue) and translates input and errors to the rule and back.")),
+   termo(L("DTO", "DTO"), L("O formato de resposta escolhido para a API, montado campo a campo a partir da entidade.", "The response shape chosen for the API, built field by field from the entity."))],
+  [oficina(L("Tire a regra do handler. Escreva confirmar(pedido, emEstoque, agora): pedido inexistente, já confirmado, com mais de 30 min desde criadoEm ou sem estoque lança ErroDominio com o código; senão devolve o pedido confirmado e o estoque restante. O handler usa ctx.agora(), grava o resultado, traduz os erros pelo mapa da tabela e devolve só id, item, qtd, status e confirmadoEm (em ISO 8601).",
+       "Take the rule out of the handler. Write confirmar(pedido, emEstoque, agora): a missing order, one already confirmed, one more than 30 min past criadoEm or without enough stock throws ErroDominio with the code; otherwise it returns the confirmed order and the remaining stock. The handler uses ctx.agora(), saves the result, translates errors through the table's map and returns only id, item, qtd, status and confirmadoEm (in ISO 8601)."),
+     _M06C_INI1, _M06C_T1, _M06C_SOL1,
+     L("Com a hora como parâmetro, a regra obedece ao relógio que quem chama escolher: o teste parado em março passa, e o de 21 min depois expira. O throw new Error virava 500 porque nenhuma borda sabia o que ele significava; um ErroDominio com código tem uma linha no mapa. E o DTO é montado campo a campo: o próximo campo interno que entrar na tabela não sai na API.",
+       "With the time as a parameter, the rule follows whatever clock the caller chooses: the test stopped in March passes, and the one 21 min later expires. The throw new Error became a 500 because no edge knew what it meant; an ErroDominio with a code has a line in the map. And the DTO is built field by field: the next internal field added to the table won't leak through the API."),
+     [L("Quais linhas do handler original dependem de HTTP, e quais são regra?", "Which lines of the original handler depend on HTTP, and which are the rule?"),
+      L("function confirmar(p, emEstoque, agora) { if (!p) throw new ErroDominio(\"PedidoNaoEncontrado\"); ... return { pedido: { ...p, status: \"confirmado\", confirmadoEm: agora }, restante: emEstoque - p.qtd }; }", "function confirmar(p, emEstoque, agora) { if (!p) throw new ErroDominio(\"PedidoNaoEncontrado\"); ... return { pedido: { ...p, status: \"confirmado\", confirmadoEm: agora }, restante: emEstoque - p.qtd }; }")],
+     contexto=_MAPA6),
+   oficina(L("A fila de reposição entrega cada mensagem em POST /fila/confirmacoes com {\"id\": ...}: 2xx resolve a mensagem, qualquer outro status faz a fila entregar de novo. Use a mesma regra (executarConfirmacao). Na fila: sucesso → 200 {resultado: \"confirmado\"}; erro de domínio → 200 {resultado: \"descartado\", motivo: <código>}; outra falha → 500. No HTTP, falha que não é de domínio vira 500 com type \"about:blank\" e title \"Internal Server Error\", sem detail, stack nem mensagem do erro.",
+       "The restocking queue delivers each message to POST /fila/confirmacoes with {\"id\": ...}: 2xx resolves the message, any other status makes the queue redeliver. Use the same rule (executarConfirmacao). On the queue: success → 200 {resultado: \"confirmado\"}; domain error → 200 {resultado: \"descartado\", motivo: <code>}; any other failure → 500. Over HTTP, a failure that isn't a domain error becomes a 500 with type \"about:blank\" and title \"Internal Server Error\", with no detail, stack or error message."),
+     _M06C_INI2, _M06C_T2, _M06C_SOL2,
+     L("A regra é a mesma; muda a tradução. EstoqueInsuficiente é 409 para o painel e \"descarte\" para a fila, porque entregar a mesma mensagem de novo não cria estoque. Já o jardim de fungo fora do ar é passageiro: a fila deve tentar de novo, então 500. Separar erro de domínio (instanceof ErroDominio) do resto é o que permite cada borda decidir certo. E o 500 do HTTP não leva o IP do banco para fora: o detalhe vai para ctx.log.",
+       "The rule is the same; the translation changes. EstoqueInsuficiente is a 409 for the dashboard and a \"discard\" for the queue, because delivering the same message again doesn't create stock. A fungus garden that's down, though, is temporary: the queue should try again, so 500. Separating domain errors (instanceof ErroDominio) from everything else is what lets each edge decide correctly. And the HTTP 500 doesn't carry the database IP outside: the details go to ctx.log."),
+     [L("Se a fila descartar a mensagem quando o banco está fora do ar, o que acontece com a reposição?", "If the queue discards the message when the database is down, what happens to the restock?"),
+      L("function viaFila(msg, ctx) { try { executarConfirmacao(msg.id, ctx); ... } catch (e) { if (e instanceof ErroDominio) return { status: 200, ... }; return { status: 500, ... }; } }", "function viaFila(msg, ctx) { try { executarConfirmacao(msg.id, ctx); ... } catch (e) { if (e instanceof ErroDominio) return { status: 200, ... }; return { status: 500, ... }; } }")]),
+   escolha(L("Alguém do time quer um teste para \"pedido com 31 min expira\". Com o seu código, qual é o teste mais direto e confiável?", "Someone on the team wants a test for \"an order 31 min old expires\". With your code, what's the most direct and reliable test?"),
+     [(L("Subir o tratar, mandar POST /pedidos/4512/confirmar e conferir o 409", "Run tratar, send POST /pedidos/4512/confirmar and check for the 409"), False,
+       L("Isso testa o mapa e a rota junto. Também vale ter, mas um 409 não diz qual regra falhou, e o teste depende do HTTP para provar uma regra que não depende.", "That tests the map and the route together. Worth having too, but a 409 doesn't say which rule failed, and the test depends on HTTP to prove a rule that doesn't.")),
+      (L("Chamar confirmar com criadoEm 31 min antes de agora e esperar PedidoExpirado", "Call confirmar with criadoEm 31 min before agora and expect PedidoExpirado"), True,
+       L("Isso: sem servidor, sem banco, sem relógio de verdade. A hora é só mais um argumento.", "Right: no server, no database, no real clock. The time is just another argument.")),
+      (L("Trocar Date.now por um mock global e chamar o handler", "Replace Date.now with a global mock and call the handler"), False,
+       L("O mock global só é preciso quando a regra lê o relógio escondido. Com a hora como parâmetro, ele é desnecessário e vaza entre testes.", "A global mock is only needed when the rule reads the clock behind your back. With the time as a parameter, it's unnecessary and leaks between tests."))],
+     L("Regra pura se testa chamando a regra: entrada, hora, e o resultado ou o erro de domínio esperado. Os testes pela rota ficam para conferir a tradução (o mapa), em menor número.", "A pure rule is tested by calling the rule: input, time, and the expected result or domain error. Tests through the route are there to check the translation (the map), and there are fewer of them."),
+     [L("Do que confirmar precisa para rodar?", "What does confirmar need in order to run?"),
+      L("Um objeto de pedido, um número de estoque e um número de milissegundos.", "An order object, a stock number and a number of milliseconds.")])],
+  oficina(L("Caso novo, com menos apoio: POST /pedidos/{id}/cancelamento. Regra: pedido inexistente → PedidoNaoEncontrado (404); faturado → PedidoJaFaturado (409); já cancelado → PedidoJaCancelado (409); 2 h ou mais desde confirmadoEm → PrazoEncerrado (409). Senão, o pedido fica cancelado com canceladoEm e a quantidade volta ao estoque. Erros em problem details com type /erros/<nome-em-kebab-case> (ex.: /erros/prazo-encerrado). Sucesso: 200 com id, status e canceladoEm (ISO), sem campos internos.",
+       "New case, with less support: POST /pedidos/{id}/cancelamento. Rule: missing order → PedidoNaoEncontrado (404); invoiced → PedidoJaFaturado (409); already cancelled → PedidoJaCancelado (409); 2 h or more since confirmadoEm → PrazoEncerrado (409). Otherwise the order becomes cancelled with canceladoEm and the quantity goes back to stock. Errors in problem details with type /erros/<kebab-case-name> (e.g. /erros/prazo-encerrado). Success: 200 with id, status and canceladoEm (ISO), with no internal fields."),
+     _M06C_INI3, _M06C_T3, _M06C_SOL3,
+     L("O mesmo desenho, do zero: cancelar(p, agora) decide e lança ErroDominio; o handler busca, grava as duas mudanças (pedido e estoque) e traduz pelo mapa. Com a hora como parâmetro, o limite de 2 h é testável no milissegundo; com Date.now(), o teste dependeria de quando a suíte roda. E a segunda tentativa de cancelar é barrada pela regra, não por sorte: o estoque não volta duas vezes.",
+       "The same design, from scratch: cancelar(p, agora) decides and throws ErroDominio; the handler looks up, saves both changes (order and stock) and translates through the map. With the time as a parameter, the 2 h limit is testable to the millisecond; with Date.now(), the test would depend on when the suite runs. And the second cancellation attempt is stopped by the rule, not by luck: stock doesn't come back twice."),
+     [L("Comece pela função da regra, sem pensar em HTTP. Que entradas ela precisa?", "Start with the rule function, without thinking about HTTP. What inputs does it need?"),
+      L("function cancelar(p, agora) { ...; if (agora - p.confirmadoEm >= 2 * 3600 * 1000) throw new ErroDominio(\"PrazoEncerrado\"); return { ...p, status: \"cancelado\", canceladoEm: agora }; }", "function cancelar(p, agora) { ...; if (agora - p.confirmadoEm >= 2 * 3600 * 1000) throw new ErroDominio(\"PrazoEncerrado\"); return { ...p, status: \"cancelado\", canceladoEm: agora }; }")]),
+  L("A regra recebe dados e a hora e lança erros de domínio; cada borda traduz num só mapa e responde com um DTO.", "The rule takes data and the time and throws domain errors; each edge translates through a single map and replies with a DTO."),
+  [escolha(L("A confirmação lança ErroDominio(\"EstoqueInsuficiente\"). Quem decide que isso vira 409?", "Confirmation throws ErroDominio(\"EstoqueInsuficiente\"). Who decides that becomes a 409?"),
+     [(L("O mapa da borda HTTP, num lugar só", "The HTTP edge's map, in a single place"), True, L("Isso: a regra só dá nome ao erro; cada borda traduz.", "Right: the rule only names the error; each edge translates.")),
+      (L("A própria regra, ao lançar o erro com status 409", "The rule itself, by throwing the error with status 409"), False, L("Aí a fila herda um status HTTP que não significa nada para ela.", "Then the queue inherits an HTTP status that means nothing to it.")),
+      (L("Cada handler, no seu try/catch", "Each handler, in its own try/catch"), False, L("É assim que o mesmo erro vira 409 numa rota e 500 na outra.", "That's how the same error becomes 409 on one route and 500 on another."))],
+     L("Erro de domínio tem nome; status é tradução da borda, feita num só mapa.", "A domain error has a name; the status is the edge's translation, done in a single map."),
+     [L("A fila entende status HTTP?", "Does the queue understand HTTP status codes?"), L("Quantos lugares deveriam saber que EstoqueInsuficiente é 409?", "How many places should know EstoqueInsuficiente is a 409?")]),
+   escolha(L("O jardim de fungo saiu do ar e a mensagem da fila falhou. O que a borda da fila responde?", "The fungus garden went down and the queue message failed. What does the queue's edge reply?"),
+     [(L("200 descartado, para a fila não acumular mensagens", "200 discarded, so the queue doesn't pile up messages"), False, L("A reposição se perde para sempre por uma falha passageira.", "The restock is lost forever over a temporary failure.")),
+      (L("409, como o painel recebe nos erros de negócio", "409, as the dashboard gets for business errors"), False, L("Não é erro de negócio, e para a fila qualquer não-2xx só quer dizer \"entregue de novo\".", "It isn't a business error, and to the queue any non-2xx just means \"redeliver\".")),
+      (L("500, para a fila entregar de novo mais tarde", "500, so the queue redelivers later"), True, L("Isso: falha de infraestrutura é passageira; repetir pode dar certo.", "Right: an infrastructure failure is temporary; retrying may succeed."))],
+     L("Erro de domínio não melhora repetindo; falha de infraestrutura pode melhorar.", "A domain error won't improve by retrying; an infrastructure failure might."),
+     [L("Repetir daqui a 1 minuto pode dar certo?", "Could retrying in a minute succeed?"), L("Compare com estoque insuficiente: repetir cria estoque?", "Compare with insufficient stock: does retrying create stock?")])],
+  resumo=L("Escrever a regra de confirmação fora do HTTP, com erros de domínio traduzidos por cada borda e respostas em DTO.", "Writing the confirmation rule outside HTTP, with domain errors translated by each edge and responses as DTOs."),
+  oficina=True))

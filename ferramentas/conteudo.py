@@ -106,6 +106,25 @@ def caso(se, resposta, ok):
     """se = {campo: valor ou [valores]}; resposta = texto (pode ser L(...)) do que o servidor devolve; ok = passou?"""
     return {"se": se, "resposta": resposta, "ok": ok}
 
+def passo(pedido, espera, avancar=None, para=True):
+    """pedido = {"metodo","rota","cabecalhos","corpo"}; espera = {"status", "cabecalhos": {nome: valor|True|False},
+    "campos": {"a.b": valor}, "tem": [...], "naoTem": [...], "dados": {"caminho": valor}}; avancar = segundos no relógio antes do pedido"""
+    d = {"pedido": pedido, "espera": espera}
+    if avancar: d["avancar"] = avancar
+    if not para: d["para"] = False
+    return d
+
+def oficina(enunciado, inicial, testes, solucao, explica, pistas, contexto=None, apoio=None, referencia=None):
+    """Oficina: a pessoa ESCREVE JavaScript. O código define function tratar(pedido, ctx) e devolve {status, cabecalhos, corpo}.
+    pedido = {metodo, caminho, consulta, cabecalhos (nomes em minúsculas), corpoCru, corpo (JSON já lido, null se vazio, undefined se inválido)}
+    ctx = {dados (estado do teste, persiste entre os passos), agora() em ms, novoId(prefixo), hmacSha256Hex(segredo, texto),
+           iguaisTempoConstante(a, b), log(...)}
+    testes = [{"nome": L(...), "dados": {...} opcional, "passos": [passo(...), ...]}]
+    O CI (testes/oficina.mjs) confere: a solução passa em tudo e o inicial não passa."""
+    assert "function tratar" in inicial and "function tratar" in solucao, enunciado
+    assert testes and all(t["passos"] for t in testes), enunciado
+    return _base("oficina", enunciado, explica, pistas, contexto, apoio=apoio, inicial=inicial, testes=testes, solucao=solucao, referencia=referencia)
+
 def numero(enunciado, resposta, explica, pistas, contexto=None, unidade=None, tolerancia=0.05, rotulo=None, dica_erro=None, apoio=None):
     return _base("numero", enunciado, explica, pistas, contexto, apoio=apoio, resposta=resposta, unidade=unidade, tolerancia=tolerancia,
                  rotulo=rotulo, dicaErro=dica_erro)
@@ -113,13 +132,14 @@ def numero(enunciado, resposta, explica, pistas, contexto=None, unidade=None, to
 def termo(t, d):
     return {"t": t, "d": d}
 
-def missao(id, mundo, titulo, quem, abertura, ideia, termos, etapas, transf, regra, revisao, resumo=None, desafio=False):
+def missao(id, mundo, titulo, quem, abertura, ideia, termos, etapas, transf, regra, revisao, resumo=None, desafio=False, oficina=False):
     assert quem in ("ada", "tico", "ruth")
     assert all(r["tipo"] == "escolha" for r in revisao) and revisao, id
     d = {"id": id, "mundo": mundo, "titulo": titulo, "quem": quem, "abertura": abertura, "ideia": ideia, "termos": termos,
          "etapas": etapas, "transf": transf, "regra": regra, "revisao": revisao}
     if resumo: d["resumo"] = resumo
     if desafio: d["desafio"] = True
+    if oficina: d["oficina"] = True
     return d
 
 # ---------- mundos e atos (a ordem e os atos vêm do GDD e de conteudo/site.json) ----------

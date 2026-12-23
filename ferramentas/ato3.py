@@ -211,6 +211,274 @@ M.append(missao("m07b", 7, L("A chave que expirou e o balde que transbordou", "T
      L("429 (RFC 6585) com `Retry-After`.", "429 (RFC 6585) with `Retry-After`."), [L("Qual status fala de pedidos demais?", "Which status is about too many requests?"), L("E qual cabeçalho diz quando voltar?", "And which header says when to come back?")])],
   resumo=L("Uma chave expirou e derrubou o banco, e um limitador global castigou todos os clientes por causa de um.", "A key expired and brought the database down, and a global limiter punished every client for one.")))
 
+# ---------- m07c · Oficina (a pessoa escreve o código do portão) ----------
+import hashlib as _hashlib, hmac as _hmac, json as _json
+
+def _hmac_hex(segredo, texto):
+    """o mesmo que ctx.hmacSha256Hex no motor da oficina"""
+    return _hmac.new(segredo.encode(), texto.encode(), _hashlib.sha256).hexdigest()
+
+def _etag(obj):
+    """ETag forte do catálogo: 16 hex do HMAC "etag" sobre JSON.stringify(obj)"""
+    return '"' + _hmac_hex("etag", _json.dumps(obj, separators=(",", ":"), ensure_ascii=False))[:16] + '"'
+
+def _get(rota, cabecalhos=None):
+    return {"metodo": "GET", "rota": rota, **({"cabecalhos": cabecalhos} if cabecalhos else {})}
+
+_CAT41 = {"versao": 41, "itens": [{"id": "semente", "preco": 12}, {"id": "folha", "preco": 3}]}
+_CAT42 = {"versao": 42, "itens": [{"id": "semente", "preco": 15}, {"id": "folha", "preco": 3}]}
+_CONTAS = {"bia": {"nome": "Bia", "saldo": 318}, "caio": {"nome": "Caio", "saldo": 75}}
+_D7 = {"catalogo": _CAT41, "contas": _CONTAS}
+_E41, _E42 = _etag(_CAT41), _etag(_CAT42)
+
+_M07C_ETAG_INICIAL = r"""function tratar(pedido, ctx) {
+  // Hoje: tudo com cache público de 5 minutos (o deploy de segunda) e sem ETag.
+  const cabecalhos = { "Cache-Control": "public, max-age=300" };
+  if (pedido.metodo === "GET" && pedido.caminho === "/catalogo") {
+    // TODO: ETag forte calculada do conteúdo; 304 quando If-None-Match bater
+    return { status: 200, cabecalhos, corpo: ctx.dados.catalogo };
+  }
+  if (pedido.metodo === "GET" && pedido.caminho === "/conta") {
+    const usuario = (pedido.cabecalhos.authorization || "").replace(/^Bearer /, "");
+    return { status: 200, cabecalhos, corpo: ctx.dados.contas[usuario] };
+  }
+  return { status: 404 };
+}
+"""
+
+_M07C_ETAG_SOLUCAO = r"""function etagDe(texto, ctx) {
+  return '"' + ctx.hmacSha256Hex("etag", texto).slice(0, 16) + '"';
+}
+
+function tratar(pedido, ctx) {
+  if (pedido.metodo === "GET" && pedido.caminho === "/catalogo") {
+    const etag = etagDe(JSON.stringify(ctx.dados.catalogo), ctx);
+    const cabecalhos = { "Cache-Control": "public, max-age=60", ETag: etag };
+    // If-None-Match: lista separada por vírgula, ou *; comparação fraca (ignora W/)
+    const pedidas = (pedido.cabecalhos["if-none-match"] || "")
+      .split(",").map((e) => e.trim().replace(/^W\//, "")).filter(Boolean);
+    if (pedidas.includes("*") || pedidas.includes(etag)) {
+      return { status: 304, cabecalhos };
+    }
+    return { status: 200, cabecalhos: { ...cabecalhos, "Content-Type": "application/json" }, corpo: ctx.dados.catalogo };
+  }
+  if (pedido.metodo === "GET" && pedido.caminho === "/conta") {
+    const usuario = (pedido.cabecalhos.authorization || "").replace(/^Bearer /, "");
+    const conta = ctx.dados.contas[usuario];
+    if (!conta) return { status: 401, cabecalhos: { "Cache-Control": "no-store", "WWW-Authenticate": "Bearer" } };
+    return { status: 200, cabecalhos: { "Cache-Control": "no-store" }, corpo: conta };
+  }
+  return { status: 404 };
+}
+"""
+
+def _chave(k):
+    return {"metodo": "GET", "rota": "/catalogo", "cabecalhos": {"X-API-Key": k}}
+
+_OK = {"status": 200}
+def _r429(s):
+    return {"status": 429, "cabecalhos": {"Retry-After": str(s)}}
+
+_M07C_BALDE_INICIAL = r"""const LIMITE_GLOBAL = 5; // pedidos por segundo, somando TODOS os clientes
+
+function tratar(pedido, ctx) {
+  const segundo = Math.floor(ctx.agora() / 1000);
+  const janela = (ctx.dados.janela ??= { segundo, usados: 0 });
+  if (janela.segundo !== segundo) { janela.segundo = segundo; janela.usados = 0; }
+  // TODO: um balde por X-API-Key (capacidade 5, reposição 0,5 ficha/s), 429 com Retry-After
+  if (janela.usados >= LIMITE_GLOBAL) return { status: 503, corpo: { erro: "portão ocupado" } };
+  janela.usados++;
+  return { status: 200, corpo: { ok: true } };
+}
+"""
+
+_M07C_BALDE_SOLUCAO = r"""const CAPACIDADE = 5;   // a rajada
+const REPOSICAO = 0.5;  // fichas por segundo (30 por minuto)
+
+function tratar(pedido, ctx) {
+  const chave = pedido.cabecalhos["x-api-key"];
+  if (!chave) return { status: 401, corpo: { title: "Falta X-API-Key", status: 401 } };
+
+  const baldes = (ctx.dados.baldes ??= {});
+  const agora = ctx.agora();
+  const balde = baldes[chave] ?? { fichas: CAPACIDADE, ultimo: agora };
+  // reposição preguiçosa: o que pingou desde a última conta, sem passar da capacidade
+  balde.fichas = Math.min(CAPACIDADE, balde.fichas + ((agora - balde.ultimo) / 1000) * REPOSICAO);
+  balde.ultimo = agora;
+  baldes[chave] = balde;
+
+  if (balde.fichas >= 1) {
+    balde.fichas -= 1;
+    return { status: 200, corpo: { ok: true } };
+  }
+  const espera = Math.ceil((1 - balde.fichas) / REPOSICAO); // segundos inteiros até a próxima ficha
+  return {
+    status: 429,
+    cabecalhos: { "Retry-After": String(espera), "Content-Type": "application/problem+json" },
+    corpo: { type: "about:blank", title: "Too Many Requests", status: 429, detail: `Tente de novo em ${espera} s.` },
+  };
+}
+"""
+
+_D7T = {"banco": {"semente": {"preco": 12}, "folha": {"preco": 3}}, "cache": {}, "leiturasBanco": 0}
+
+_M07C_TRANSF_INICIAL = r"""function lerBanco(ctx, id) {
+  ctx.dados.leiturasBanco++; // cada chamada é uma consulta ao jardim de fungo
+  return ctx.dados.banco[id];
+}
+
+function tratar(pedido, ctx) {
+  const id = pedido.caminho.split("/")[2];
+  if (pedido.metodo === "GET") {
+    if (ctx.dados.cache[id]) return { status: 200, cabecalhos: { "X-Cache": "HIT" }, corpo: ctx.dados.cache[id] };
+    const valor = lerBanco(ctx, id);
+    ctx.dados.cache[id] = valor; // TODO: validade de 30 s
+    return { status: 200, cabecalhos: { "X-Cache": "MISS" }, corpo: valor };
+  }
+  if (pedido.metodo === "PUT") {
+    ctx.dados.banco[id] = { preco: pedido.corpo.preco };
+    // TODO: e a cópia no cache?
+    return { status: 204 };
+  }
+  return { status: 405 };
+}
+"""
+
+_M07C_TRANSF_SOLUCAO = r"""const TTL_MS = 30 * 1000;
+
+function lerBanco(ctx, id) {
+  ctx.dados.leiturasBanco++;
+  return ctx.dados.banco[id];
+}
+
+function tratar(pedido, ctx) {
+  const id = pedido.caminho.split("/")[2];
+  if (pedido.metodo === "GET") {
+    const guardado = ctx.dados.cache[id];
+    if (guardado && guardado.expiraEm > ctx.agora()) {
+      return { status: 200, cabecalhos: { "X-Cache": "HIT" }, corpo: guardado.valor };
+    }
+    const valor = lerBanco(ctx, id);
+    if (!valor) return { status: 404 };
+    ctx.dados.cache[id] = { valor, expiraEm: ctx.agora() + TTL_MS };
+    return { status: 200, cabecalhos: { "X-Cache": "MISS" }, corpo: valor };
+  }
+  if (pedido.metodo === "PUT") {
+    ctx.dados.banco[id] = { preco: pedido.corpo.preco }; // grava primeiro...
+    delete ctx.dados.cache[id];                         // ...depois apaga só esta chave
+    return { status: 204 };
+  }
+  return { status: 405, cabecalhos: { Allow: "GET, PUT" } };
+}
+"""
+
+def _preco(id):
+    return _get(f"/precos/{id}")
+
+def _put_preco(id, preco):
+    return {"metodo": "PUT", "rota": f"/precos/{id}", "corpo": {"preco": preco}}
+
+def _hit(preco):
+    return {"status": 200, "cabecalhos": {"X-Cache": "HIT"}, "campos": {"preco": preco}}
+
+def _miss(preco):
+    return {"status": 200, "cabecalhos": {"X-Cache": "MISS"}, "campos": {"preco": preco}}
+
+M.append(missao("m07c", 7, L("A oficina do portão", "The gate workshop"), "ruth",
+  L("Quarta, 08:30. Os incidentes da semana viraram post-mortem, e a Dona Ruth não quer mais configuração solta: \"Quem entende de cache e de limite escreve o código.\" Ela entrega três tarefas para o portão. O catálogo, revalidado 12.000 vezes por minuto e sem mudança em 95% delas, precisa responder 304 de verdade. `GET /conta` não pode cair em cache nenhum. E o limitador global, que devolvia 503 aos 41 clientes, dá lugar a um balde por chave de API. Os testes dela rodam com relógio simulado: nada de `setTimeout`.",
+    "Wednesday, 08:30. The week's incidents have become a post-mortem, and Dona Ruth wants no more loose configuration: \"Whoever understands caching and limits writes the code.\" She hands over three tasks for the gate. The catalogue, revalidated 12,000 times a minute and unchanged 95% of the time, must really reply 304. `GET /conta` must not land in any cache. And the global limiter, which returned 503 to all 41 clients, gives way to one bucket per API key. Her tests run on a simulated clock: no `setTimeout`."),
+  L("Um **ETag forte** identifica os bytes exatos de uma representação. Calcule-o a partir do conteúdo (um hash), e não de um contador ou da hora, para que todas as réplicas cheguem ao mesmo valor. Em `If-None-Match` o cliente pode mandar uma lista ou `*`, e a comparação é **fraca** (RFC 9110): `W/\"abc\"` casa com `\"abc\"`. O 304 vai **sem corpo**, mas repete `ETag` e `Cache-Control`, que renovam a cópia guardada. Um token bucket não precisa de timer: guarde as fichas e o instante da última conta e, a cada pedido, reponha `segundos decorridos × taxa`, com teto na capacidade (**reposição preguiçosa**). Pedido recusado não gasta ficha, e o `Retry-After` é o tempo até a próxima ficha inteira, em segundos inteiros, arredondado para cima.",
+    "A **strong ETag** identifies the exact bytes of a representation. Compute it from the content (a hash), not from a counter or the time, so every replica arrives at the same value. In `If-None-Match` the client may send a list or `*`, and the comparison is **weak** (RFC 9110): `W/\"abc\"` matches `\"abc\"`. The 304 goes **without a body**, but repeats `ETag` and `Cache-Control`, which refresh the stored copy. A token bucket needs no timer: store the tokens and the moment of the last calculation and, on each request, add `seconds elapsed × rate`, capped at the capacity (**lazy refill**). A rejected request spends no token, and `Retry-After` is the time until the next whole token, in whole seconds, rounded up."),
+  [termo(L("ETag forte e fraca", "Strong and weak ETag"), L("A forte (`\"abc\"`) promete bytes idênticos; a fraca (`W/\"abc\"`) promete só conteúdo equivalente.", "A strong one (`\"abc\"`) promises identical bytes; a weak one (`W/\"abc\"`) promises only equivalent content.")),
+   termo(L("Pedido condicional", "Conditional request"), L("Pedido com `If-None-Match` (ou `If-Match`): a origem decide a resposta comparando a ETag que o cliente tem com a atual.", "A request with `If-None-Match` (or `If-Match`): the origin decides the response by comparing the client's ETag with the current one.")),
+   termo(L("Reposição preguiçosa", "Lazy refill"), L("O balde não enche sozinho: as fichas são recalculadas na hora do pedido, pelo tempo que passou desde a última conta.", "The bucket doesn't fill by itself: tokens are recalculated when a request arrives, from the time elapsed since the last calculation."))],
+  [oficina(L("Escreva o portão do catálogo e da conta. `GET /catalogo` devolve `ctx.dados.catalogo` com `Cache-Control: public, max-age=60` e um **ETag forte** calculado assim: `'\"' + ctx.hmacSha256Hex(\"etag\", JSON.stringify(ctx.dados.catalogo)).slice(0, 16) + '\"'` (o motor não tem SHA-256 puro; o HMAC com a chave fixa `\"etag\"` faz o papel do hash). Se `If-None-Match` casar (lista separada por vírgula, `*`, comparação fraca), responda **304 sem corpo**, com `ETag` e `Cache-Control`. `GET /conta` lê o usuário de `Authorization: Bearer <nome>`, devolve `ctx.dados.contas[nome]` e nunca vai para cache: `Cache-Control: no-store`.",
+            "Write the gate for the catalogue and the account. `GET /catalogo` returns `ctx.dados.catalogo` with `Cache-Control: public, max-age=60` and a **strong ETag** computed like this: `'\"' + ctx.hmacSha256Hex(\"etag\", JSON.stringify(ctx.dados.catalogo)).slice(0, 16) + '\"'` (the engine has no plain SHA-256; the HMAC with the fixed key `\"etag\"` stands in for the hash). If `If-None-Match` matches (comma-separated list, `*`, weak comparison), reply **304 with no body**, with `ETag` and `Cache-Control`. `GET /conta` reads the user from `Authorization: Bearer <name>`, returns `ctx.dados.contas[name]` and never goes into a cache: `Cache-Control: no-store`."),
+     _M07C_ETAG_INICIAL,
+     [{"nome": L("Primeira visita: 200, ETag forte e cache público de 60 s", "First visit: 200, strong ETag and 60 s public cache"), "dados": _D7,
+       "passos": [passo(_get("/catalogo"), {"status": 200, "cabecalhos": {"Cache-Control": "public, max-age=60", "ETag": _E41}, "campos": {"versao": 41}})]},
+      {"nome": L("Revalidação sem mudança: 304 sem corpo", "Revalidation with no change: 304 with no body"), "dados": _D7,
+       "passos": [passo(_get("/catalogo", {"If-None-Match": _E41}), {"status": 304, "cabecalhos": {"ETag": _E41, "Cache-Control": "public, max-age=60"}, "naoTem": ["versao", "itens"]})]},
+      {"nome": L("O preço mudou: a ETag antiga leva ao corpo novo", "The price changed: the old ETag gets the new body"), "dados": {"catalogo": _CAT42, "contas": _CONTAS},
+       "passos": [passo(_get("/catalogo", {"If-None-Match": _E41}), {"status": 200, "cabecalhos": {"ETag": _E42}, "campos": {"versao": 42, "itens.0.preco": 15}})]},
+      {"nome": L("If-None-Match com lista e ETag fraca", "If-None-Match with a list and a weak ETag"), "dados": _D7,
+       "passos": [passo(_get("/catalogo", {"If-None-Match": '"v40-velha", W/' + _E41}), {"status": 304, "naoTem": ["versao"]})]},
+      {"nome": L("Conta pessoal: no-store e o dado da própria pessoa", "Personal account: no-store and the person's own data"), "dados": _D7,
+       "passos": [passo(_get("/conta", {"Authorization": "Bearer bia"}), {"status": 200, "cabecalhos": {"Cache-Control": "no-store"}, "campos": {"nome": "Bia"}}),
+                  passo(_get("/conta", {"Authorization": "Bearer caio"}), {"status": 200, "cabecalhos": {"Cache-Control": "no-store"}, "campos": {"nome": "Caio", "saldo": 75}})]}],
+     _M07C_ETAG_SOLUCAO,
+     L("A ETag sai do **conteúdo**: duas réplicas com o mesmo catálogo dão o mesmo valor, e qualquer mudança de preço gera outro. O `If-None-Match` é uma lista com comparação fraca, então `W/` é descartado antes de comparar; `*` casa com qualquer versão. O 304 repete `ETag` e `Cache-Control` para o cache renovar a validade da cópia que já tem, e não leva corpo: é aí que os 4.560 MB por minuto viram 228. Na conta, `no-store` e nada de `public`: foi assim que a Bia apareceu para o Caio.",
+       "The ETag comes from the **content**: two replicas with the same catalogue give the same value, and any price change produces another. `If-None-Match` is a list with weak comparison, so `W/` is dropped before comparing; `*` matches any version. The 304 repeats `ETag` and `Cache-Control` so the cache can renew the copy it already has, and carries no body: that's where 4,560 MB a minute becomes 228. On the account, `no-store` and no `public`: that's how Bia showed up for Caio."),
+     [L("Onde você calcula a ETag, e o que acontece com ela quando um preço muda?", "Where do you compute the ETag, and what happens to it when a price changes?"),
+      L("Separe `If-None-Match` por vírgula, tire espaços e o prefixo `W/` de cada item, e procure a ETag atual (ou `*`) na lista.", "Split `If-None-Match` on commas, trim each item and strip the `W/` prefix, then look for the current ETag (or `*`) in the list.")],
+     contexto=troca(L("Revalidação que a CDN Cobertura faz a cada minuto", "Revalidation the Cobertura CDN does every minute"),
+       "GET /catalogo\nIf-None-Match: " + _E41 + "\n\nHTTP/1.1 304 Not Modified\nETag: " + _E41 + "\nCache-Control: public, max-age=60")),
+   escolha(L("Com o 304 funcionando, a Ada liga gzip na origem. O catálogo sai cru (380 KB) ou comprimido (60 KB), com `Vary: Accept-Encoding` e **a mesma** ETag forte nas duas versões. A Dona Ruth reprova o deploy. Por quê?",
+             "With the 304 working, Ada turns on gzip at the origin. The catalogue goes out plain (380 KB) or compressed (60 KB), with `Vary: Accept-Encoding` and **the same** strong ETag on both. Dona Ruth rejects the deploy. Why?"),
+     [(L("Está certo assim: o JSON é o mesmo, e a ETag forte identifica o conteúdo, não os bytes", "It's fine: the JSON is the same, and a strong ETag identifies content, not bytes"), False,
+       L("É o engano comum. A ETag forte promete bytes idênticos da representação, e gzip muda os bytes.", "That's the common mistake. A strong ETag promises identical bytes of the representation, and gzip changes the bytes.")),
+      (L("Com gzip, a ETag forte precisa mudar por codificação, ou virar fraca", "With gzip, the strong ETag must differ per coding, or become weak"), True,
+       L("Isso: `\"9c1e…-gzip\"` para a comprimida, ou `W/\"9c1e…\"` nas duas.", "Right: `\"9c1e…-gzip\"` for the compressed one, or `W/\"9c1e…\"` on both.")),
+      (L("ETag não combina com `Content-Encoding`; com gzip, use só `Last-Modified`", "ETag doesn't go with `Content-Encoding`; with gzip, use only `Last-Modified`"), False,
+       L("ETag funciona com qualquer codificação; `Last-Modified` tem resolução de 1 s e é mais fraco.", "ETag works with any coding; `Last-Modified` has 1 s resolution and is weaker."))],
+     L("Pela RFC 9110, a codificação de conteúdo faz parte da representação: a versão gzip e a crua são representações diferentes, e uma ETag forte igual nas duas mente. Isso quebra pedidos de faixa (`Range` com `If-Range`), que podem juntar pedaços de bytes de uma com a outra. Servidores conhecidos resolvem dos dois jeitos: o Apache acrescenta `-gzip` à ETag, e o nginx enfraquece a ETag (`W/`) quando comprime na hora.",
+       "Under RFC 9110, the content coding is part of the representation: the gzip version and the plain one are different representations, and an identical strong ETag on both is a lie. It breaks range requests (`Range` with `If-Range`), which can splice byte chunks from one onto the other. Well-known servers solve it both ways: Apache appends `-gzip` to the ETag, and nginx weakens the ETag (`W/`) when it compresses on the fly."),
+     [L("O que exatamente uma ETag forte promete sobre a resposta?", "What exactly does a strong ETag promise about the response?"),
+      L("380 KB crus e 60 KB comprimidos são os mesmos bytes?", "Are 380 KB plain and 60 KB compressed the same bytes?")]),
+   oficina(L("Agora o limitador. Troque o limite global por um **token bucket por `X-API-Key`**: capacidade **5** e reposição **0,5 ficha por segundo**, guardado em `ctx.dados.baldes`. Sem a chave, 401. Use `ctx.agora()` (ms) e a reposição preguiçosa; o balde de uma chave nova começa cheio. Com ficha: 200. Sem ficha: **429** com `Retry-After` em segundos inteiros até a próxima ficha (arredonde para cima), e o pedido recusado **não** gasta ficha.",
+            "Now the limiter. Replace the global limit with a **token bucket per `X-API-Key`**: capacity **5** and refill **0.5 tokens per second**, kept in `ctx.dados.baldes`. With no key, 401. Use `ctx.agora()` (ms) and lazy refill; a new key's bucket starts full. With a token: 200. With no token: **429** with `Retry-After` in whole seconds until the next token (round up), and a rejected request does **not** spend a token."),
+     _M07C_BALDE_INICIAL,
+     [{"nome": L("Rajada de 5 passa; a 6ª recebe 429 com Retry-After: 2", "A burst of 5 passes; the 6th gets 429 with Retry-After: 2"),
+       "passos": [passo(_chave("leste"), _OK) for _ in range(5)] + [passo(_chave("leste"), {**_r429(2), "campos": {"status": 429}})]},
+      {"nome": L("O script de uma colônia não castiga as outras", "One colony's script doesn't punish the others"),
+       "passos": [passo(_chave("vizinha"), _OK) for _ in range(5)] + [passo(_chave("vizinha"), _r429(2)), passo(_chave("leste"), _OK), passo(_chave("norte"), _OK)]},
+      {"nome": L("Reposição contínua pelo relógio, e Retry-After do que falta", "Continuous refill by the clock, and Retry-After for what's missing"),
+       "passos": [passo(_chave("leste"), _OK) for _ in range(5)] + [passo(_chave("leste"), _r429(1), avancar=1.5),
+                  passo(_chave("leste"), _OK, avancar=2.5), passo(_chave("leste"), _OK), passo(_chave("leste"), _r429(2))]},
+      {"nome": L("Pedido recusado não gasta ficha", "A rejected request spends no token"),
+       "passos": [passo(_chave("leste"), _OK) for _ in range(5)] + [passo(_chave("leste"), _r429(2)) for _ in range(3)] + [passo(_chave("leste"), _OK, avancar=2)]},
+      {"nome": L("Depois de muito tempo parado, o balde não passa de 5", "After a long idle spell, the bucket holds no more than 5"),
+       "passos": [passo(_chave("leste"), _OK) for _ in range(5)] + [passo(_chave("leste"), _OK, avancar=100)] + [passo(_chave("leste"), _OK) for _ in range(4)] + [passo(_chave("leste"), _r429(2))]}],
+     _M07C_BALDE_SOLUCAO,
+     L("Cada chave tem o seu balde, então o script da colônia vizinha esvazia só o dele. As fichas são recalculadas a cada pedido: `min(5, fichas + segundos × 0,5)`. Depois de 1,5 s, o balde vazio tem 0,75 ficha: falta 0,25, que leva 0,5 s, e `Retry-After` vira **1** (o cabeçalho só aceita inteiros, e arredondar para baixo daria 0, convidando o cliente a voltar cedo demais). Se o 429 gastasse ficha, o saldo ficaria negativo e um cliente que insiste nunca mais sairia do castigo. O `min` com a capacidade é o que impede uma madrugada parada de virar uma rajada de 50.",
+       "Each key has its own bucket, so the neighbouring colony's script only empties its own. Tokens are recalculated on each request: `min(5, tokens + seconds × 0.5)`. After 1.5 s, the empty bucket has 0.75 tokens: 0.25 is missing, which takes 0.5 s, and `Retry-After` becomes **1** (the header only takes whole numbers, and rounding down would give 0, inviting the client back too soon). If a 429 spent a token, the balance would go negative and a client that keeps trying would never get out. The `min` with the capacity is what stops a quiet night from turning into a burst of 50."),
+     [L("O que você precisa guardar por chave para saber quantas fichas ela tem agora, sem timer?", "What do you need to store per key to know how many tokens it has now, with no timer?"),
+      L("`fichas = Math.min(5, fichas + (agora - ultimo) / 1000 * 0.5)`; se `fichas >= 1`, gaste uma; senão, `Math.ceil((1 - fichas) / 0.5)`.", "`fichas = Math.min(5, fichas + (agora - ultimo) / 1000 * 0.5)`; if `fichas >= 1`, spend one; otherwise `Math.ceil((1 - fichas) / 0.5)`.")],
+     contexto=troca(L("O que a colônia vizinha deve ver", "What the neighbouring colony should see"),
+       "GET /catalogo\nX-API-Key: vizinha\n\nHTTP/1.1 429 Too Many Requests\nRetry-After: 2\nContent-Type: application/problem+json\n\n{\"title\":\"Too Many Requests\",\"status\":429}"))],
+  oficina(L("Caso novo: o preço por produto. `GET /precos/<id>` usa **cache-aside** em `ctx.dados.cache`, com validade de **30 s** (`ctx.agora()`), e responde `X-Cache: HIT` ou `MISS`. Toda ida ao banco passa por `lerBanco` (o teste conta). `PUT /precos/<id>` grava no banco, apaga **só a chave daquele produto** e responde 204. Produto que não existe: 404.",
+          "New case: price per product. `GET /precos/<id>` uses **cache-aside** in `ctx.dados.cache`, valid for **30 s** (`ctx.agora()`), and replies `X-Cache: HIT` or `MISS`. Every trip to the database goes through `lerBanco` (the test counts them). `PUT /precos/<id>` writes to the database, deletes **only that product's key** and replies 204. A product that doesn't exist: 404."),
+    _M07C_TRANSF_INICIAL,
+    [{"nome": L("A segunda leitura vem do cache", "The second read comes from the cache"), "dados": _D7T,
+      "passos": [passo(_preco("semente"), _miss(12)), passo(_preco("semente"), {**_hit(12), "dados": {"leiturasBanco": 1}})]},
+     {"nome": L("Mudou o preço: a próxima leitura já vê o novo", "Price changed: the next read sees the new one"), "dados": _D7T,
+      "passos": [passo(_preco("semente"), _miss(12)), passo(_put_preco("semente", 15), {"status": 204}), passo(_preco("semente"), _miss(15))]},
+     {"nome": L("Validade de 30 s", "30 s lifetime"), "dados": _D7T,
+      "passos": [passo(_preco("semente"), _miss(12)), passo(_preco("semente"), _hit(12), avancar=29),
+                 passo(_preco("semente"), {**_miss(12), "dados": {"leiturasBanco": 2}}, avancar=2)]},
+     {"nome": L("Mudar a folha não derruba o cache da semente", "Changing the leaf doesn't wipe the seed's cache"), "dados": _D7T,
+      "passos": [passo(_preco("semente"), _miss(12)), passo(_put_preco("folha", 4), {"status": 204}), passo(_preco("semente"), _hit(12)), passo(_preco("folha"), _miss(4))]}],
+    _M07C_TRANSF_SOLUCAO,
+    L("Na leitura: cache válido serve; vencido ou ausente vai ao banco e grava com `expiraEm = agora + 30 s`. Na escrita: banco primeiro, depois `delete` da chave daquele produto. Apagar antes de gravar deixaria uma leitura no meio repor o preço velho; limpar o cache inteiro a cada PUT jogaria 2.000 leituras por segundo no banco por causa de um produto. Em produção, a chave quente ainda pede proteção contra estouro (um só recarrega, ou servir o velho enquanto recarrega).",
+      "On read: a valid cache entry is served; expired or missing goes to the database and is stored with `expiraEm = now + 30 s`. On write: database first, then `delete` that product's key. Deleting before writing would let a read in between put the old price back; clearing the whole cache on every PUT would throw 2,000 reads a second at the database because of one product. In production, the hot key still needs stampede protection (a single reloader, or serving the stale value while reloading)."),
+    [L("O que precisa ficar guardado junto com o valor para você saber se ele ainda vale?", "What has to be stored alongside the value so you know whether it's still valid?"),
+     L("`ctx.dados.cache[id] = { valor, expiraEm: ctx.agora() + 30000 }`; no PUT, `delete ctx.dados.cache[id]` depois de gravar.", "`ctx.dados.cache[id] = { valor, expiraEm: ctx.agora() + 30000 }`; on PUT, `delete ctx.dados.cache[id]` after writing.")]),
+  L("ETag do conteúdo e 304 sem corpo para o que é público, `no-store` para o que é pessoal, e um balde **por chave** que se repõe pelo relógio.", "ETag from the content and a bodyless 304 for what's public, `no-store` for what's personal, and a bucket **per key** that refills by the clock."),
+  [escolha(L("O cliente manda `If-None-Match: W/\"7a1f\"` e a ETag atual é `\"7a1f\"`. O que o portão responde?", "The client sends `If-None-Match: W/\"7a1f\"` and the current ETag is `\"7a1f\"`. What does the gate reply?"),
+     [(L("200 com o corpo, porque fraca não casa com forte", "200 with the body, because weak doesn't match strong"), False, L("Em `If-None-Match` a comparação é fraca: o `W/` é ignorado.", "In `If-None-Match` the comparison is weak: the `W/` is ignored.")),
+      (L("304 sem corpo", "304 with no body"), True, L("Isso: comparação fraca, mesma etiqueta.", "Right: weak comparison, same tag.")),
+      (L("412 Precondition Failed", "412 Precondition Failed"), False, L("412 é para `If-Match` que falha numa escrita, não para revalidação.", "412 is for a failed `If-Match` on a write, not for revalidation."))],
+     L("`If-None-Match` usa comparação fraca: casou, 304.", "`If-None-Match` uses weak comparison: a match means 304."),
+     [L("Que tipo de comparação o `If-None-Match` usa?", "What kind of comparison does `If-None-Match` use?"), L("Tirando o `W/`, as etiquetas são iguais?", "Dropping the `W/`, are the tags equal?")]),
+   escolha(L("Balde vazio, reposição 0,5 ficha/s, e 1,5 s se passaram. Qual `Retry-After`?", "Empty bucket, refill 0.5 tokens/s, and 1.5 s have passed. Which `Retry-After`?"),
+     [(L("0, porque falta menos de 1 s", "0, because less than 1 s is missing"), False, L("Arredondar para baixo manda o cliente voltar antes da ficha existir.", "Rounding down sends the client back before the token exists.")),
+      (L("2, o tempo de uma ficha inteira", "2, the time for one whole token"), False, L("Ignora os 0,75 que já pingaram.", "It ignores the 0.75 that has already trickled in.")),
+      (L("1", "1"), True, L("Isso: faltam 0,25 ficha = 0,5 s, arredondado para cima.", "Right: 0.25 tokens missing = 0.5 s, rounded up."))],
+     L("Fichas = 0,75; falta 0,25; 0,25 ÷ 0,5 = 0,5 s → **1**.", "Tokens = 0.75; 0.25 missing; 0.25 ÷ 0.5 = 0.5 s → **1**."),
+     [L("Quantas fichas pingaram em 1,5 s?", "How many tokens trickled in over 1.5 s?"), L("Quanto falta para 1, e em quanto tempo isso pinga?", "How much is missing to reach 1, and how long does that take?")])],
+  resumo=L("O portão precisa de 304 de verdade no catálogo, nenhum cache na conta e um limite por cliente, escritos em código.", "The gate needs a real 304 on the catalogue, no caching on the account and a per-client limit, written in code."),
+  oficina=True))
+
 # ======================= Mundo 8 · Async =======================
 M.append(missao("m08a", 8, L("O relatório que chegou três vezes", "The report that arrived three times"), "ruth",
   L("Gerar o relatório de estoque leva uns 4 minutos (p99: 6 min). Antes, `POST /relatorios/estoque` esperava o PDF ficar pronto, o gateway cortava em 30 s com 504 e o cliente repetia. A equipe passou o trabalho para a fila de tarefas. Agora, às 03:10, a colônia Leste recebeu **três** e-mails com o mesmo relatório, e o log mostra o job j-881 em três workers diferentes. A fila usa tempo de visibilidade de 30 s, o padrão.",
@@ -402,6 +670,273 @@ M.append(missao("m08b", 8, L("A fila que não esvazia", "The queue that won't dr
       (L("Fazer a primeira espera ser mais longa", "Making the first wait longer"), False, L("O jitter sorteia, não alonga.", "Jitter randomises, it doesn't lengthen."))],
      L("Jitter quebra o sincronismo.", "Jitter breaks synchrony."), [L("O que acontece se todos esperam o mesmo tempo?", "What happens if everyone waits the same time?"), L("Voltam todos juntos.", "They all come back together.")])],
   resumo=L("Repetições em laço derrubaram o parceiro duas vezes, um erro permanente foi repetido 1.900 vezes e eventos sumiram entre o banco e a fila.", "Looping retries brought the partner down twice, a permanent error was retried 1,900 times and events vanished between the database and the queue.")))
+
+# ---------- m08c · Oficina (a pessoa escreve a API assíncrona, o worker e a política) ----------
+def _post(rota, corpo):
+    return {"metodo": "POST", "rota": rota, "corpo": corpo}
+
+_M08C_202_INICIAL = r"""function gerarPdf(colonia) {
+  // na vida real leva uns 4 minutos (p99: 6 min)
+  return `relatorio-${colonia}.pdf`;
+}
+
+function tratar(pedido, ctx) {
+  if (pedido.metodo === "POST" && pedido.caminho === "/relatorios/estoque") {
+    // O gateway corta em 30 s: isto vira 504, e o cliente repete.
+    const pdf = gerarPdf(pedido.corpo.colonia);
+    return { status: 200, corpo: { pdf } };
+  }
+  // TODO: GET /jobs/<id>
+  return { status: 404 };
+}
+"""
+
+_M08C_202_SOLUCAO = r"""function tratar(pedido, ctx) {
+  if (pedido.metodo === "POST" && pedido.caminho === "/relatorios/estoque") {
+    const colonia = pedido.corpo && pedido.corpo.colonia;
+    if (!colonia) {
+      return { status: 400, cabecalhos: { "Content-Type": "application/problem+json" },
+               corpo: { title: "Informe a colônia", status: 400 } };
+    }
+    const id = ctx.novoId("job");
+    ctx.dados.jobs[id] = { status: "na_fila", colonia, criadoEm: ctx.agora() };
+    ctx.dados.fila.push(id);
+    return { status: 202, cabecalhos: { Location: `/jobs/${id}` }, corpo: { id, status: "na_fila" } };
+  }
+  const m = pedido.caminho.match(/^\/jobs\/([^/]+)$/);
+  if (pedido.metodo === "GET" && m) {
+    const job = ctx.dados.jobs[m[1]];
+    if (!job) return { status: 404 };
+    return { status: 200, corpo: { id: m[1], status: job.status } };
+  }
+  return { status: 404 };
+}
+"""
+
+_D8W = {"jobs": {"j-881": {"status": "na_fila", "colonia": "leste"}, "j-882": {"status": "na_fila", "colonia": "sul"}}, "emails": []}
+
+def _msg(mensagem, job):
+    return _post("/interno/worker", {"mensagem": mensagem, "job": job})
+
+_ACK = {"status": 200, "campos": {"ack": True}}
+
+_M08C_WORKER_INICIAL = r"""function enviarEmail(ctx, colonia, job) {
+  ctx.dados.emails.push({ para: colonia, job });
+}
+
+function tratar(pedido, ctx) {
+  const { job: id } = pedido.corpo;
+  const job = ctx.dados.jobs[id];
+  job.pdf = `relatorio-${id}.pdf`; // os 4 minutos de trabalho
+  enviarEmail(ctx, job.colonia, id);
+  job.status = "concluido";
+  return { status: 200, corpo: { ack: true } };
+}
+"""
+
+_M08C_WORKER_SOLUCAO = r"""function enviarEmail(ctx, colonia, job) {
+  ctx.dados.emails.push({ para: colonia, job });
+}
+
+function tratar(pedido, ctx) {
+  const { job: id } = pedido.corpo;
+  const job = ctx.dados.jobs[id];
+  if (!job) {
+    ctx.log("job desconhecido", id);
+    return { status: 200, corpo: { ack: true, efeito: "nenhum" } }; // confirmar para não girar para sempre
+  }
+  if (job.status === "concluido") {
+    return { status: 200, corpo: { ack: true, efeito: "já feito" } }; // repetição: confirma sem efeito
+  }
+  job.pdf = `relatorio-${id}.pdf`;
+  enviarEmail(ctx, job.colonia, id);
+  job.status = "concluido";
+  return { status: 200, corpo: { ack: true, efeito: "enviado" } };
+}
+"""
+
+def _falha(tentativa, status, retry_after=None):
+    c = {"tentativa": tentativa, "status": status}
+    if retry_after is not None: c["retryAfter"] = retry_after
+    return _post("/interno/politica", c)
+
+def _repetir(s):
+    return {"status": 200, "campos": {"acao": "repetir", "atrasoS": s}}
+
+_DLQ = {"status": 200, "campos": {"acao": "dead_letter"}}
+
+_M08C_POLITICA_INICIAL = r"""function tratar(pedido, ctx) {
+  const { tentativa, status, retryAfter } = pedido.corpo;
+  // Hoje: repete tudo, na hora, para sempre.
+  return { status: 200, corpo: { acao: "repetir", atrasoS: 0 } };
+}
+"""
+
+_M08C_POLITICA_SOLUCAO = r"""const BASE_S = 2;
+const TETO_S = 30;
+const MAX_TENTATIVAS = 8; // contando a primeira
+const TRANSITORIOS = new Set([0, 408, 429, 500, 502, 503, 504]); // 0 = timeout ou conexão caiu
+
+function tratar(pedido, ctx) {
+  const { tentativa, status, retryAfter } = pedido.corpo;
+  if (!TRANSITORIOS.has(status)) {
+    return { status: 200, corpo: { acao: "dead_letter", motivo: "erro permanente" } };
+  }
+  if (tentativa >= MAX_TENTATIVAS) {
+    return { status: 200, corpo: { acao: "dead_letter", motivo: "tentativas esgotadas" } };
+  }
+  let atrasoS = Math.min(TETO_S, BASE_S * 2 ** (tentativa - 1));
+  if (status === 429 && retryAfter) atrasoS = Math.max(atrasoS, retryAfter); // nunca antes do que o parceiro pediu
+  return { status: 200, corpo: { acao: "repetir", atrasoS } };
+}
+"""
+
+_D8T = {"jobs": {"job_6": {"status": "na_fila"}, "job_7": {"status": "processando"},
+                 "job_8": {"status": "concluido", "resultado": "/relatorios/rel_8.pdf"},
+                 "job_9": {"status": "falhou", "erro": "colônia sem estoque cadastrado"}}}
+
+_M08C_TRANSF_INICIAL = r"""function tratar(pedido, ctx) {
+  const id = pedido.caminho.split("/")[2];
+  const job = ctx.dados.jobs[id];
+  // TODO: 303 quando concluído, Retry-After enquanto anda, DELETE só antes de começar
+  return { status: 200, corpo: { id, status: job.status } };
+}
+"""
+
+_M08C_TRANSF_SOLUCAO = r"""const EM_ANDAMENTO = new Set(["na_fila", "processando"]);
+
+function tratar(pedido, ctx) {
+  const m = pedido.caminho.match(/^\/jobs\/([^/]+)$/);
+  const job = m && ctx.dados.jobs[m[1]];
+  if (!job) return { status: 404 };
+  const id = m[1];
+
+  if (pedido.metodo === "GET") {
+    if (job.status === "concluido") return { status: 303, cabecalhos: { Location: job.resultado } };
+    if (EM_ANDAMENTO.has(job.status)) {
+      return { status: 200, cabecalhos: { "Retry-After": "5" }, corpo: { id, status: job.status } };
+    }
+    return { status: 200, corpo: { id, status: job.status, ...(job.erro ? { erro: job.erro } : {}) } };
+  }
+
+  if (pedido.metodo === "DELETE") {
+    if (job.status !== "na_fila") {
+      return { status: 409, cabecalhos: { "Content-Type": "application/problem+json" },
+               corpo: { title: `O job está ${job.status} e não pode ser cancelado`, status: 409 } };
+    }
+    job.status = "cancelado"; // o worker confere o status antes de começar
+    return { status: 200, corpo: { id, status: "cancelado" } };
+  }
+  return { status: 405, cabecalhos: { Allow: "GET, DELETE" } };
+}
+"""
+
+M.append(missao("m08c", 8, L("O pull request do Tico", "Tico's pull request"), "tico",
+  L("Sexta, 10:00. Depois do relatório triplicado e da fila que não esvaziava, o Tico reescreveu tudo num fim de semana e abriu o pull request #212. A Ada devolveu com três comentários: \"O POST ainda segura a conexão por 4 minutos. O worker manda outro e-mail se a mensagem voltar. E a política repete o 422 do cartão vencido, na hora, para sempre.\" O PR só entra quando os testes de comportamento passarem, e o Tico pediu ajuda.",
+    "Friday, 10:00. After the triplicated report and the queue that wouldn't drain, Tico rewrote everything over a weekend and opened pull request #212. Ada sent it back with three comments: \"The POST still holds the connection for 4 minutes. The worker sends another email if the message comes back. And the policy retries the expired-card 422, immediately, forever.\" The PR only goes in once the behaviour tests pass, and Tico has asked for help."),
+  L("A API que aceita trabalho demorado faz três coisas e para: **valida**, **grava** o job e o põe na fila, e responde **202** com `Location` apontando para o recurso de status. O worker recebe cada mensagem **pelo menos uma vez**, então a proteção contra repetição mora no **efeito**: antes de mandar o e-mail, ele confere se aquele job já foi feito, pela **chave de negócio** (o id do job), e não pelo id da mensagem, que muda quando alguém reenfileira. Repetição também precisa ser confirmada (ack), senão a mensagem volta de novo. A política de nova tentativa é uma **função pura**: dado o número da tentativa e o erro, decide entre repetir, com quanto de espera, e mandar para a dead letter. Pura quer dizer que dá para testar sem fila, sem relógio e sem rede; o jitter entra depois, sobre o valor que ela calcula.",
+    "An API that accepts long-running work does three things and stops: it **validates**, **records** the job and queues it, and replies **202** with `Location` pointing to the status resource. The worker receives each message **at least once**, so protection against repeats lives in the **effect**: before sending the email, it checks whether that job is already done, by the **business key** (the job id), not by the message id, which changes when someone re-enqueues. A repeat must still be acknowledged, or the message comes back yet again. The retry policy is a **pure function**: given the attempt number and the error, it decides between retrying, with how long a wait, and sending to the dead letter queue. Pure means it can be tested with no queue, no clock and no network; jitter is applied afterwards, on top of the value it computes."),
+  [termo(L("Recurso de status", "Status resource"), L("URL própria do job (`/jobs/job_1`), devolvida no `Location` do 202, que o cliente consulta até o fim.", "The job's own URL (`/jobs/job_1`), returned in the 202's `Location`, which the client polls until it's done.")),
+   termo(L("Chave de negócio", "Business key"), L("O identificador do efeito (o job, o pedido), que não muda entre reentregas, ao contrário do id da mensagem.", "The identifier of the effect (the job, the order), which doesn't change between redeliveries, unlike the message id.")),
+   termo(L("Teto do backoff", "Backoff cap"), L("Limite máximo da espera entre tentativas, para o backoff exponencial não chegar a horas.", "The maximum wait between attempts, so exponential backoff doesn't stretch to hours."))],
+  [oficina(L("Escreva a entrada. `POST /relatorios/estoque` com `{\"colonia\": \"leste\"}` cria um id com `ctx.novoId(\"job\")`, grava `ctx.dados.jobs[id] = {status: \"na_fila\", colonia}`, põe o id em `ctx.dados.fila` e responde **202** com `Location: /jobs/<id>` e corpo `{id, status}`. Sem colônia (ou com JSON inválido): 400 e nada na fila. `GET /jobs/<id>` devolve 200 com `{id, status}`, ou 404 se o job não existe.",
+            "Write the entry point. `POST /relatorios/estoque` with `{\"colonia\": \"leste\"}` creates an id with `ctx.novoId(\"job\")`, records `ctx.dados.jobs[id] = {status: \"na_fila\", colonia}`, pushes the id onto `ctx.dados.fila` and replies **202** with `Location: /jobs/<id>` and body `{id, status}`. With no colony (or invalid JSON): 400 and nothing queued. `GET /jobs/<id>` returns 200 with `{id, status}`, or 404 if the job doesn't exist."),
+     _M08C_202_INICIAL,
+     [{"nome": L("Pedido aceito: 202 com Location", "Request accepted: 202 with Location"), "dados": {"jobs": {}, "fila": []},
+       "passos": [passo(_post("/relatorios/estoque", {"colonia": "leste"}), {"status": 202, "cabecalhos": {"Location": "/jobs/job_1"}, "campos": {"id": "job_1", "status": "na_fila"}})]},
+      {"nome": L("O job fica gravado e na fila", "The job is recorded and queued"), "dados": {"jobs": {}, "fila": []},
+       "passos": [passo(_post("/relatorios/estoque", {"colonia": "leste"}), {"status": 202, "dados": {"jobs.job_1.status": "na_fila", "jobs.job_1.colonia": "leste", "fila": ["job_1"]}})]},
+      {"nome": L("O status pode ser consultado; job inexistente é 404", "The status can be polled; a missing job is 404"), "dados": {"jobs": {}, "fila": []},
+       "passos": [passo(_post("/relatorios/estoque", {"colonia": "leste"}), {"status": 202}),
+                  passo(_get("/jobs/job_1"), {"status": 200, "campos": {"id": "job_1", "status": "na_fila"}}),
+                  passo(_get("/jobs/job_9"), {"status": 404})]},
+      {"nome": L("Sem colônia ou JSON quebrado: 400 e nada na fila", "No colony or broken JSON: 400 and nothing queued"), "dados": {"jobs": {}, "fila": []},
+       "passos": [passo(_post("/relatorios/estoque", {}), {"status": 400, "dados": {"fila": []}}),
+                  passo(_post("/relatorios/estoque", "{\"colonia\": "), {"status": 400, "dados": {"fila": [], "jobs": {}}})]}],
+     _M08C_202_SOLUCAO,
+     L("O POST agora leva milissegundos: valida, grava, enfileira e devolve **202** com `Location`. O cliente não espera o PDF; consulta `/jobs/job_1` no ritmo que quiser, e o gateway nunca mais corta em 30 s. Validar **antes** de gravar evita que um corpo quebrado vire um job que só vai falhar no worker, 4 minutos e três tentativas depois. Note que `pedido.corpo` é `undefined` quando o JSON é inválido: `pedido.corpo.colonia` quebraria com 500.",
+       "The POST now takes milliseconds: it validates, records, queues and returns **202** with `Location`. The client doesn't wait for the PDF; it polls `/jobs/job_1` at whatever pace it likes, and the gateway never cuts it off at 30 s again. Validating **before** recording stops a broken body from becoming a job that only fails in the worker, 4 minutes and three attempts later. Note that `pedido.corpo` is `undefined` when the JSON is invalid: `pedido.corpo.colonia` would crash with a 500."),
+     [L("O que o POST precisa devolver para o cliente saber onde acompanhar o job?", "What must the POST return so the client knows where to follow the job?"),
+      L("`const id = ctx.novoId(\"job\")`, depois `return { status: 202, cabecalhos: { Location: \"/jobs/\" + id }, corpo: { id, status: \"na_fila\" } }`.", "`const id = ctx.novoId(\"job\")`, then `return { status: 202, cabecalhos: { Location: \"/jobs/\" + id }, corpo: { id, status: \"na_fila\" } }`.")],
+     contexto=troca(L("O que a colônia Leste deve receber", "What the Leste colony should get"),
+       "POST /relatorios/estoque\n{\"colonia\":\"leste\"}\n\nHTTP/1.1 202 Accepted\nLocation: /jobs/job_1\n\n{\"id\":\"job_1\",\"status\":\"na_fila\"}")),
+   oficina(L("Agora o worker. A fila chama `POST /interno/worker` com `{mensagem, job}`. Gere o PDF, mande o e-mail com `enviarEmail` e marque o job como `concluido`. A fila entrega **pelo menos uma vez**, e às vezes alguém reenfileira o mesmo job com outro id de mensagem: o e-mail não pode sair duas vezes. Responda sempre 200 com `{ack: true}`, inclusive na repetição, para a mensagem sair da fila.",
+            "Now the worker. The queue calls `POST /interno/worker` with `{mensagem, job}`. Generate the PDF, send the email with `enviarEmail` and mark the job `concluido`. The queue delivers **at least once**, and sometimes someone re-enqueues the same job under another message id: the email must not go out twice. Always reply 200 with `{ack: true}`, including on a repeat, so the message leaves the queue."),
+     _M08C_WORKER_INICIAL,
+     [{"nome": L("Primeira entrega: processa e confirma", "First delivery: processes and acknowledges"), "dados": _D8W,
+       "passos": [passo(_msg("msg_1", "j-881"), {**_ACK, "dados": {"emails.length": 1, "jobs.j-881.status": "concluido"}})]},
+      {"nome": L("A visibilidade venceu e a mensagem voltou duas vezes: um e-mail só", "Visibility expired and the message came back twice: one email only"), "dados": _D8W,
+       "passos": [passo(_msg("msg_1", "j-881"), _ACK), passo(_msg("msg_1", "j-881"), _ACK), passo(_msg("msg_1", "j-881"), {**_ACK, "dados": {"emails.length": 1}})]},
+      {"nome": L("Mesmo job reenfileirado com outro id de mensagem: um e-mail só", "Same job re-enqueued under another message id: one email only"), "dados": _D8W,
+       "passos": [passo(_msg("msg_1", "j-881"), _ACK), passo(_msg("msg_7", "j-881"), {**_ACK, "dados": {"emails.length": 1}})]},
+      {"nome": L("Dois jobs diferentes: dois e-mails", "Two different jobs: two emails"), "dados": _D8W,
+       "passos": [passo(_msg("msg_1", "j-881"), _ACK), passo(_msg("msg_2", "j-882"), {**_ACK, "dados": {"emails.length": 2, "emails.1.para": "sul"}})]}],
+     _M08C_WORKER_SOLUCAO,
+     L("A pergunta certa é \"este **job** já foi feito?\", e não \"esta **mensagem** já chegou?\". O id da mensagem protege da reentrega pela visibilidade, mas não do job reenfileirado à mão ou publicado duas vezes pelo produtor. Na repetição, o worker confirma com `ack` sem efeito; se respondesse erro, a mensagem voltaria de novo e de novo. Aqui tudo roda num passo só; na vida real, marcar o job e registrar o envio têm de ir juntos (na mesma transação, ou com uma chave de idempotência no provedor de e-mail), senão uma queda entre os dois manda o e-mail de novo.",
+       "The right question is \"has this **job** been done?\", not \"has this **message** arrived?\". The message id protects against redelivery via visibility, but not against a job re-enqueued by hand or published twice by the producer. On a repeat, the worker acknowledges with `ack` and no effect; if it replied with an error, the message would come back again and again. Here it all runs in a single step; in real life, marking the job and recording the send must go together (in the same transaction, or with an idempotency key at the email provider), or a crash between the two sends the email again."),
+     [L("Qual informação é igual em todas as entregas do mesmo trabalho, mesmo com id de mensagem diferente?", "Which piece of information is the same in every delivery of the same work, even with a different message id?"),
+      L("`if (job.status === \"concluido\") return { status: 200, corpo: { ack: true } };` antes de mandar o e-mail.", "`if (job.status === \"concluido\") return { status: 200, corpo: { ack: true } };` before sending the email.")]),
+   numero(L("A política nova da Ada: base 2 s, dobrando a cada falha, **teto de 30 s**, no máximo **8 tentativas** contando a primeira, sem jitter. Para uma mensagem que falha com 503 em todas, quantos segundos de espera se passam entre a primeira tentativa e a ida para a dead letter?",
+            "Ada's new policy: base 2 s, doubling on each failure, **30 s cap**, at most **8 attempts** counting the first, no jitter. For a message that fails with a 503 every time, how many seconds of waiting pass between the first attempt and it going to the dead letter queue?"),
+     120, L("Há espera depois das falhas 1 a 7 (depois da 8ª, vai para a dead letter): 2, 4, 8, 16, e então 32 e 64 batem no teto e viram 30, 30, 30. Soma: 2 + 4 + 8 + 16 + 30 + 30 + 30 = **120 s**. Sem o teto seriam 254 s, e com 12 tentativas, mais de 2 horas.",
+       "There's a wait after failures 1 to 7 (after the 8th, it goes to the dead letter queue): 2, 4, 8, 16, then 32 and 64 hit the cap and become 30, 30, 30. Sum: 2 + 4 + 8 + 16 + 30 + 30 + 30 = **120 s**. Without the cap it would be 254 s, and with 12 attempts, over 2 hours."),
+     [L("Com 8 tentativas, quantas esperas existem entre elas?", "With 8 attempts, how many waits are there between them?"),
+      L("Sete esperas: 2, 4, 8, 16, e as três seguintes já passam de 30.", "Seven waits: 2, 4, 8, 16, and the next three already exceed 30.")], unidade="s", tolerancia=0.01,
+     dica_erro=L("Confira o teto: nenhuma espera passa de 30 s, e são 7 esperas, não 8.", "Check the cap: no wait exceeds 30 s, and there are 7 waits, not 8.")),
+   oficina(L("Escreva essa política. O worker chama `POST /interno/politica` com `{tentativa, status, retryAfter?}`: `tentativa` é o número da tentativa que acabou de falhar (1 = a primeira), `status` é o que a Estação Sul devolveu (0 = timeout ou conexão caiu). Responda 200 com `{acao: \"repetir\", atrasoS}` ou `{acao: \"dead_letter\"}`. Transitórios: 0, 408, 429, 500, 502, 503, 504; qualquer outro é permanente e vai **direto** para a dead letter. Atraso: `min(30, 2 × 2^(tentativa − 1))`; na 8ª falha, dead letter. Num 429, nunca espere menos que o `retryAfter`.",
+            "Write that policy. The worker calls `POST /interno/politica` with `{tentativa, status, retryAfter?}`: `tentativa` is the number of the attempt that just failed (1 = the first), `status` is what Estação Sul returned (0 = timeout or dropped connection). Reply 200 with `{acao: \"repetir\", atrasoS}` or `{acao: \"dead_letter\"}`. Transient: 0, 408, 429, 500, 502, 503, 504; anything else is permanent and goes **straight** to the dead letter queue. Delay: `min(30, 2 × 2^(tentativa − 1))`; on the 8th failure, dead letter. On a 429, never wait less than `retryAfter`."),
+     _M08C_POLITICA_INICIAL,
+     [{"nome": L("Erro transitório: a espera dobra a cada falha", "Transient error: the wait doubles with each failure"),
+       "passos": [passo(_falha(1, 503), _repetir(2)), passo(_falha(2, 0), _repetir(4)), passo(_falha(3, 504), _repetir(8))]},
+      {"nome": L("O teto segura a espera em 30 s", "The cap holds the wait at 30 s"),
+       "passos": [passo(_falha(5, 502), _repetir(30)), passo(_falha(7, 500), _repetir(30))]},
+      {"nome": L("Erro permanente não se repete (o cartão vencido do #77120)", "A permanent error isn't retried (#77120's expired card)"),
+       "passos": [passo(_falha(1, 422), _DLQ), passo(_falha(1, 400), _DLQ), passo(_falha(2, 404), _DLQ)]},
+      {"nome": L("Depois da 8ª falha, dead letter", "After the 8th failure, dead letter"),
+       "passos": [passo(_falha(7, 503), _repetir(30)), passo(_falha(8, 503), _DLQ)]},
+      {"nome": L("429 respeita o Retry-After do parceiro", "429 honours the partner's Retry-After"),
+       "passos": [passo(_falha(1, 429, 20), _repetir(20)), passo(_falha(6, 429, 5), _repetir(30))]}],
+     _M08C_POLITICA_SOLUCAO,
+     L("Primeiro a natureza do erro: 422 não melhora com o tempo, então vai direto para a dead letter, e o #77120 para de ser tentado 1.900 vezes. Depois o limite de tentativas, e só então a espera: `min(30, 2 × 2^(n−1))`. No 429, o `max` entre o backoff e o `Retry-After` respeita o parceiro sem encurtar o seu próprio intervalo. Por ser uma função pura, ela se testa em milissegundos; em produção, o jitter total sorteia entre 0 e esse valor para os 10.000 jobs não voltarem juntos.",
+       "First the nature of the error: a 422 won't improve with time, so it goes straight to the dead letter queue, and #77120 stops being tried 1,900 times. Then the attempt limit, and only then the wait: `min(30, 2 × 2^(n−1))`. On a 429, the `max` of the backoff and `Retry-After` respects the partner without shortening your own interval. Being a pure function, it tests in milliseconds; in production, full jitter draws between 0 and that value so the 10,000 jobs don't come back together."),
+     [L("Em que ordem você decide: tipo de erro, número de tentativas ou tamanho da espera?", "In what order do you decide: error type, attempt count or wait length?"),
+      L("`if (!TRANSITORIOS.has(status)) return dead_letter; if (tentativa >= 8) return dead_letter; let atrasoS = Math.min(30, 2 * 2 ** (tentativa - 1));`", "`if (!TRANSITORIOS.has(status)) return dead_letter; if (tentativa >= 8) return dead_letter; let atrasoS = Math.min(30, 2 * 2 ** (tentativa - 1));`")])],
+  oficina(L("Caso novo: a colônia Leste quer acompanhar e cancelar. `GET /jobs/<id>`: `na_fila` ou `processando` → 200 com `{id, status}` e `Retry-After: 5`; `concluido` → **303 See Other** com `Location` igual a `job.resultado`; `falhou` → 200 com `{id, status, erro}` e sem `Retry-After`. `DELETE /jobs/<id>`: só cancela o que está `na_fila` (vira `cancelado`, 200); o que já começou ou terminou leva 409. Job inexistente: 404.",
+          "New case: the Leste colony wants to follow and cancel. `GET /jobs/<id>`: `na_fila` or `processando` → 200 with `{id, status}` and `Retry-After: 5`; `concluido` → **303 See Other** with `Location` set to `job.resultado`; `falhou` → 200 with `{id, status, erro}` and no `Retry-After`. `DELETE /jobs/<id>`: only cancels what is `na_fila` (it becomes `cancelado`, 200); anything already started or finished gets 409. A missing job: 404."),
+    _M08C_TRANSF_INICIAL,
+    [{"nome": L("Em andamento: 200 com Retry-After", "In progress: 200 with Retry-After"), "dados": _D8T,
+      "passos": [passo(_get("/jobs/job_7"), {"status": 200, "cabecalhos": {"Retry-After": "5"}, "campos": {"status": "processando"}}),
+                 passo(_get("/jobs/job_6"), {"status": 200, "cabecalhos": {"Retry-After": "5"}, "campos": {"status": "na_fila"}})]},
+     {"nome": L("Concluído: 303 para o resultado", "Done: 303 to the result"), "dados": _D8T,
+      "passos": [passo(_get("/jobs/job_8"), {"status": 303, "cabecalhos": {"Location": "/relatorios/rel_8.pdf", "Retry-After": False}})]},
+     {"nome": L("Falhou: diz o porquê e não manda voltar", "Failed: says why and doesn't ask the client back"), "dados": _D8T,
+      "passos": [passo(_get("/jobs/job_9"), {"status": 200, "cabecalhos": {"Retry-After": False}, "campos": {"status": "falhou", "erro": "colônia sem estoque cadastrado"}})]},
+     {"nome": L("Cancelar só o que não começou", "Cancel only what hasn't started"), "dados": _D8T,
+      "passos": [passo({"metodo": "DELETE", "rota": "/jobs/job_7"}, {"status": 409, "dados": {"jobs.job_7.status": "processando"}}),
+                 passo({"metodo": "DELETE", "rota": "/jobs/job_6"}, {"status": 200, "campos": {"status": "cancelado"}}),
+                 passo(_get("/jobs/job_6"), {"status": 200, "cabecalhos": {"Retry-After": False}, "campos": {"status": "cancelado"}})]},
+     {"nome": L("Job que não existe: 404, sem quebrar", "A job that doesn't exist: 404, without crashing"), "dados": _D8T,
+      "passos": [passo(_get("/jobs/job_99"), {"status": 404}), passo({"metodo": "DELETE", "rota": "/jobs/job_99"}, {"status": 404})]}],
+    _M08C_TRANSF_SOLUCAO,
+    L("O recurso de status é o contrato do assíncrono. Enquanto anda, 200 com `Retry-After` diz ao cliente quando perguntar de novo, em vez de martelar a API. Concluído, **303 See Other** manda o cliente buscar o resultado com GET em outra URL. Estados finais (`falhou`, `cancelado`) não levam `Retry-After`, porque não há o que esperar. Cancelar um job que já está processando pediria parar um worker no meio, então a resposta honesta é 409; o cancelado continua visível, e o worker confere o status antes de começar.",
+      "The status resource is the asynchronous contract. While it runs, 200 with `Retry-After` tells the client when to ask again, instead of hammering the API. Once done, **303 See Other** sends the client to fetch the result with a GET at another URL. Final states (`falhou`, `cancelado`) carry no `Retry-After`, since there's nothing to wait for. Cancelling a job that's already processing would mean stopping a worker midway, so the honest answer is 409; the cancelled job stays visible, and the worker checks the status before starting."),
+    [L("Quais estados ainda vão mudar, e quais são finais?", "Which states will still change, and which are final?"),
+     L("`concluido` → `{ status: 303, cabecalhos: { Location: job.resultado } }`; `Retry-After` só para `na_fila` e `processando`.", "`concluido` → `{ status: 303, cabecalhos: { Location: job.resultado } }`; `Retry-After` only for `na_fila` and `processando`.")]),
+  L("Aceite com **202 e Location**, proteja o **efeito** pela chave de negócio e decida a nova tentativa numa função pura: permanente vai direto para a dead letter.", "Accept with **202 and Location**, protect the **effect** by its business key and decide retries in a pure function: permanent errors go straight to the dead letter queue."),
+  [escolha(L("A mesma mensagem do job j-881 chega pela segunda vez, e o job já está `concluido`. O que o worker faz?", "The same message for job j-881 arrives a second time, and the job is already `concluido`. What does the worker do?"),
+     [(L("Responde erro, para a fila saber que é repetida", "Replies with an error, so the queue knows it's a repeat"), False, L("Erro faz a mensagem voltar, e ela gira até a dead letter.", "An error makes the message return, and it cycles until the dead letter queue.")),
+      (L("Processa de novo; e-mail duplicado é inofensivo", "Processes it again; a duplicate email is harmless"), False, L("Foi exatamente o incidente da colônia Leste.", "That was exactly the Leste colony's incident.")),
+      (L("Confirma (ack) sem refazer o efeito", "Acknowledges (ack) without redoing the effect"), True, L("Isso: a mensagem sai da fila e nada se repete.", "Right: the message leaves the queue and nothing repeats."))],
+     L("Repetição: ack sem efeito.", "Repeat: ack with no effect."),
+     [L("O que acontece com uma mensagem que não recebe ack?", "What happens to a message that gets no ack?"), L("O efeito já aconteceu?", "Has the effect already happened?")]),
+   escolha(L("A Estação Sul devolve 422 (cartão vencido) na primeira tentativa. O que a política faz?", "Estação Sul returns 422 (expired card) on the first attempt. What does the policy do?"),
+     [(L("Manda direto para a dead letter", "Sends it straight to the dead letter queue"), True, L("Isso: erro permanente não melhora com espera.", "Right: a permanent error doesn't improve with waiting.")),
+      (L("Repete com backoff até a 8ª tentativa", "Retries with backoff until the 8th attempt"), False, L("Gasta 7 tentativas num resultado que nunca muda.", "It wastes 7 attempts on a result that never changes.")),
+      (L("Repete uma vez, para garantir", "Retries once, just in case"), False, L("O cartão continua vencido um segundo depois.", "The card is still expired a second later."))],
+     L("422 é permanente: dead letter na hora.", "422 is permanent: dead letter right away."),
+     [L("Esperar muda um cartão vencido?", "Does waiting change an expired card?"), L("Transitório ou permanente?", "Transient or permanent?")])],
+  resumo=L("O PR do Tico precisa aceitar com 202, não repetir o e-mail e parar de repetir erro permanente, e os testes conferem pelo comportamento.", "Tico's PR must accept with a 202, not repeat the email and stop retrying permanent errors, and the tests check the behaviour."),
+  oficina=True))
 
 # ======================= Mundo 9 · Events =======================
 M.append(missao("m09a", 9, L("A assinatura que não confere", "The signature that doesn't match"), "tico",
@@ -610,3 +1145,233 @@ M.append(missao("m09b", 9, L("O evento que chegou antes da causa", "The event th
       (L("Ignorar e responder 200", "Ignore it and reply 200"), True, L("Isso: é velho, e o emissor não precisa repetir.", "Right: it's old, and the sender needn't retry."))],
      L("Versão menor: ignore com 200.", "Lower version: ignore with a 200."), [L("Qual é mais nova, 4 ou 6?", "Which is newer, 4 or 6?"), L("E o que um erro faria o emissor fazer?", "And what would an error make the sender do?")])],
   resumo=L("Um evento atrasado fez um pedido voltar no tempo, e uma reentrega baixou o estoque duas vezes.", "A delayed event made an order go back in time, and a redelivery lowered stock twice.")))
+
+# ---------- m09c · Oficina (a pessoa escreve o receptor de webhooks) ----------
+_AGORA_S = 1797850800  # o relógio da oficina começa aqui (ctx.agora() / 1000)
+_NOVO, _ANTIGO = "whsec_novo_7f3a", "whsec_antigo_19c2"
+
+def _ribeira(corpo, segredo=_NOVO, t=_AGORA_S, t_assinado=None, cabecalho=None):
+    """POST assinado como a Ribeira assina: HMAC-SHA256 de t + "." + corpo cru"""
+    if cabecalho is None:
+        ts = t if t_assinado is None else t_assinado
+        cabecalho = f"t={t},v1={_hmac_hex(segredo, f'{ts}.{corpo}')}"
+    cab = {"Ribeira-Assinatura": cabecalho} if cabecalho else {}
+    return {"metodo": "POST", "rota": "/webhooks/ribeira", "cabecalhos": cab, "corpo": corpo}
+
+_EVT701 = '{"id": "evt_701", "tipo": "pagamento.confirmado", "pedido": "ped_4512", "sementes": 40}'
+_D9 = {"segredos": [_NOVO, _ANTIGO]}
+
+_M09C_ASSIN_INICIAL = r"""function tratar(pedido, ctx) {
+  // O receptor do Tico (18% de 401 desde segunda)
+  const cab = pedido.cabecalhos["ribeira-assinatura"];
+  const t = cab.split(",")[0].slice(2);
+  const v1 = cab.split(",")[1].slice(3);
+  const esperada = ctx.hmacSha256Hex(ctx.dados.segredos[0], t + "." + JSON.stringify(pedido.corpo));
+  if (esperada !== v1) return { status: 401 };
+  // TODO: tolerância de 300 s, segredo antigo na rotação, tempo constante
+  return { status: 200, corpo: { recebido: true } };
+}
+"""
+
+_M09C_ASSIN_SOLUCAO = r"""const TOLERANCIA_S = 300;
+
+function lerAssinatura(cabecalho) {
+  const partes = {};
+  for (const item of (cabecalho || "").split(",")) {
+    const i = item.indexOf("=");
+    if (i > 0) partes[item.slice(0, i).trim()] = item.slice(i + 1).trim();
+  }
+  return partes;
+}
+
+function tratar(pedido, ctx) {
+  const { t, v1 } = lerAssinatura(pedido.cabecalhos["ribeira-assinatura"]);
+  if (!v1 || !/^\d+$/.test(t || "")) return { status: 401, corpo: { erro: "assinatura ausente ou malformada" } };
+  if (Math.abs(ctx.agora() / 1000 - Number(t)) > TOLERANCIA_S) return { status: 401, corpo: { erro: "fora da tolerância" } };
+
+  const assinado = t + "." + pedido.corpoCru; // os bytes que chegaram, nunca o JSON re-serializado
+  const confere = ctx.dados.segredos.some((s) => ctx.iguaisTempoConstante(ctx.hmacSha256Hex(s, assinado), v1));
+  if (!confere) return { status: 401, corpo: { erro: "assinatura não confere" } };
+
+  return { status: 200, corpo: { recebido: true } };
+}
+"""
+
+_OK401 = {"status": 401}
+
+def _evt(id, versao, status, pedido="ped_4512"):
+    return '{"id": "%s", "tipo": "pedido.atualizado", "pedido": "%s", "versao": %d, "status": "%s"}' % (id, pedido, versao, status)
+
+_D9D = {"segredos": [_NOVO], "vistos": {}, "pedidos": {"ped_4512": {"versao": 1, "status": "criado"}}, "fila": []}
+
+_ASSINATURA_PRONTA = r"""// Pronto e testado no passo anterior: não precisa mexer.
+function assinaturaValida(pedido, ctx) {
+  const partes = {};
+  for (const item of (pedido.cabecalhos["ribeira-assinatura"] || "").split(",")) {
+    const i = item.indexOf("=");
+    if (i > 0) partes[item.slice(0, i).trim()] = item.slice(i + 1).trim();
+  }
+  if (!partes.v1 || !/^\d+$/.test(partes.t || "")) return false;
+  if (Math.abs(ctx.agora() / 1000 - Number(partes.t)) > 300) return false;
+  const assinado = partes.t + "." + pedido.corpoCru;
+  return ctx.dados.segredos.some((s) => ctx.iguaisTempoConstante(ctx.hmacSha256Hex(s, assinado), partes.v1));
+}
+"""
+
+_M09C_DEDUP_INICIAL = _ASSINATURA_PRONTA + r"""
+function tratar(pedido, ctx) {
+  if (!assinaturaValida(pedido, ctx)) return { status: 401 };
+  const evento = pedido.corpo;
+  // TODO: a Ribeira reentrega o mesmo id; eventos chegam fora de ordem
+  ctx.dados.pedidos[evento.pedido] = { versao: evento.versao, status: evento.status };
+  ctx.dados.fila.push(evento); // baixa de estoque e aviso à colônia: trabalho lento, vai para a fila
+  return { status: 200, corpo: { resultado: "aceito" } };
+}
+"""
+
+_M09C_DEDUP_SOLUCAO = _ASSINATURA_PRONTA + r"""
+function tratar(pedido, ctx) {
+  if (!assinaturaValida(pedido, ctx)) return { status: 401 }; // 1) nada antes da assinatura
+  const evento = pedido.corpo;
+  if (!evento || !evento.id || !evento.pedido) return { status: 400, corpo: { erro: "evento ilegível" } };
+
+  if (ctx.dados.vistos[evento.id]) return { status: 200, corpo: { resultado: "duplicado" } }; // 2) reentrega
+  ctx.dados.vistos[evento.id] = ctx.agora();
+
+  const atual = ctx.dados.pedidos[evento.pedido];
+  if (atual && evento.versao <= atual.versao) {
+    return { status: 200, corpo: { resultado: "versão antiga ignorada" } }; // 3) chegou atrasado
+  }
+  ctx.dados.pedidos[evento.pedido] = { versao: evento.versao, status: evento.status };
+  ctx.dados.fila.push(evento); // 4) o lento vai para a fila
+  return { status: 200, corpo: { resultado: "aceito" } };          // 5) 2xx rápido
+}
+"""
+
+_SEG_NORTE = "whsec_norte_55d0"
+_EST = '{"produto": "semente", "estoque": 14, "minimo": 50}'
+_PING = '{"zen": "Formiga que pergunta não se perde."}'
+
+def _norte(corpo, entrega, evento="estoque.baixo", assinatura=None):
+    if assinatura is None: assinatura = "sha256=" + _hmac_hex(_SEG_NORTE, corpo)
+    return {"metodo": "POST", "rota": "/webhooks/norte", "corpo": corpo,
+            "cabecalhos": {"Norte-Assinatura-256": assinatura, "Norte-Entrega": entrega, "Norte-Evento": evento}}
+
+_D9T = {"segredo": _SEG_NORTE, "entregas": {}, "fila": []}
+
+_M09C_TRANSF_INICIAL = r"""function tratar(pedido, ctx) {
+  // TODO: conferir Norte-Assinatura-256 e deduplicar por Norte-Entrega
+  ctx.dados.fila.push({ evento: pedido.cabecalhos["norte-evento"], dados: pedido.corpo });
+  return { status: 200, corpo: { resultado: "aceito" } };
+}
+"""
+
+_M09C_TRANSF_SOLUCAO = r"""function tratar(pedido, ctx) {
+  const recebida = pedido.cabecalhos["norte-assinatura-256"] || "";
+  if (!recebida.startsWith("sha256=")) return { status: 401 };
+  const esperada = "sha256=" + ctx.hmacSha256Hex(ctx.dados.segredo, pedido.corpoCru);
+  if (!ctx.iguaisTempoConstante(esperada, recebida)) return { status: 401 };
+
+  const entrega = pedido.cabecalhos["norte-entrega"];
+  if (!entrega) return { status: 400, corpo: { erro: "falta Norte-Entrega" } };
+  if (ctx.dados.entregas[entrega]) return { status: 200, corpo: { resultado: "duplicada" } };
+  ctx.dados.entregas[entrega] = ctx.agora();
+
+  const evento = pedido.cabecalhos["norte-evento"];
+  if (evento === "ping") return { status: 200, corpo: { resultado: "pong" } };
+  ctx.dados.fila.push({ entrega, evento, dados: pedido.corpo });
+  return { status: 200, corpo: { resultado: "aceito" } };
+}
+"""
+
+M.append(missao("m09c", 9, L("O receptor inteiro", "The whole receiver"), "ada",
+  L("Segunda, 07:45. A Ribeira avisou: hoje às 09:00 o segredo de assinatura troca de `whsec_antigo_19c2` para `whsec_novo_7f3a`, e o antigo vale até sexta às 18:00. Na semana passada, o receptor do Tico recusava 18% dos webhooks e aceitou um evento repetido de três dias atrás; depois, a v2 atrasada do ped_4512 desfez a v3, e o evt_9a1 baixou o estoque duas vezes. A Ada propõe: \"Desta vez a gente escreve o receptor inteiro, e a auditoria da Dona Ruth roda contra ele antes das 09:00.\"",
+    "Monday, 07:45. Ribeira has warned: today at 09:00 the signing secret changes from `whsec_antigo_19c2` to `whsec_novo_7f3a`, and the old one stays valid until Friday at 18:00. Last week, Tico's receiver rejected 18% of webhooks and accepted a three-day-old replayed event; then ped_4512's delayed v2 undid v3, and evt_9a1 lowered stock twice. Ada suggests: \"This time we write the whole receiver, and Dona Ruth's audit runs against it before 09:00.\""),
+  L("O receptor segue uma ordem que não se troca. **1)** Confere a assinatura sobre `t + \".\" + corpoCru`, com cada segredo válido e comparação em tempo constante, e recusa timestamp a mais de 300 s do relógio, para trás ou para frente. **2)** Só então lê o JSON. **3)** Se o id do evento já foi visto, responde 200 sem efeito. **4)** Se a versão não é mais nova que a guardada, registra o id e responde 200 sem efeito. **5)** Grava o estado novo, põe o trabalho lento na fila e responde 200. Deduplicar **antes** de verificar deixaria qualquer um \"queimar\" ids de eventos legítimos com pedidos forjados. Na rotação, o receptor aceita os dois segredos por um prazo combinado; a Ribeira assina cada entrega, inclusive as reentregas, com o segredo dela no momento do envio.",
+    "The receiver follows an order that doesn't change. **1)** It checks the signature over `t + \".\" + corpoCru`, with each valid secret and constant-time comparison, and rejects a timestamp more than 300 s from the clock, backwards or forwards. **2)** Only then does it parse the JSON. **3)** If the event id has been seen, it replies 200 with no effect. **4)** If the version isn't newer than the stored one, it records the id and replies 200 with no effect. **5)** It stores the new state, puts the slow work on the queue and replies 200. Deduplicating **before** verifying would let anyone \"burn\" legitimate event ids with forged requests. During rotation, the receiver accepts both secrets for an agreed period; Ribeira signs each delivery, retries included, with whatever secret it holds at the time of sending."),
+  [termo(L("Rotação de segredo", "Secret rotation"), L("Troca do segredo de assinatura com um período em que o antigo e o novo valem, para nenhuma entrega cair no meio.", "Changing the signing secret with a period when both old and new are valid, so no delivery falls through the gap.")),
+   termo(L("Corpo cru", "Raw body"), L("Os bytes exatos que chegaram (`pedido.corpoCru`), antes de qualquer leitura de JSON; é sobre eles que a assinatura foi feita.", "The exact bytes that arrived (`pedido.corpoCru`), before any JSON parsing; the signature was made over them.")),
+   termo(L("Queimar um id", "Burning an id"), L("Gravar como visto um id de evento a partir de um pedido falso, fazendo o evento verdadeiro ser descartado depois como duplicado.", "Recording an event id as seen from a forged request, so the real event is later discarded as a duplicate."))],
+  [oficina(L("Escreva a verificação. O cabeçalho é `Ribeira-Assinatura: t=<segundos>,v1=<hex>`. Recalcule `ctx.hmacSha256Hex(segredo, t + \".\" + pedido.corpoCru)` com **cada** segredo de `ctx.dados.segredos` (o novo e o antigo) e compare com `ctx.iguaisTempoConstante`. Recuse com 401: cabeçalho ausente ou torto, `t` a mais de **300 s** de `ctx.agora() / 1000` (passado ou futuro), ou assinatura que não confere. Válido: 200 com `{recebido: true}`.",
+            "Write the verification. The header is `Ribeira-Assinatura: t=<seconds>,v1=<hex>`. Recompute `ctx.hmacSha256Hex(secret, t + \".\" + pedido.corpoCru)` with **each** secret in `ctx.dados.segredos` (new and old) and compare using `ctx.iguaisTempoConstante`. Reject with 401: a missing or malformed header, `t` more than **300 s** from `ctx.agora() / 1000` (past or future), or a signature that doesn't match. Valid: 200 with `{recebido: true}`."),
+     _M09C_ASSIN_INICIAL,
+     [{"nome": L("Assinatura sobre o corpo cru, com os espaços que vieram", "Signature over the raw body, with the spaces it arrived with"), "dados": _D9,
+       "passos": [passo(_ribeira(_EVT701), {"status": 200, "campos": {"recebido": True}})]},
+      {"nome": L("Corpo ou timestamp alterados: 401", "Body or timestamp altered: 401"), "dados": _D9,
+       "passos": [passo({**_ribeira(_EVT701), "corpo": _EVT701.replace("40", "400")}, _OK401),
+                  passo(_ribeira(_EVT701, t_assinado=_AGORA_S - 259200), _OK401)]},
+      {"nome": L("Rotação: o segredo antigo ainda vale; um desconhecido, não", "Rotation: the old secret still works; an unknown one doesn't"), "dados": _D9,
+       "passos": [passo(_ribeira(_EVT701, segredo=_ANTIGO), {"status": 200}),
+                  passo(_ribeira(_EVT701, segredo="whsec_vazado_0000"), _OK401)]},
+      {"nome": L("Tolerância de 300 s, para trás e para frente", "300 s tolerance, backwards and forwards"), "dados": _D9,
+       "passos": [passo(_ribeira(_EVT701, t=_AGORA_S - 301), _OK401),
+                  passo(_ribeira(_EVT701, t=_AGORA_S + 301), _OK401),
+                  passo(_ribeira(_EVT701, t=_AGORA_S - 299), {"status": 200})]},
+      {"nome": L("Cabeçalho ausente ou torto: 401, sem quebrar", "Missing or malformed header: 401, without crashing"), "dados": _D9,
+       "passos": [passo(_ribeira(_EVT701, cabecalho=""), _OK401),
+                  passo(_ribeira(_EVT701, cabecalho="v1=" + _hmac_hex(_NOVO, f"{_AGORA_S}.{_EVT701}")), _OK401),
+                  passo(_ribeira(_EVT701, cabecalho=f"t=agora,v1=abc"), _OK401)]}],
+     _M09C_ASSIN_SOLUCAO,
+     L("A conta é sobre `t + \".\" + corpoCru`: re-serializar com `JSON.stringify(pedido.corpo)` tira os espaços que a Ribeira mandou, e era daí que vinham os 18% de 401. O timestamp entra na conta, então trocar `t` sem reassinar não funciona, e a tolerância barra a repetição do evento de três dias atrás. `Math.abs` pega também o relógio adiantado. A rotação é uma lista de segredos, e a comparação é em tempo constante. E um cabeçalho torto não pode virar 500: o emissor trataria como falha e reentregaria.",
+       "The maths is over `t + \".\" + corpoCru`: re-serialising with `JSON.stringify(pedido.corpo)` strips the spaces Ribeira sent, and that's where the 18% of 401s came from. The timestamp is part of what's signed, so changing `t` without re-signing doesn't work, and the tolerance blocks replay of the three-day-old event. `Math.abs` also catches a clock running ahead. Rotation is a list of secrets, and the comparison is constant-time. And a malformed header must not become a 500: the sender would treat it as a failure and redeliver."),
+     [L("Quais bytes a Ribeira assinou: o JSON que você leu ou o texto que chegou?", "Which bytes did Ribeira sign: the JSON you parsed or the text that arrived?"),
+      L("`ctx.dados.segredos.some((s) => ctx.iguaisTempoConstante(ctx.hmacSha256Hex(s, t + \".\" + pedido.corpoCru), v1))`, depois de conferir `t` contra `ctx.agora() / 1000`.", "`ctx.dados.segredos.some((s) => ctx.iguaisTempoConstante(ctx.hmacSha256Hex(s, t + \".\" + pedido.corpoCru), v1))`, after checking `t` against `ctx.agora() / 1000`.")],
+     contexto=troca(L("Entrega da Ribeira, 09:00:00", "Ribeira delivery, 09:00:00"),
+       "POST /webhooks/ribeira\nRibeira-Assinatura: t=" + str(_AGORA_S) + ",v1=" + _hmac_hex(_NOVO, f"{_AGORA_S}.{_EVT701}")[:12] + "…\nContent-Type: application/json\n\n" + _EVT701)),
+   escolha(L("Para a rotação, três propostas chegam à Ada. Qual ela aprova?", "Three proposals for the rotation reach Ada. Which does she approve?"),
+     [(L("Trocar o segredo na Atlas às 09:00 em ponto, junto com a Ribeira", "Switch the secret at Atlas at 09:00 sharp, together with Ribeira"), False,
+       L("Os dois deploys nunca são simultâneos, e reentregas e eventos em trânsito ainda vêm com o segredo antigo: tudo isso vira 401.", "The two deploys are never simultaneous, and retries and in-flight events still carry the old secret: all of that becomes a 401.")),
+      (L("Aceitar os dois até sexta 18:00 e então tirar o antigo", "Accept both until Friday 18:00, then remove the old one"), True,
+       L("Isso: nenhuma entrega cai no meio, e o antigo tem data para morrer.", "Right: no delivery falls through the gap, and the old one has a date to die.")),
+      (L("Aceitar o antigo para sempre, porque reentregas podem chegar dias depois", "Accept the old one forever, because retries can arrive days later"), False,
+       L("A Ribeira assina cada reentrega com o segredo da hora; e se o antigo vazou, ele continuaria valendo.", "Ribeira signs each retry with the current secret; and if the old one leaked, it would stay valid."))],
+     L("Rotação é uma janela: os dois valem por um prazo combinado, e depois o antigo sai da lista. É também o que permite trocar um segredo vazado sem derrubar a integração.", "Rotation is a window: both are valid for an agreed period, then the old one comes off the list. It's also what lets you replace a leaked secret without breaking the integration."),
+     [L("O que acontece com um evento assinado às 08:59:59 que chega às 09:00:01?", "What happens to an event signed at 08:59:59 that arrives at 09:00:01?"),
+      L("E se o segredo antigo vazou, quanto tempo ele deve continuar valendo?", "And if the old secret leaked, how long should it stay valid?")]),
+   oficina(L("A verificação está pronta em `assinaturaValida`. Escreva o resto de `POST /webhooks/ribeira` para eventos `{id, pedido, versao, status}`. Evento já visto (`ctx.dados.vistos`): 200 sem efeito. Versão **menor ou igual** à guardada em `ctx.dados.pedidos`: registre o id e responda 200 sem efeito. Senão: atualize `ctx.dados.pedidos[pedido]` com `{versao, status}`, ponha o evento em `ctx.dados.fila` (baixa de estoque e aviso vão para o worker) e responda 200. Assinatura inválida: 401 sem gravar **nada**.",
+            "Verification is ready in `assinaturaValida`. Write the rest of `POST /webhooks/ribeira` for events `{id, pedido, versao, status}`. An event already seen (`ctx.dados.vistos`): 200 with no effect. A version **lower than or equal to** the one stored in `ctx.dados.pedidos`: record the id and reply 200 with no effect. Otherwise: update `ctx.dados.pedidos[pedido]` with `{versao, status}`, push the event onto `ctx.dados.fila` (stock and notifications go to the worker) and reply 200. Invalid signature: 401 and **nothing** stored."),
+     _M09C_DEDUP_INICIAL,
+     [{"nome": L("Evento novo: estado atualizado, evento na fila, 200", "New event: state updated, event queued, 200"), "dados": _D9D,
+       "passos": [passo(_ribeira(_evt("evt_9a1", 2, "pago")), {"status": 200, "dados": {"pedidos.ped_4512": {"versao": 2, "status": "pago"}, "fila.length": 1}})]},
+      {"nome": L("Reentrega do evt_9a1: 200 e nada a mais", "evt_9a1 redelivered: 200 and nothing more"), "dados": _D9D,
+       "passos": [passo(_ribeira(_evt("evt_9a1", 2, "pago")), {"status": 200}), passo(_ribeira(_evt("evt_9a1", 2, "pago")), {"status": 200, "dados": {"fila.length": 1}})]},
+      {"nome": L("A v2 atrasada não desfaz a v3", "The delayed v2 doesn't undo v3"), "dados": _D9D,
+       "passos": [passo(_ribeira(_evt("evt_b03", 3, "enviado")), {"status": 200}),
+                  passo(_ribeira(_evt("evt_9a1", 2, "pago")), {"status": 200, "dados": {"pedidos.ped_4512": {"versao": 3, "status": "enviado"}, "fila.length": 1}})]},
+      {"nome": L("Mesma versão com outro id: ignorada", "Same version under another id: ignored"), "dados": _D9D,
+       "passos": [passo(_ribeira(_evt("evt_9a1", 2, "pago")), {"status": 200}), passo(_ribeira(_evt("evt_9a7", 2, "pago")), {"status": 200, "dados": {"fila.length": 1}})]},
+      {"nome": L("Pedido forjado não grava nada, nem o id", "A forged request stores nothing, not even the id"), "dados": _D9D,
+       "passos": [passo(_ribeira(_evt("evt_c19", 4, "cancelado"), segredo="whsec_chute"), {"status": 401, "dados": {"vistos": {}, "fila": [], "pedidos.ped_4512.versao": 1}}),
+                  passo(_ribeira(_evt("evt_c19", 4, "cancelado")), {"status": 200, "dados": {"fila.length": 1, "pedidos.ped_4512.status": "cancelado"}})]}],
+     _M09C_DEDUP_SOLUCAO,
+     L("Duas barreiras, nesta ordem: o **id** pega a reentrega do evt_9a1, e a **versão** pega a v2 que chegou depois da v3, mesmo com id diferente. O teste é `<=`: versão igual com outro id é o mesmo estado contado de novo. Nos dois casos a resposta é 200, porque para a Ribeira não há nada a repetir; um 409 faria ela reentregar por dias. Tudo vem **depois** da assinatura: se o id fosse gravado antes, um pedido forjado com `evt_c19` faria o evento verdadeiro ser descartado como duplicado. E o trabalho lento vai para a fila, então a resposta sai em milissegundos, longe dos 10 s de timeout.",
+       "Two barriers, in this order: the **id** catches evt_9a1's redelivery, and the **version** catches the v2 that arrived after v3, even under a different id. The test is `<=`: the same version under another id is the same state counted again. In both cases the reply is 200, because for Ribeira there's nothing to retry; a 409 would make it redeliver for days. Everything comes **after** the signature: if the id were recorded first, a forged request with `evt_c19` would get the real event discarded as a duplicate. And the slow work goes on the queue, so the reply goes out in milliseconds, far from the 10 s timeout."),
+     [L("Que duas perguntas você faz antes de aplicar um evento, e o que responde quando a resposta é \"já tenho\"?", "Which two questions do you ask before applying an event, and what do you reply when the answer is \"I already have it\"?"),
+      L("`if (ctx.dados.vistos[evento.id]) return 200;` → marque o id → `if (atual && evento.versao <= atual.versao) return 200;` → atualize, enfileire, 200.", "`if (ctx.dados.vistos[evento.id]) return 200;` → record the id → `if (atual && evento.versao <= atual.versao) return 200;` → update, enqueue, 200.")])],
+  oficina(L("Caso novo: a Estação Norte manda webhooks em outro formato. `Norte-Assinatura-256: sha256=<hex>` é o HMAC-SHA256 só do corpo cru, com `ctx.dados.segredo`, sem timestamp. Cada entrega tem `Norte-Entrega` (um id que se repete nas reentregas) e `Norte-Evento`. Assinatura sem o prefixo ou errada: 401 sem gravar nada. Entrega repetida (`ctx.dados.entregas`): 200 sem efeito. `ping`: 200 sem ir para a fila. Os outros: ponha `{entrega, evento, dados}` em `ctx.dados.fila` e responda 200.",
+          "New case: Estação Norte sends webhooks in another format. `Norte-Assinatura-256: sha256=<hex>` is the HMAC-SHA256 of the raw body only, with `ctx.dados.segredo`, no timestamp. Each delivery has `Norte-Entrega` (an id that repeats on redelivery) and `Norte-Evento`. A signature without the prefix or a wrong one: 401 and nothing stored. A repeated delivery (`ctx.dados.entregas`): 200 with no effect. `ping`: 200 without going on the queue. The rest: push `{entrega, evento, dados}` onto `ctx.dados.fila` and reply 200."),
+    _M09C_TRANSF_INICIAL,
+    [{"nome": L("Entrega assinada: 200 e evento na fila", "Signed delivery: 200 and event queued"), "dados": _D9T,
+      "passos": [passo(_norte(_EST, "e-3f1c"), {"status": 200, "dados": {"fila.length": 1, "fila.0.evento": "estoque.baixo", "fila.0.dados.estoque": 14}})]},
+     {"nome": L("Sem o prefixo, ou com assinatura errada: 401 e nada gravado", "No prefix, or a wrong signature: 401 and nothing stored"), "dados": _D9T,
+      "passos": [passo(_norte(_EST, "e-3f1c", assinatura=_hmac_hex(_SEG_NORTE, _EST)), {"status": 401}),
+                 passo(_norte(_EST, "e-3f1c", assinatura="sha256=" + _hmac_hex("whsec_chute", _EST)), {"status": 401, "dados": {"fila": [], "entregas": {}}})]},
+     {"nome": L("Reentrega com o mesmo Norte-Entrega: uma vez só", "Redelivery with the same Norte-Entrega: once only"), "dados": _D9T,
+      "passos": [passo(_norte(_EST, "e-3f1c"), {"status": 200}), passo(_norte(_EST, "e-3f1c"), {"status": 200, "dados": {"fila.length": 1}}),
+                 passo(_norte(_EST, "e-77aa"), {"status": 200, "dados": {"fila.length": 2}})]},
+     {"nome": L("Ping: 200 e nada na fila", "Ping: 200 and nothing queued"), "dados": _D9T,
+      "passos": [passo(_norte(_PING, "e-0001", evento="ping"), {"status": 200, "dados": {"fila.length": 0}})]}],
+    _M09C_TRANSF_SOLUCAO,
+    L("Mesmo princípio, outro formato: assinatura primeiro, sobre o corpo cru, em tempo constante, e com o prefixo `sha256=` fazendo parte do valor comparado. Sem timestamp na conta, não há tolerância de tempo para barrar repetição: a defesa contra replay passa a ser a deduplicação por `Norte-Entrega`, então o registro das entregas precisa durar mais que a janela de reentregas da Norte. O `ping` prova que o endpoint está vivo e não gera trabalho.",
+      "Same principle, different format: signature first, over the raw body, in constant time, with the `sha256=` prefix part of the compared value. With no timestamp in what's signed, there's no time tolerance to block replay: the defence against replay becomes deduplication by `Norte-Entrega`, so the delivery record must outlast Norte's redelivery window. The `ping` proves the endpoint is alive and creates no work."),
+    [L("Sem timestamp, o que impede alguém de repetir uma entrega capturada?", "With no timestamp, what stops someone replaying a captured delivery?"),
+     L("`const esperada = \"sha256=\" + ctx.hmacSha256Hex(ctx.dados.segredo, pedido.corpoCru);` e `ctx.iguaisTempoConstante(esperada, recebida)`; depois, `ctx.dados.entregas[entrega]`.", "`const esperada = \"sha256=\" + ctx.hmacSha256Hex(ctx.dados.segredo, pedido.corpoCru);` and `ctx.iguaisTempoConstante(esperada, recebida)`; then `ctx.dados.entregas[entrega]`.")]),
+  L("Assinatura sobre o **corpo cru** antes de tudo, com os segredos da rotação; depois **id**, depois **versão**, e 200 rápido com o trabalho na fila.", "Signature over the **raw body** before anything else, with the rotation's secrets; then **id**, then **version**, and a fast 200 with the work queued."),
+  [escolha(L("Por que o receptor só grava o id do evento como visto **depois** de conferir a assinatura?", "Why does the receiver only record the event id as seen **after** checking the signature?"),
+     [(L("Para não gastar memória com pedidos inválidos", "So as not to waste memory on invalid requests"), False, L("Memória é o de menos; o risco é perder eventos verdadeiros.", "Memory is the least of it; the risk is losing real events.")),
+      (L("Senão um pedido forjado queima o id do evento verdadeiro", "Otherwise a forged request burns the real event's id"), True, L("Isso: o verdadeiro chegaria depois e seria descartado como duplicado.", "Right: the real one would arrive later and be discarded as a duplicate.")),
+      (L("Porque o id só existe depois de ler o JSON", "Because the id only exists after parsing the JSON"), False, L("Dá para ler o JSON antes; a questão é em quem confiar.", "You could parse the JSON first; the point is whom to trust."))],
+     L("Nada do pedido conta antes da assinatura, nem para deduplicar.", "Nothing in the request counts before the signature, not even for deduplication."),
+     [L("O que um atacante ganha se conseguir marcar `evt_c19` como visto?", "What does an attacker gain by getting `evt_c19` marked as seen?"), L("O evento verdadeiro chega depois.", "The real event arrives later.")])],
+  resumo=L("O receptor de webhooks precisa sobreviver à troca de segredo, a reentregas e a eventos fora de ordem, e agora é a pessoa que o escreve.", "The webhook receiver must survive the secret change, redeliveries and out-of-order events, and now the learner writes it."),
+  oficina=True))

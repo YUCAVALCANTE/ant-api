@@ -1,10 +1,11 @@
 name: Testes
 
-# Roda a cada envio e a cada pull request: confere se os arquivos gerados estão em dia com o conteúdo, a sintaxe do
-# JavaScript e testa o jogo no Chromium: joga as 34 missões (os laboratórios treinam a rede de verdade), o projeto final e o certificado, a conta com o Supabase
+# Roda em cada pull request e a cada envio na main: confere se os arquivos gerados estão em dia com o conteúdo, a sintaxe do
+# JavaScript e testa o jogo no Chromium: joga as 36 missões (as bancadas e as oficinas, em que o código escrito roda num Worker), o projeto final e o certificado, a conta com o Supabase
 # simulado e a auditoria de acessibilidade (axe, WCAG 2.2 AA) em todas as telas, no computador, no iPhone e em 320 px.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -30,10 +31,10 @@ jobs:
       - name: Manifest, ruleset e conteúdo são JSON válido
         run: |
           python3 -m json.tool manifest.webmanifest > /dev/null
-          python3 -m json.tool docs/github/ruleset-axolotl-dl.json > /dev/null
+          python3 -m json.tool docs/github/ruleset-ant-api.json > /dev/null
           python3 -m json.tool conteudo/jogo.json > /dev/null
-      - name: Laboratórios (a configuração inicial falha e a solução cumpre a meta)
-        run: node testes/laboratorio.mjs
+      - name: Oficinas (a solução passa em todos os testes e o código inicial não)
+        run: node testes/oficina.mjs
       - name: Contador comum da Code Fauna (cópia vazia para os testes locais)
         # As páginas carregam /code-fauna/js/medicao.js, servido pelo hub em produção.
         # Aqui o servidor local serve só este repositório, então criamos um arquivo vazio no mesmo caminho.

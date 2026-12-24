@@ -154,8 +154,9 @@ main:focus { outline: none; box-shadow: none; }
 .tunel-parede { fill: none; stroke: var(--parede); stroke-width: 40; stroke-linecap: round; opacity: .95; }
 .tunel-vao { fill: none; stroke: var(--tunel); stroke-width: 26; stroke-linecap: round; }
 .tunel-chao { fill: none; stroke: #5a3d27; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2 9 4 14; transform: translateY(8px); }
-.tunel-parede:not(.aberto):not(.cheio) { stroke: #8a6a48; stroke-dasharray: 3 7; opacity: .7; }
-.tunel-vao:not(.aberto):not(.cheio) { stroke: #a8875a; stroke-width: 20; }
+/* túnel ainda não cavado: só a trilha marcada com grãos escuros */
+.tunel-parede:not(.aberto):not(.cheio) { stroke: var(--tunel); stroke-width: 7; stroke-dasharray: 2 11; opacity: .55; }
+.tunel-vao:not(.aberto):not(.cheio) { display: none; }
 .tunel-chao:not(.aberto):not(.cheio) { display: none; }
 .tunel-chao.cheio { stroke: var(--folha); stroke-width: 6; stroke-dasharray: 6 10 4 12; }
 .estrato { position: relative; padding: 44px 26px 58px; margin-top: -18px; --chao: var(--ocre); }

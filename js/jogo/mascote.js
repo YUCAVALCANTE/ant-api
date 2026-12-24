@@ -1,39 +1,32 @@
-// Axolotl.dl: o Axolotl vivo, em camadas de vidro (brânquias do lado de lá, corpo, brânquias do lado de cá, rostos e
-// pálpebra) que o CSS anima: flutua devagar, as brânquias balançam e brilham, pisca.
-// feliz: sorri, as brânquias se abrem e acendem forte, as listras pulsam. pensa: olha para cima e solta bolhas.
-// murcha (erro): as brânquias caem para trás e apagam, a boca entorta. Com "reduzir movimento" só troca a pose.
+// Ant.api: a Ada viva, em camadas de areia (corpo com a folha e antenas em quatro poses) que o CSS anima:
+// a Ada balança devagar sob o peso da folha e as antenas tateiam o ar.
+// feliz: as antenas sobem e ela dá um pulinho com a folha. pensa: as antenas se erguem, curiosas.
+// murcha (erro): as antenas caem e a folha pende. Com "reduzir movimento" só troca a pose.
 import { h } from './ui.js';
 
-const CAMADAS = ['longe', 'longe-murcha', 'corpo', 'branquias', 'branquias-murcha', 'rosto', 'rosto-alegre', 'rosto-pensa', 'rosto-murcha', 'piscar'];
+const POSES = ['normal', 'feliz', 'pensa', 'murcha'];
 const ESTADOS = ['feliz', 'pensa', 'murcha'];
-const ROSTO = { feliz: 'alegre', pensa: 'pensa', murcha: 'murcha' };
 
-export function axolotlVivo({ classe = '' } = {}) {
-  const camada = n => h('img', { class: `ax-${n}`, src: `img/ax-${n}.webp`, alt: '', width: 585, height: 297, decoding: 'async' });
-  const el = h('div', { class: `axolotl-vivo ${classe}`, 'aria-hidden': 'true' }, h('div', { class: 'ax-flutua' }, CAMADAS.map(camada)));
+export function adaVivo({ classe = '' } = {}) {
+  const img = (n, cls) => h('img', { class: cls, src: `img/ada-${n}.webp`, alt: '', width: 290, height: 260, decoding: 'async' });
+  const el = h('div', { class: `ada-viva ${classe}`, 'aria-hidden': 'true' },
+    h('div', { class: 'ada-balanca' }, img('corpo', 'ada-corpo'), POSES.map(p => img(`antenas-${p}`, `ada-antenas ada-ant-${p}`))));
   let tempo = null, vez = 0;
-  // o Axolotl só aparece quando todas as camadas carregaram: nunca uma boca sem corpo
-  el.classList.add('ax-esperando');
+  // a Ada só aparece quando todas as camadas carregaram: nunca uma antena solta no ar
+  el.classList.add('ada-esperando');
   const imgs = [...el.querySelectorAll('img')];
-  Promise.all(imgs.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}))).then(() => el.classList.remove('ax-esperando'));
+  Promise.all(imgs.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}))).then(() => el.classList.remove('ada-esperando'));
   return {
     el,
     reagir(tipo) {
+      const minha = ++vez;
       el.classList.remove(...ESTADOS);
       void el.offsetWidth;
-      const minha = ++vez;
-      if (!tipo) return;
-      // só troca de rosto depois que a nova camada estiver decodificada; senão o Axolotl ficaria um instante sem rosto
-      const nova = el.querySelector(`.ax-rosto-${ROSTO[tipo]}`);
-      const pronto = nova && nova.decode ? nova.decode().catch(() => {}) : Promise.resolve();
-      pronto.then(() => { if (minha === vez) aplicar(tipo); });
+      if (!tipo || minha !== vez) return;
+      el.classList.add(tipo);
+      clearTimeout(tempo);
+      // a alegria e a tristeza ficam até a próxima resposta; o "pensando" passa sozinho
+      if (tipo === 'pensa') tempo = setTimeout(() => el.classList.remove(tipo), 2200);
     },
   };
-  function aplicar(tipo) {
-    el.classList.remove(...ESTADOS);
-    el.classList.add(tipo);
-    clearTimeout(tempo);
-    // a alegria e a tristeza ficam até a próxima resposta; o "pensando" passa sozinho
-    if (tipo === 'pensa') tempo = setTimeout(() => el.classList.remove(tipo), 2200);
-  }
 }

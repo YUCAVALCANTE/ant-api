@@ -1,6 +1,14 @@
-// Axolotl.dl: ícones de traço simples (24 × 24), como fio de vidro: mundos do mapa, contas de conquista e atalhos da bancada.
+// Ant.api: ícones de traço simples (24 × 24), riscados na areia: mundos do mapa, selos de conquista e atalhos.
 import { s } from './ui.js';
 export const ICONES = {
+  contrato: 'M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 15h7M9 18h4',
+  peneira: 'M3 7h18l-3 7H6zM7 10h.01M11 10h.01M15 10h.01M9 12h.01M13 12h.01M12 14v3M10 20h4M12 17l-2 3M12 17l2 3',
+  pote: 'M7 4h10M8 4v3c-2 1-3 3-3 6 0 4 3 7 7 7s7-3 7-7c0-3-1-5-3-6V4M6 12h12',
+  fila: 'M3 8h4v8H3zM10 8h4v8h-4zM17 8h4v8h-4zM7 12h3M14 12h3',
+  sino: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0M12 3v2',
+  grafo: 'M6 6a2 2 0 1 0 0 .01M18 6a2 2 0 1 0 0 .01M12 18a2 2 0 1 0 0 .01M6 8l5 8M18 8l-5 8M8 6h8',
+  pacote: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8M8 6l8 4',
+  formiga: 'M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4M12 9a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M12 15a3 3.5 0 1 0 0 7 3 3.5 0 0 0 0-7M9 11l-4-2M15 11l4-2M9 13l-4 1M15 13l4 1M9 17l-4 2M15 17l4 2M11 4L9 1M13 4l2-3',
   tensor: 'M4 8l8-4 8 4-8 4zM4 8v8l8 4V12M20 8v8l-8 4M8 6v8M16 6v8',
   neuronio: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M2 6l6.5 4M2 18l6.5-4M15.8 12H22',
   seta: 'M3 12h14M13 7l5 5-5 5M3 6v12',

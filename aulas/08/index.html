@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Filas, jobs, novas tentativas e dead letter: aula grátis de back-end e APIs · Ant.api</title>
+<meta name="description" content="Mundo 8 do Ant.api: Montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/ant-api/aulas/08/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Filas, jobs, novas tentativas e dead letter: aula grátis de back-end e APIs · Ant.api">
+<meta property="og:description" content="Mundo 8 do Ant.api: Montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/ant-api/aulas/08/">
+<meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=2">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Filas, jobs, novas tentativas e dead letter",
+  "description": "Mundo 8 do Ant.api: Montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/ant-api/aulas/08/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "202 Accepted",
+   "Tempo de visibilidade",
+   "Pelo menos uma vez",
+   "Backoff exponencial com jitter",
+   "Dead letter queue",
+   "Outbox",
+   "Recurso de status",
+   "Chave de negócio",
+   "Teto do backoff"
+  ],
+  "image": "https://yucavalcante.com/ant-api/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Ant.api · Curso de back-end e APIs grátis",
+   "url": "https://yucavalcante.com/ant-api/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Ant.api",
+    "item": "https://yucavalcante.com/ant-api/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/ant-api/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Filas, jobs, novas tentativas e dead letter",
+    "item": "https://yucavalcante.com/ant-api/aulas/08/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Ant<b>.api</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 8</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 8 · <span lang="en">Async</span></p>
+    <h1>Filas, jobs, novas tentativas e dead letter</h1>
+    <p class="sub">Processar solicitações em segundo plano sem perder nenhuma. Ao final, você vai saber: montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez.</p>
+    <p><a class="btn" href="../../#/mundo/8">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 8.1</p>
+      <h2 id="c0">O relatório que chegou três vezes</h2>
+      <p class="caso">Gerar o relatório de estoque leva uns 4 minutos (p99: 6 min). Antes, `POST /relatorios/estoque` esperava o PDF ficar pronto, o gateway cortava em 30 s com 504 e o cliente repetia. A equipe passou o trabalho para a fila de tarefas. Agora, às 03:10, a colônia Leste recebeu <strong>três</strong> e-mails com o mesmo relatório, e o log mostra o job j-881 em três workers diferentes. A fila usa tempo de visibilidade de 30 s, o padrão.</p>
+      <h3>A ideia</h3>
+      <p>Trabalho demorado não cabe num pedido HTTP: a API grava o job, responde <strong>202 Accepted</strong> e aponta um recurso de status (comumente no `Location`), que o cliente consulta. Quase toda fila entrega <strong>pelo menos uma vez</strong>: quando um worker recebe a mensagem, ela fica <strong>invisível</strong> pelo tempo de visibilidade; se o worker não confirmar (<strong>ack</strong>) dentro desse prazo, ela volta para a fila e outro worker a pega. Confirmar ao <strong>terminar</strong>, e não ao receber, garante que nada se perde se o worker morrer. O preço é que a mesma mensagem pode ser processada duas vezes, então o worker tem que ser <strong>idempotente</strong>. E o tempo de visibilidade precisa cobrir o job, com folga, ou ser estendido enquanto ele roda.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>202 Accepted</dt><dd>O pedido foi aceito para processamento, que ainda não terminou.</dd></div>
+          <div><dt>Tempo de visibilidade</dt><dd>Quanto tempo a mensagem fica escondida dos outros workers depois de entregue.</dd></div>
+          <div><dt>Pelo menos uma vez</dt><dd>Garantia de que a mensagem não se perde, ao custo de poder chegar repetida.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Fila entrega <strong>pelo menos uma vez</strong>: confirme ao terminar, dê visibilidade maior que o job e faça o worker <strong>idempotente</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The report that arrived three times. Queues deliver <strong>at least once</strong>: ack when finished, give visibility longer than the job and make the worker <strong>idempotent</strong>.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 8.2</p>
+      <h2 id="c1">A fila que não esvazia</h2>
+      <p class="caso">Quinta, 14:02: a API de pagamentos da Estação Sul cai por 3 minutos, com 10.000 jobs de cobrança na fila. Os workers repetem na hora, em laço. Às 14:05 a Sul volta e recebe 40.000 pedidos no primeiro segundo; cai de novo. Enquanto isso, o job #77120 (cartão vencido, 422) já foi tentado 1.900 vezes, e o job #80001 derruba o worker toda vez que é lido. E o time de estoque reclama: às vezes o pedido existe no banco, mas o evento `pedido.criado` nunca saiu.</p>
+      <h3>A ideia</h3>
+      <p>Só vale repetir erro <strong>transitório</strong> (timeout, 503, 502, 429 respeitando o `Retry-After`); erro <strong>permanente</strong> (400, 422, cartão vencido) vai dar o mesmo resultado sempre. A espera cresce em <strong>backoff exponencial</strong> (base × 2ⁿ, com teto) e leva <strong>jitter</strong>, um sorteio que desencontra os clientes; no &quot;jitter total&quot;, espera-se um valor aleatório entre 0 e o limite. Depois de um <strong>máximo de tentativas</strong>, a mensagem vai para a <strong>dead letter queue</strong>, onde alguém a examina e, depois de corrigir a causa, faz o <strong>redrive</strong> de volta. Uma mensagem que sempre derruba o worker é uma <strong>poison message</strong>: sem limite, ela trava a fila. E gravar no banco e publicar na fila são duas escritas que podem falhar separadas; o padrão <strong>outbox</strong> grava o evento numa tabela na <strong>mesma transação</strong> e um processo separado o publica. Se o parceiro está fora, pare de consumir (disjuntor ou pausa da fila) em vez de queimar tentativas; o mundo 11 volta ao disjuntor em detalhe.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Backoff exponencial com jitter</dt><dd>Esperas que dobram a cada tentativa, sorteadas para os clientes não voltarem juntos.</dd></div>
+          <div><dt>Dead letter queue</dt><dd>Fila separada para mensagens que esgotaram as tentativas, à espera de análise.</dd></div>
+          <div><dt>Outbox</dt><dd>Tabela de eventos gravada na mesma transação do dado, publicada depois por outro processo.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Repita só o <strong>transitório</strong>, com <strong>backoff e jitter</strong> e um limite que leva à <strong>DLQ</strong>; e grave evento e dado na <strong>mesma transação</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The queue that won&#x27;t drain. Retry only <strong>transient</strong> errors, with <strong>backoff and jitter</strong> and a limit that leads to the <strong>DLQ</strong>; and write event and data in the <strong>same transaction</strong>.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 8.3</p>
+      <h2 id="c2">O pull request do Tico</h2>
+      <p class="caso">Sexta, 10:00. Depois do relatório triplicado e da fila que não esvaziava, o Tico reescreveu tudo num fim de semana e abriu o pull request #212. A Ada devolveu com três comentários: &quot;O POST ainda segura a conexão por 4 minutos. O worker manda outro e-mail se a mensagem voltar. E a política repete o 422 do cartão vencido, na hora, para sempre.&quot; O PR só entra quando os testes de comportamento passarem, e o Tico pediu ajuda.</p>
+      <h3>A ideia</h3>
+      <p>A API que aceita trabalho demorado faz três coisas e para: <strong>valida</strong>, <strong>grava</strong> o job e o põe na fila, e responde <strong>202</strong> com `Location` apontando para o recurso de status. O worker recebe cada mensagem <strong>pelo menos uma vez</strong>, então a proteção contra repetição mora no <strong>efeito</strong>: antes de mandar o e-mail, ele confere se aquele job já foi feito, pela <strong>chave de negócio</strong> (o id do job), e não pelo id da mensagem, que muda quando alguém reenfileira. Repetição também precisa ser confirmada (ack), senão a mensagem volta de novo. A política de nova tentativa é uma <strong>função pura</strong>: dado o número da tentativa e o erro, decide entre repetir, com quanto de espera, e mandar para a dead letter. Pura quer dizer que dá para testar sem fila, sem relógio e sem rede; o jitter entra depois, sobre o valor que ela calcula.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Recurso de status</dt><dd>URL própria do job (`/jobs/job_1`), devolvida no `Location` do 202, que o cliente consulta até o fim.</dd></div>
+          <div><dt>Chave de negócio</dt><dd>O identificador do efeito (o job, o pedido), que não muda entre reentregas, ao contrário do id da mensagem.</dd></div>
+          <div><dt>Teto do backoff</dt><dd>Limite máximo da espera entre tentativas, para o backoff exponencial não chegar a horas.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Aceite com <strong>202 e Location</strong>, proteja o <strong>efeito</strong> pela chave de negócio e decida a nova tentativa numa função pura: permanente vai direto para a dead letter.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Tico&#x27;s pull request. Accept with <strong>202 and Location</strong>, protect the <strong>effect</strong> by its business key and decide retries in a pure function: permanent errors go straight to the dead letter queue.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../07/">‹ Mundo 7</a> <a href="../09/">Mundo 9 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

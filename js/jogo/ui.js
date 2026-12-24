@@ -1,4 +1,4 @@
-// Axolotl.dl: peças de tela (HTML e SVG sem innerHTML; o texto do conteúdo nunca vira HTML).
+// Ant.api: peças de tela (HTML e SVG sem innerHTML; o texto do conteúdo nunca vira HTML).
 import { t, tx, L } from './i18n.js';
 
 export function h(tag, attrs = {}, ...filhos) {
@@ -33,24 +33,26 @@ export const limpar = el => {
   return { append: (...k) => { el.append(...k.flat(Infinity).filter(x => x != null && x !== false)); return el; } };
 };
 
-// Texto do conteúdo com **destaque** (só negrito; nada de HTML vindo do JSON)
+// Texto do conteúdo com **destaque** e `código` (nada de HTML vindo do JSON)
 export function rico(o, tag = 'p', attrs = {}) {
   const el = h(tag, attrs);
-  String(tx(o)).split(/(\*\*[^*]+\*\*)/).forEach(p => {
-    if (/^\*\*[^*]+\*\*$/.test(p)) el.append(h('strong', {}, p.slice(2, -2)));
+  String(tx(o)).split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(p => {
+    if (/^\*\*[^*]+\*\*$/.test(p)) el.append(h('strong', {}, ...pedacos(p.slice(2, -2))));
+    else if (/^`[^`]+`$/.test(p)) el.append(h('code', {}, p.slice(1, -1)));
     else if (p) el.append(p);
   });
   return el;
 }
+const pedacos = s => s.split(/(`[^`]+`)/).filter(Boolean).map(p => (/^`[^`]+`$/.test(p) ? h('code', {}, p.slice(1, -1)) : p));
 
-const QUEM = { axolotl: 'quemAxolotl', teo: 'quemTeo', hana: 'quemHana' };
-export const nomeQuem = q => t(QUEM[q] || 'quemAxolotl');
+const QUEM = { ada: 'quemAda', tico: 'quemTico', ruth: 'quemRuth' };
+export const nomeQuem = q => t(QUEM[q] || 'quemAda');
 export const retrato = (quem, classe = '') => h('img', { class: `retrato ${classe}`, src: `img/retrato-${quem}.webp`, alt: '', width: 72, height: 72 });
 
-// Fala de um personagem: o bicho de vidro de corpo inteiro, flutuando, e uma lâmina de vidro ao lado
-const CORPO = { axolotl: ['axolotl.webp', 585, 297], teo: ['teo-corpo.webp', 250, 80], hana: ['hana-corpo.webp', 164, 240] };
+// Fala de um personagem: o bicho de areia de corpo inteiro, no chão da câmara, e o balão ao lado
+const CORPO = { ada: ['ada.webp', 290, 260], tico: ['tico.webp', 190, 110], ruth: ['ruth.webp', 205, 100] };
 export function fala(quem, ...conteudo) {
-  const [src, w, ht] = CORPO[quem] || CORPO.axolotl;
+  const [src, w, ht] = CORPO[quem] || CORPO.ada;
   return h('div', { class: `fala fala-${quem}` }, h('img', { class: 'fala-corpo', src: `img/${src}`, alt: '', width: w, height: ht }), h('div', { class: 'fala-lamina' }, h('p', { class: 'fala-quem' }, nomeQuem(quem)), ...conteudo));
 }
 

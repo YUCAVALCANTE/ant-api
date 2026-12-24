@@ -1,5 +1,5 @@
-// Joga o Axolotl.dl inteiro pela interface, no Chromium: as 34 missões em ordem (com cada tipo de exercício, inclusive
-// os laboratórios em que a rede treina de verdade), erra de propósito para ver o retorno, usa as dicas, confere a rede de mundos, diário, contas de vidro, revisão, "Já sei um pouco",
+// Joga o Ant.api inteiro pela interface, no Chromium: as 36 missões em ordem (com cada tipo de exercício, inclusive
+// as bancadas e as oficinas em que o código roda num Worker), erra de propósito para ver o retorno, usa as dicas, confere o formigueiro, diário, selos, revisão, "Já sei um pouco",
 // projeto final e certificado; também PT/EN e celular. Uso: node testes/jogo.mjs http://localhost:8765/
 import { createRequire } from 'module';
 import { C, jogarMissao, fazerProjeto, responder, botao } from './ajudante.mjs';
@@ -18,9 +18,10 @@ p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR
 // início
 await p.goto(BASE);
 await p.locator('.entrada h1').waitFor();
-ok(await p.locator('.neuronio[data-mundo]').count() === 17, 'rede com 17 mundos');
-ok(await p.locator('.neuronio.travado[data-mundo]').count() === 16, 'só o primeiro mundo aberto no começo');
-ok(await p.locator('.neuronio.saida').count() === 1, 'projeto final no mapa');
+ok(await p.locator('.camara[data-mundo]').count() === 12, 'formigueiro com 12 câmaras');
+ok(await p.locator('.camara.travada[data-mundo]').count() === 11, 'só o primeiro mundo aberto no começo');
+ok(await p.locator('.camara.final').count() === 1, 'projeto final no mapa');
+ok(await p.locator('.tuneis path').count() >= 36, 'túneis entre as câmaras');
 ok(await p.locator('.voltar-cf[href="/code-fauna/"]').count() === 1, 'botão de voltar à Code Fauna no topo');
 ok(await p.locator('a[href="/code-fauna/privacidade/"]').count() === 1, 'link de privacidade no rodapé');
 
@@ -33,7 +34,7 @@ ok(await p.locator('.retorno.aviso').count() === 1, 'verificar sem escolher avis
 await responder(p, m1.etapas[0], false);
 await botao(p, 'Verificar').click();
 ok(await p.locator('.retorno.nao').count() === 1, 'resposta errada mostra o retorno de erro');
-ok((await p.locator('.balao').textContent()).length > 10, 'o Axolotl dá a primeira dica sozinha depois do erro');
+ok((await p.locator('.balao').textContent()).length > 10, 'a Ada dá a primeira dica sozinha depois do erro');
 await p.locator('.piso-botoes .btn').first().click();
 await p.locator('.piso-botoes .btn').first().click();
 ok(await p.locator('.balao .balao-tit').count() === 1, 'a última dica mostra o raciocínio');
@@ -44,20 +45,20 @@ for (const id of C.ordem) {
   await jogarMissao(p, BASE, id, { aoExercicio: ex => tipos.add(ex.tipo) });
   ok(await p.locator('.fim h1').textContent() === 'Missão concluída', `${id} concluída`);
 }
-ok(['escolha', 'multipla', 'classificar', 'ordenar', 'lab', 'numero'].every(t => tipos.has(t)), `todos os tipos jogados (${[...tipos].join(', ')})`);
-const st = await p.evaluate(() => JSON.parse(localStorage.getItem('axolotl-dl:v1')));
-ok(C.ordem.every(id => st.missoes[id]?.concluida), 'progresso salvo com as 34 missões');
+ok(['escolha', 'multipla', 'classificar', 'ordenar', 'bancada', 'oficina', 'numero'].every(t => tipos.has(t)), `todos os tipos jogados (${[...tipos].join(', ')})`);
+const st = await p.evaluate(() => JSON.parse(localStorage.getItem('ant-api:v1')));
+ok(C.ordem.every(id => st.missoes[id]?.concluida), 'progresso salvo com as 36 missões');
 ok(st.xp > 1000, `XP acumulado (${st.xp})`);
 
 // estante completa, volume, diário, selos
 await p.goto(BASE);
 await p.locator('.entrada h1').waitFor();
-ok(await p.locator('.neuronio.completo[data-mundo]').count() === 17, 'os 17 neurônios acesos');
-ok(await p.locator('.fio.aceso').count() > 20, 'fios acesos entre as camadas');
+ok(await p.locator('.camara.completa[data-mundo]').count() === 12, 'as 12 câmaras completas');
+ok(await p.locator('.tunel-chao.cheio').count() >= 11, 'túneis com folhas entre as câmaras completas');
 await p.goto(`${BASE}#/mundo/5`);
-ok(await p.locator('.cap.concluida').count() === 2, 'mundo 5 com as 2 missões concluídas');
+ok(await p.locator('.cap.concluida').count() === 3, 'mundo 5 com as 3 missões concluídas');
 await p.goto(`${BASE}#/diario`);
-ok(await p.locator('.diario li').count() === 34, 'diário com 34 regras');
+ok(await p.locator('.diario li').count() === 36, 'diário com 36 regras');
 
 // projeto final e certificado
 await fazerProjeto(p, BASE);
@@ -66,10 +67,10 @@ await p.goto(`${BASE}#/conquistas`);
 ok(await p.locator('.selos li.ganho').count() >= 6, 'selos ganhos');
 await p.goto(`${BASE}#/certificado`);
 await p.locator('.certificado').waitFor();
-ok((await p.locator('.cert-texto').textContent()).includes('34 missões'), 'certificado com as 34 missões');
+ok((await p.locator('.cert-texto').textContent()).includes('36 missões'), 'certificado com as 36 missões');
 
 // revisão (fichas vencidas: volta a data de conclusão em 2 dias)
-await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('axolotl-dl:v1')); for (const m of Object.values(e.missoes)) m.concluidaEm -= 2 * 86400000; localStorage.setItem('axolotl-dl:v1', JSON.stringify(e)); });
+await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('ant-api:v1')); for (const m of Object.values(e.missoes)) m.concluidaEm -= 2 * 86400000; localStorage.setItem('ant-api:v1', JSON.stringify(e)); });
 await p.goto(`${BASE}#/revisao`); await p.reload();
 await p.locator('.foco-corpo h1').waitFor();
 ok(await p.locator('.foco-corpo .fichas label').count() >= 3, 'revisão mostra uma ficha');
@@ -80,14 +81,15 @@ const q = await ctx2.newPage();
 q.on('pageerror', e => erros.push(e.message));
 await q.goto(`${BASE}#/diagnostico/2`);
 const ato2 = C.mundos.filter(m => m.ato === 2);
-for (const id of [ato2[0].missoes[0], ato2[1].missoes[1], ato2[2].missoes[0], ato2[3].missoes[1]]) {
+const ids2 = ato2.flatMap(m => m.missoes);
+for (const id of [0, 4, 7, 2].map(k => ids2[k % ids2.length])) {
   const ex = C.missoes[id].revisao[0];
   await q.locator('.foco-corpo .fichas label').nth(ex.opcoes.findIndex(o => o.certa)).click();
   await q.locator('.piso-botoes .btn').click();
 }
 await q.goto(BASE);
 await q.locator('.entrada h1').waitFor();
-ok(await q.locator('a[href="#/mundo/5"]').count() === 1, 'diagnóstico liberou o ato 2');
+ok(await q.locator('a[href="#/mundo/4"]').count() === 1, 'diagnóstico liberou o ato 2');
 ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'celular sem rolagem lateral');
 
 // inglês

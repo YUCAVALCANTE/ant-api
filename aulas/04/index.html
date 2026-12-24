@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Persistência, transações e idempotência: aula grátis de back-end e APIs · Ant.api</title>
+<meta name="description" content="Mundo 4 do Ant.api: Guardar dados com transações e tornar uma operação segura para repetir. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/ant-api/aulas/04/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Persistência, transações e idempotência: aula grátis de back-end e APIs · Ant.api">
+<meta property="og:description" content="Mundo 4 do Ant.api: Guardar dados com transações e tornar uma operação segura para repetir. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/ant-api/aulas/04/">
+<meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=2">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Persistência, transações e idempotência",
+  "description": "Mundo 4 do Ant.api: Guardar dados com transações e tornar uma operação segura para repetir. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/ant-api/aulas/04/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Transação",
+   "Atualização perdida",
+   "ETag e If-Match",
+   "412 e 428",
+   "Idempotente",
+   "Idempotency-Key",
+   "Impressão do corpo",
+   "Registro de idempotência",
+   "Ocupar a chave",
+   "Comparação forte"
+  ],
+  "image": "https://yucavalcante.com/ant-api/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Ant.api · Curso de back-end e APIs grátis",
+   "url": "https://yucavalcante.com/ant-api/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Ant.api",
+    "item": "https://yucavalcante.com/ant-api/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/ant-api/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Persistência, transações e idempotência",
+    "item": "https://yucavalcante.com/ant-api/aulas/04/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Ant<b>.api</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 4</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 4 · <span lang="en">Storage</span></p>
+    <h1>Persistência, transações e idempotência</h1>
+    <p class="sub">Evitar pedidos duplicados quando o cliente repete a chamada. Ao final, você vai saber: guardar dados com transações e tornar uma operação segura para repetir.</p>
+    <p><a class="btn" href="../../#/mundo/4">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 4.1</p>
+      <h2 id="c0">O estoque que contava errado</h2>
+      <p class="caso">Terça, 10h14. Dois pedidos de 30 sementes chegaram em POST /pedidos com 20 ms de diferença. O estoque marcava 40. Os dois foram aceitos e o estoque agora diz 10, mas 60 sementes foram prometidas. Na mesma semana, o servidor caiu entre baixar o estoque e gravar o pedido: 12 sementes sumiram da contagem sem pedido nenhum. No painel, a Ruth e o Tico editaram o preço da semente ao mesmo tempo e a mudança da Ruth desapareceu.</p>
+      <h3>A ideia</h3>
+      <p>Uma <strong>transação</strong> agrupa escritas que precisam valer juntas: ou todas são confirmadas (commit) ou nenhuma (rollback). Ela resolve a falha no meio, mas não resolve sozinha a concorrência: dois pedidos que leem 40 e gravam 40 − 30 por cima um do outro causam uma <strong>atualização perdida</strong>. Dentro do servidor, a saída é uma escrita condicional e atômica (&quot;baixe 30 só se houver 30&quot;). Quando o cliente edita um recurso, usa-se <strong>concorrência otimista</strong>: o servidor manda um <strong>ETag</strong> com a versão, o cliente devolve no <strong>If-Match</strong> e, se a versão mudou, recebe <strong>412 Precondition Failed</strong> (RFC 9110). Para obrigar o cliente a mandar a pré-condição, o servidor recusa pedidos sem ela com <strong>428 Precondition Required</strong> (RFC 6585).</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Transação</dt><dd>Um grupo de escritas que é confirmado inteiro ou desfeito inteiro.</dd></div>
+          <div><dt>Atualização perdida</dt><dd>Duas escritas partem do mesmo valor lido e a segunda apaga o efeito da primeira.</dd></div>
+          <div><dt>ETag e If-Match</dt><dd>A versão do recurso enviada pelo servidor e devolvida pelo cliente como condição para gravar.</dd></div>
+          <div><dt>412 e 428</dt><dd>412: a pré-condição enviada não vale mais. 428: o servidor exige uma pré-condição e ela não veio.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Escritas que andam juntas vão na mesma transação; edição concorrente exige versão (ETag + If-Match).</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The stock that counted wrong. Writes that belong together go in one transaction; concurrent edits require a version (ETag + If-Match).</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 4.2</p>
+      <h2 id="c1">O pedido que chegou duas vezes</h2>
+      <p class="caso">Sexta, 18h02. A Colônia Ipê mandou POST /pedidos com 12 sementes. O portão gravou o pedido #4512 em 2,8 s, mas o cliente da Ipê desistiu depois de 2,5 s e repetiu a chamada. Resultado: #4512 e #4513, 24 sementes separadas e uma cobrança em dobro. O Tico já tem uma ideia: &quot;é só recusar pedido igual do mesmo cliente nos últimos 5 minutos&quot;.</p>
+      <h3>A ideia</h3>
+      <p>Uma operação é <strong>idempotente</strong> quando fazê-la várias vezes tem o mesmo efeito que fazê-la uma vez. Pela RFC 9110, GET, HEAD, OPTIONS e TRACE (seguros), PUT e DELETE são idempotentes; POST e PATCH não são. Para tornar um POST seguro de repetir, o cliente gera uma <strong>Idempotency-Key</strong> única por operação (como na API da Stripe) e o servidor guarda a chave, uma impressão do corpo e a resposta. A chave vale dentro do cliente autenticado e da rota: o servidor guarda (cliente, rota, chave), nunca a chave sozinha. Mesma chave e mesmo corpo: devolve a resposta guardada. Mesma chave e corpo diferente: erro explícito. Mesma chave enquanto a primeira ainda processa: <strong>409</strong>, tente depois. A chave tem prazo (a Stripe guarda por pelo menos 24 h), e o prazo precisa cobrir a janela em que o cliente pode reenviar.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Idempotente</dt><dd>Repetir tem o mesmo efeito que fazer uma vez.</dd></div>
+          <div><dt>Idempotency-Key</dt><dd>Identificador único que o cliente gera para uma operação e repete em cada nova tentativa dela.</dd></div>
+          <div><dt>Impressão do corpo</dt><dd>Um hash do corpo do pedido, guardado com a chave para detectar reuso com outro conteúdo.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> POST só é seguro de repetir com chave de idempotência: mesma chave e corpo devolvem a mesma resposta; corpo diferente ou repetição em andamento é erro explícito.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The order that arrived twice. POST is only safe to retry with an idempotency key: same key and body return the same response; a different body or an in-flight retry is an explicit error.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 4.3</p>
+      <h2 id="c2">Oficina: o portão que não duplica</h2>
+      <p class="caso">Sábado, 9h. A Ruth fecha a bancada: &quot;Configurar vocês já sabem. Segunda o portão novo de POST /pedidos entra no ar, e quem escreve são vocês.&quot; A Colônia Ipê continua desistindo depois de 2,5 s e repetindo; a Estação Sul usa as mesmas chaves que a Ipê (folha-77, folha-78...), porque as duas copiaram o mesmo exemplo da documentação; e o painel de preços ainda deixa a aba velha do Tico gravar por cima da Ruth. A Ada deixa um recado no código: &quot;cada teste é um incidente que já aconteceu&quot;.</p>
+      <h3>A ideia</h3>
+      <p>Na oficina você escreve a função `tratar(pedido, ctx)` e o jogo confere pelo comportamento. A idempotência mora num registro por <strong>(colônia, método, rota, chave)</strong> com quatro peças: a <strong>impressão</strong> do corpo (aqui, o `corpoCru` exato), o <strong>estado</strong> (processando ou concluído), a <strong>resposta</strong> guardada e a hora de criação, que define o <strong>prazo</strong>. O registro é ocupado <strong>antes</strong> de executar, para outra réplica responder 409 em vez de executar de novo; no banco de verdade isso é um &quot;inserir se não existir&quot; atômico. Erro de formato não fica guardado (nada executou), mas erro de negócio fica: a repetição recebe o mesmo 409, como na Stripe. Na edição, o ETag é a versão; If-Match usa <strong>comparação forte</strong> e pode trazer uma lista.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Registro de idempotência</dt><dd>O que o servidor guarda por chave: impressão do corpo, estado, resposta e hora de criação.</dd></div>
+          <div><dt>Ocupar a chave</dt><dd>Gravar o registro como &quot;processando&quot; antes de executar, num passo atômico, para a repetição concorrente não executar de novo.</dd></div>
+          <div><dt>Comparação forte</dt><dd>Dois ETags casam só se nenhum for fraco (W/) e os textos forem idênticos. É a que o If-Match usa.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Escreva a idempotência como um registro por (cliente, rota, chave), ocupado antes de executar, com impressão, estado, resposta e prazo.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Workshop: the gate that doesn&#x27;t duplicate. Write idempotency as one record per (client, route, key), claimed before executing, with fingerprint, state, response and expiry.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../03/">‹ Mundo 3</a> <a href="../05/">Mundo 5 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Autenticação, autorização e escopos: aula grátis de back-end e APIs · Ant.api</title>
+<meta name="description" content="Mundo 5 do Ant.api: Separar quem você é do que você pode fazer, e conferir isso no servidor. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/ant-api/aulas/05/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Autenticação, autorização e escopos: aula grátis de back-end e APIs · Ant.api">
+<meta property="og:description" content="Mundo 5 do Ant.api: Separar quem você é do que você pode fazer, e conferir isso no servidor. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/ant-api/aulas/05/">
+<meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=2">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Autenticação, autorização e escopos",
+  "description": "Mundo 5 do Ant.api: Separar quem você é do que você pode fazer, e conferir isso no servidor. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/ant-api/aulas/05/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "401 com WWW-Authenticate",
+   "403",
+   "Token bearer",
+   "Refresh token",
+   "BOLA / IDOR",
+   "BFLA",
+   "Escopo",
+   "Multi-colônia",
+   "Desafio (WWW-Authenticate)",
+   "insufficient_scope",
+   "Lista de campos permitidos"
+  ],
+  "image": "https://yucavalcante.com/ant-api/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Ant.api · Curso de back-end e APIs grátis",
+   "url": "https://yucavalcante.com/ant-api/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Ant.api",
+    "item": "https://yucavalcante.com/ant-api/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/ant-api/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Autenticação, autorização e escopos",
+    "item": "https://yucavalcante.com/ant-api/aulas/05/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Ant<b>.api</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 5</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 5 · <span lang="en">Identity</span></p>
+    <h1>Autenticação, autorização e escopos</h1>
+    <p class="sub">Restringir o acesso a recursos de cada setor. Ao final, você vai saber: separar quem você é do que você pode fazer, e conferir isso no servidor.</p>
+    <p><a class="btn" href="../../#/mundo/5">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 5.1</p>
+      <h2 id="c0">Crachá na portaria</h2>
+      <p class="caso">Segunda, 07h40. GET /setores/estoque/relatorio devolve 403 para quem nem mandou token, e o app do turno trata 403 como &quot;sem permissão&quot; e desloga todo mundo. Ao mesmo tempo, uma operária desligada na sexta continuou baixando o relatório com um JWT que vale 7 dias. E o botão &quot;Excluir lote&quot; só some da tela de quem não é gerente; a rota DELETE /lotes/{id} aceita qualquer token válido. A Ruth suspira: &quot;Já vi esse trio três vezes.&quot;</p>
+      <h3>A ideia</h3>
+      <p><strong>Autenticação</strong> responde &quot;quem é você?&quot;; <strong>autorização</strong>, &quot;o que você pode fazer?&quot;. <strong>401 Unauthorized</strong> quer dizer &quot;não sei quem você é&quot; (credencial ausente, inválida ou expirada) e precisa vir com <strong>WWW-Authenticate</strong>, que diz o esquema esperado; <strong>403 Forbidden</strong> quer dizer &quot;sei quem você é, e a resposta é não&quot;: autenticar de novo não muda nada. Um token <strong>bearer</strong> (RFC 6750) vale para quem o tiver em mãos, por isso o access token dura minutos e um <strong>refresh token</strong>, mais protegido, emite outro. Um JWT é conferido pela assinatura sem consultar o banco: rápido, mas difícil de revogar antes do exp. Uma sessão em cookie fica no servidor e se revoga apagando. Conferir a assinatura não basta: o servidor fixa o algoritmo, confere `iss`, `aud`, `exp` e `nbf` e escolhe a chave pelo `kid`. Apps e SPAs com login de usuário usam <strong>authorization code com PKCE</strong>; o OAuth 2.1 aboliu o implicit e o password grant. E toda checagem que importa acontece <strong>no servidor</strong>: o cliente só esconde botões.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>401 com WWW-Authenticate</dt><dd>Credencial ausente ou inválida; o cabeçalho diz como se autenticar.</dd></div>
+          <div><dt>403</dt><dd>Identidade conhecida, permissão negada.</dd></div>
+          <div><dt>Token bearer</dt><dd>Quem apresenta o token é tratado como o dono; por isso ele dura pouco.</dd></div>
+          <div><dt>Refresh token</dt><dd>Credencial de vida longa, usada só para obter novos access tokens.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> 401 é &quot;quem é você?&quot;, 403 é &quot;não pode&quot;; e quem decide é sempre o servidor.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> A badge at the gate. 401 is &quot;who are you?&quot;, 403 is &quot;you may not&quot;; and the server always decides.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 5.2</p>
+      <h2 id="c1">A colônia vizinha lendo nossos pedidos</h2>
+      <p class="caso">Um parceiro da Colônia Ipê trocou um trecho da URL: de GET /colonias/ipe/pedidos/4511 para GET /colonias/atlas/pedidos/4512, e recebeu um pedido da Atlas com o endereço da câmara de estoque. Depois tentou DELETE /pedidos/4512 e conseguiu: a rota de administração só conferia se o token era válido. A Ada abre o log: 1.900 GETs em ids sequenciais em 4 minutos, todos com 200.</p>
+      <h3>A ideia</h3>
+      <p><strong>BOLA</strong> (Broken Object Level Authorization, OWASP API1:2023, também chamado IDOR) é a API entregar ou alterar um objeto sem conferir se ele pertence a quem pede. <strong>BFLA</strong> (Broken Function Level Authorization, API5:2023) é deixar alguém chamar uma função para a qual não tem papel. A defesa é autorizar <strong>cada objeto e cada função</strong> no servidor. Num sistema com várias colônias (multi-tenant), o filtro de colônia vem do <strong>token</strong> (claim assinada), nunca do parâmetro da URL, do corpo ou de um cabeçalho do cliente. <strong>Escopos</strong> OAuth limitam o que cada token pode fazer: dê o mínimo necessário. E quando o objeto é de outra colônia, responder <strong>404</strong> em vez de 403 não confirma que ele existe (a RFC 9110 permite isso).</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>BOLA / IDOR</dt><dd>Acessar objeto alheio trocando um identificador; OWASP API1:2023.</dd></div>
+          <div><dt>BFLA</dt><dd>Chamar uma função sem ter o papel para ela; OWASP API5:2023.</dd></div>
+          <div><dt>Escopo</dt><dd>Permissão declarada no token, como pedidos:ler, que limita o que ele pode fazer.</dd></div>
+          <div><dt>Multi-colônia</dt><dd>Vários clientes no mesmo sistema; cada dado pertence a uma colônia e só ela o vê.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Cada objeto e cada função se autorizam no servidor, com a colônia vinda do token, nunca do pedido.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The neighbouring colony reading our orders. Every object and every function is authorised on the server, with the colony taken from the token, never from the request.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 5.3</p>
+      <h2 id="c2">Oficina: a portaria escrita à mão</h2>
+      <p class="caso">Segunda, 08h15. O Tico passou o fim de semana escrevendo o middleware de autorização e está orgulhoso: &quot;Funciona com o meu token!&quot; A Ruth roda os incidentes dos últimos meses contra o código dele: GET /pedidos sem token devolve 403 e o app do turno desloga todo mundo; ?colonia=atlas na URL entrega os pedidos da Atlas para a Ipê; DELETE /pedidos/4511 apaga pedido de outra colônia; e GET /admin/colonias abre para qualquer token válido. &quot;Agora você conserta, e cada conserto vira teste.&quot;</p>
+      <h3>A ideia</h3>
+      <p>A portaria tem três perguntas, nesta ordem. <strong>Quem é você?</strong> Sem credencial Bearer, 401 com `WWW-Authenticate: Bearer realm=&quot;atlas&quot;`; credencial inválida ou vencida, o mesmo com `error=&quot;invalid_token&quot;` (RFC 6750). <strong>Esta função é para você?</strong> Cada rota declara o escopo que exige; faltou, 403 com `error=&quot;insufficient_scope&quot;` e o `scope` necessário (contra BFLA). <strong>Este objeto é seu?</strong> A busca já filtra pela colônia da claim; objeto alheio e inexistente dão o mesmo 404 (contra BOLA). E na escrita, o cliente só muda o que está numa <strong>lista de campos permitidos</strong> (contra mass assignment, API3:2023). O nome do esquema de autenticação não diferencia maiúsculas (RFC 9110): &quot;bearer&quot; vale.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Desafio (WWW-Authenticate)</dt><dd>O cabeçalho do 401 que diz o esquema esperado e, se houver, o erro do token.</dd></div>
+          <div><dt>insufficient_scope</dt><dd>Erro do RFC 6750 para token válido sem o escopo da rota; vai num 403 com o scope que falta.</dd></div>
+          <div><dt>Lista de campos permitidos</dt><dd>Os únicos campos do corpo que o cliente pode alterar; qualquer outro é recusado.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Na portaria, nesta ordem: quem é (401 com desafio), se a função é sua (403 com o escopo), se o objeto é seu (404); e na escrita, só os campos da lista.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Workshop: the gate written by hand. At the gate, in this order: who you are (401 with a challenge), whether the function is yours (403 with the scope), whether the object is yours (404); and on writes, only the listed fields.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../04/">‹ Mundo 4</a> <a href="../06/">Mundo 6 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

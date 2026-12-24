@@ -23,7 +23,8 @@ ICONES = json.loads((RAIZ / "conteudo" / "icones.json").read_text(encoding="utf-
 junto = lambda s: re.sub(r"R\$ (?=\d)", "R$\u00a0", str(s))  # o valor não se separa do R$ na quebra de linha
 e = lambda s: html.escape(junto(s), quote=False)
 a = lambda s: html.escape(junto(s), quote=True)
-URL = f"https://yucavalcante.com/{S['slug']}/"
+URL = f"https://yucavalcante.com/{S['slug']}/ementa/"
+JOGO = f"https://yucavalcante.com/{S['slug']}/"
 
 
 def T(txt, tag="span", cls="", attrs=""):
@@ -511,7 +512,7 @@ pagina = f'''<!doctype html>
     <div class="rodape-guia" aria-hidden="true">{arte(GUIA)}</div>
     <div>
     <p><a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="28" height="28"><span>{e(base)}<b>{e(suf)}</b></span></a></p>
-    {T(L(f"{nome} faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho: esta ementa vem do documento de design e pode mudar.", f"{nome} is part of Code Fauna, a free and open source collection of games to learn technology. The game is still being designed: this syllabus comes from the design document and may change."), "p")}
+    {T(L(f"{nome} faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, sem cadastro, e roda no navegador.", f"{nome} is part of Code Fauna, a free and open source collection of games to learn technology. The game is free, needs no sign-up and runs in the browser."), "p")}
     <p class="links"><a href="/code-fauna/">{T(L("Todos os jogos da Code Fauna", "All Code Fauna games"))}</a><a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/{S["slug"]}.md">{T(L("Documento de design (GDD)", "Design document (GDD)"))}</a><a href="/code-fauna/privacidade/">{T(L("Privacidade", "Privacy"))}</a><a href="/code-fauna/termos/">{T(L("Termos de uso", "Terms of use"))}</a></p>
     {T(L("Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.", "Code under AGPL-3.0, content and art under CC BY-NC-SA 4.0."), "p", "licenca")}
     </div>
@@ -522,11 +523,15 @@ pagina = f'''<!doctype html>
 </html>
 '''
 
-arq = RAIZ / "index.html"
+# a ementa mora em /ementa/ (a raiz é o jogo): os caminhos relativos sobem um nível
+import re as _re
+pagina = _re.sub(r'((?:href|src)=")(?!https?:|/|#|\.\./|mailto:|data:)', r'\1../', pagina)
+arq = RAIZ / "ementa" / "index.html"
+arq.parent.mkdir(exist_ok=True)
 if "--conferir" in sys.argv:
     if not arq.exists() or arq.read_text(encoding="utf-8") != pagina:
-        sys.exit("index.html desatualizado: rode python3 scripts/gerar.py")
-    print("index.html em dia com conteudo/.")
+        sys.exit("ementa/index.html desatualizado: rode python3 scripts/gerar.py")
+    print("ementa/index.html em dia com conteudo/.")
 else:
     arq.write_text(pagina, encoding="utf-8")
-    print(f"index.html gerado: {n_mundos} mundos, {n_atos} atos.")
+    print(f"ementa/index.html gerado: {n_mundos} mundos, {n_atos} atos.")

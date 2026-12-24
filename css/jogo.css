@@ -898,3 +898,6 @@ body:has(.chao-axolote, .mundo-chao) .rodape { padding-bottom: 48px; }
   .rodape .links { row-gap: 4px; }
   .rodape .links a { min-height: 32px; }
 }
+
+/* Ant.api: provisório até o estilo novo */
+.ada-viva{position:relative;width:200px;pointer-events:none}.ada-viva img{position:absolute;inset:0;width:100%;height:auto;pointer-events:none}.ada-viva .ada-corpo{position:relative}.ada-viva .ada-antenas{display:none}.ada-viva .ada-ant-normal{display:block}

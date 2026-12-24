@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Cache, limites e invalidação: aula grátis de back-end e APIs · Ant.api</title>
+<meta name="description" content="Mundo 7 do Ant.api: Usar cache e limites de uso sabendo quando o dado guardado deixa de valer. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/ant-api/aulas/07/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cache, limites e invalidação: aula grátis de back-end e APIs · Ant.api">
+<meta property="og:description" content="Mundo 7 do Ant.api: Usar cache e limites de uso sabendo quando o dado guardado deixa de valer. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/ant-api/aulas/07/">
+<meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=2">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Cache, limites e invalidação",
+  "description": "Mundo 7 do Ant.api: Usar cache e limites de uso sabendo quando o dado guardado deixa de valer. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/ant-api/aulas/07/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Cache compartilhado",
+   "Revalidação",
+   "Vary",
+   "Cache-aside",
+   "Estouro de cache",
+   "Token bucket",
+   "Lei de Little",
+   "ETag forte e fraca",
+   "Pedido condicional",
+   "Reposição preguiçosa"
+  ],
+  "image": "https://yucavalcante.com/ant-api/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Ant.api · Curso de back-end e APIs grátis",
+   "url": "https://yucavalcante.com/ant-api/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Ant.api",
+    "item": "https://yucavalcante.com/ant-api/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/ant-api/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Cache, limites e invalidação",
+    "item": "https://yucavalcante.com/ant-api/aulas/07/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Ant<b>.api</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 7</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 7 · <span lang="en">Performance</span></p>
+    <h1>Cache, limites e invalidação</h1>
+    <p class="sub">Reduzir chamadas sem servir dado desatualizado. Ao final, você vai saber: usar cache e limites de uso sabendo quando o dado guardado deixa de valer.</p>
+    <p><a class="btn" href="../../#/mundo/7">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 7.1</p>
+      <h2 id="c0">A conta de outra formiga</h2>
+      <p class="caso">Segunda, 09:00: para aliviar o portão, um deploy pôs `Cache-Control: public, max-age=300` em <strong>todas</strong> as respostas GET. A carga caiu 70%. Às 09:12 chegou o primeiro aviso: o Caio abriu `GET /conta` e viu o endereço e o saldo da Bia. Em 14 minutos foram 37 avisos iguais. A CDN Cobertura, que fica na frente do portão, está guardando o que não devia.</p>
+      <h3>A ideia</h3>
+      <p>O cache HTTP segue a <strong>RFC 9111</strong>. `max-age=N` diz por quantos segundos a cópia vale sem perguntar à origem. `public` deixa caches <strong>compartilhados</strong> (CDN, proxy) guardarem; `private` só deixa o cache do próprio navegador; `no-store` proíbe guardar em qualquer lugar, e é o certo para dado sensível. `no-cache` <strong>não</strong> quer dizer &quot;não guarde&quot;: a cópia pode ser guardada, mas precisa ser revalidada antes de cada uso. Na revalidação, o cliente manda `If-None-Match` com o `ETag` que tem; se nada mudou, a origem responde <strong>304 Not Modified</strong> sem corpo. E `Vary` diz quais cabeçalhos do pedido entram na chave do cache, como `Vary: Accept-Language`.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Cache compartilhado</dt><dd>Cache usado por muitos clientes ao mesmo tempo, como uma CDN. Só pode guardar o que serve igual para todos.</dd></div>
+          <div><dt>Revalidação</dt><dd>Perguntar à origem se a cópia ainda vale, com `If-None-Match` e `ETag`; a resposta 304 dispensa o corpo.</dd></div>
+          <div><dt>Vary</dt><dd>Cabeçalho da resposta que lista quais cabeçalhos do pedido separam uma cópia da outra.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Cache compartilhado só guarda o que é <strong>igual para todos</strong>; dado de um usuário é `private`, dado sensível é `no-store`.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Someone else&#x27;s account. A shared cache stores only what is <strong>the same for everyone</strong>; one user&#x27;s data is `private`, sensitive data is `no-store`.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 7.2</p>
+      <h2 id="c1">A chave que expirou e o balde que transbordou</h2>
+      <p class="caso">Terça, 14:00:00: a chave `catalogo:v1` no cache (TTL 300 s, gravada às 13:55:00) expira. O portão recebe 2.000 pedidos por segundo nessa rota, e a consulta ao jardim de fungo leva 400 ms. O pool do banco tem 50 conexões. O p99 sobe de 30 ms para 9 s. Às 14:03, o script de uma colônia vizinha dispara 3.000 pedidos por segundo, e o limitador global de 1.000 por segundo começa a devolver 503 para <strong>todos</strong> os 41 clientes. O Tico acha que &quot;o banco ficou lento do nada&quot;.</p>
+      <h3>A ideia</h3>
+      <p>No <strong>cache-aside</strong>, a aplicação lê o cache; se não acha, lê o banco e grava no cache com um <strong>TTL</strong>. Na escrita, grava no banco e depois <strong>apaga a chave</strong>, para a próxima leitura recarregar. Cache em memória de cada réplica deixa réplicas com valores diferentes; um cache compartilhado (ou invalidação avisada a todas) resolve. Quando uma chave muito lida expira, milhares de leituras vão juntas ao banco: é o <strong>estouro de cache</strong> (stampede). Mitigações: só um pedido recarrega (lock), servir o valor velho enquanto um recarrega (stale-while-revalidate) e TTL com <strong>jitter</strong>. Para limitar uso, o <strong>token bucket</strong> tem capacidade B (a rajada) e reposição r fichas por segundo (o ritmo sustentado), aplicado <strong>por chave de cliente</strong>, e o excesso recebe <strong>429 Too Many Requests</strong> (RFC 6585) com `Retry-After` (RFC 9110). Para o cliente se regular <strong>antes</strong> do 429, informe a cota restante em cada resposta: os `X-RateLimit-*` do GitHub e de outras APIs, ou os campos `RateLimit` e `RateLimit-Policy` do rascunho do IETF (grupo httpapi).</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Cache-aside</dt><dd>A aplicação consulta o cache, busca no banco quando falta e apaga a chave quando o dado muda.</dd></div>
+          <div><dt>Estouro de cache</dt><dd>Muitos pedidos encontram a mesma chave vazia ao mesmo tempo e vão todos ao banco.</dd></div>
+          <div><dt>Token bucket</dt><dd>Balde com B fichas que se repõe a r fichas por segundo; cada pedido gasta uma ficha.</dd></div>
+          <div><dt>Lei de Little</dt><dd>Itens em andamento = taxa de chegada × tempo de cada um. Com 25 pedidos/s de 0,4 s, há 10 em andamento, cada um segurando uma conexão.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Cache: apague <strong>depois</strong> de gravar e proteja a chave quente do estouro; limite: <strong>por chave</strong>, com <strong>429 e Retry-After</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The key that expired and the bucket that overflowed. Caching: delete <strong>after</strong> writing and protect the hot key from stampedes; limits: <strong>per key</strong>, with <strong>429 and Retry-After</strong>.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 7.3</p>
+      <h2 id="c2">A oficina do portão</h2>
+      <p class="caso">Quarta, 08:30. Os incidentes da semana viraram post-mortem, e a Dona Ruth não quer mais configuração solta: &quot;Quem entende de cache e de limite escreve o código.&quot; Ela entrega três tarefas para o portão. O catálogo, revalidado 12.000 vezes por minuto e sem mudança em 95% delas, precisa responder 304 de verdade. `GET /conta` não pode cair em cache nenhum. E o limitador global, que devolvia 503 aos 41 clientes, dá lugar a um balde por chave de API. Os testes dela rodam com relógio simulado: nada de `setTimeout`.</p>
+      <h3>A ideia</h3>
+      <p>Um <strong>ETag forte</strong> identifica os bytes exatos de uma representação. Calcule-o a partir do conteúdo (um hash), e não de um contador ou da hora, para que todas as réplicas cheguem ao mesmo valor. Em `If-None-Match` o cliente pode mandar uma lista ou `*`, e a comparação é <strong>fraca</strong> (RFC 9110): `W/&quot;abc&quot;` casa com `&quot;abc&quot;`. O 304 vai <strong>sem corpo</strong>, mas repete `ETag` e `Cache-Control`, que renovam a cópia guardada. Um token bucket não precisa de timer: guarde as fichas e o instante da última conta e, a cada pedido, reponha `segundos decorridos × taxa`, com teto na capacidade (<strong>reposição preguiçosa</strong>). Pedido recusado não gasta ficha, e o `Retry-After` é o tempo até a próxima ficha inteira, em segundos inteiros, arredondado para cima.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>ETag forte e fraca</dt><dd>A forte (`&quot;abc&quot;`) promete bytes idênticos; a fraca (`W/&quot;abc&quot;`) promete só conteúdo equivalente.</dd></div>
+          <div><dt>Pedido condicional</dt><dd>Pedido com `If-None-Match` (ou `If-Match`): a origem decide a resposta comparando a ETag que o cliente tem com a atual.</dd></div>
+          <div><dt>Reposição preguiçosa</dt><dd>O balde não enche sozinho: as fichas são recalculadas na hora do pedido, pelo tempo que passou desde a última conta.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> ETag do conteúdo e 304 sem corpo para o que é público, `no-store` para o que é pessoal, e um balde <strong>por chave</strong> que se repõe pelo relógio.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The gate workshop. ETag from the content and a bodyless 304 for what&#x27;s public, `no-store` for what&#x27;s personal, and a bucket <strong>per key</strong> that refills by the clock.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../06/">‹ Mundo 6</a> <a href="../08/">Mundo 8 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

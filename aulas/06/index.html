@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Camadas, domínio e dependências: aula grátis de back-end e APIs · Ant.api</title>
+<meta name="description" content="Mundo 6 do Ant.api: Organizar um serviço em camadas que dá para testar e trocar por partes. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/ant-api/aulas/06/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Camadas, domínio e dependências: aula grátis de back-end e APIs · Ant.api">
+<meta property="og:description" content="Mundo 6 do Ant.api: Organizar um serviço em camadas que dá para testar e trocar por partes. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/ant-api/aulas/06/">
+<meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=2">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Camadas, domínio e dependências",
+  "description": "Mundo 6 do Ant.api: Organizar um serviço em camadas que dá para testar e trocar por partes. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/ant-api/aulas/06/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Handler / controller",
+   "Serviço de domínio",
+   "Repositório",
+   "DTO de resposta",
+   "Injeção de dependência",
+   "Dublê de teste",
+   "Porta e adaptador",
+   "Unidade de trabalho",
+   "Erro de domínio",
+   "Borda",
+   "DTO"
+  ],
+  "image": "https://yucavalcante.com/ant-api/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Ant.api · Curso de back-end e APIs grátis",
+   "url": "https://yucavalcante.com/ant-api/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Ant.api",
+    "item": "https://yucavalcante.com/ant-api/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/ant-api/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Camadas, domínio e dependências",
+    "item": "https://yucavalcante.com/ant-api/aulas/06/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Ant<b>.api</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 6</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 6 · <span lang="en">Architecture</span></p>
+    <h1>Camadas, domínio e dependências</h1>
+    <p class="sub">Separar a regra de negócio do transporte HTTP. Ao final, você vai saber: organizar um serviço em camadas que dá para testar e trocar por partes.</p>
+    <p><a class="btn" href="../../#/mundo/6">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 6.1</p>
+      <h2 id="c0">O handler que sabia demais</h2>
+      <p class="caso">O handler de POST /pedidos tem 340 linhas: lê o JSON, confere o estoque, calcula o desconto de parceiro, grava no jardim de fungo, manda e-mail e devolve o objeto do banco inteiro. Agora a fila de reposição precisa criar pedidos sem passar por HTTP, e o Tico copiou 200 dessas linhas para o worker. Na semana passada, GET /pedidos/4512 devolveu custo_interno e o hash de senha da operária responsável, que veio junto pelo relacionamento.</p>
+      <h3>A ideia</h3>
+      <p>Separe três papéis. O <strong>handler</strong> (controller) traduz HTTP: valida o <strong>formato</strong> na borda (tipos, campos obrigatórios), chama o caso de uso e converte o resultado em resposta. O <strong>serviço de domínio</strong> (caso de uso) guarda a <strong>regra de negócio</strong> e não sabe o que é HTTP, então funciona igual chamado por uma rota, um worker ou um script. O <strong>repositório</strong> esconde como os dados são guardados. Erros de domínio (EstoqueInsuficiente, PedidoJaFaturado) viram status HTTP num <strong>único mapa</strong> na borda, em problem details (RFC 9457). E a resposta tem formato próprio (um DTO), nunca a entidade do banco serializada: campo novo na tabela não pode virar campo novo na API sem ninguém decidir (OWASP API3:2023).</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Handler / controller</dt><dd>A camada que fala HTTP: lê o pedido, valida o formato, chama o caso de uso, monta a resposta.</dd></div>
+          <div><dt>Serviço de domínio</dt><dd>Onde mora a regra de negócio, sem saber de HTTP nem de banco.</dd></div>
+          <div><dt>Repositório</dt><dd>Interface para buscar e guardar entidades, escondendo o armazenamento.</dd></div>
+          <div><dt>DTO de resposta</dt><dd>O formato explícito que a API devolve, separado da entidade do banco.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> O handler traduz HTTP, o domínio decide, o repositório guarda; e a resposta tem formato próprio.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The handler that knew too much. The handler translates HTTP, the domain decides, the repository stores; and the response has its own shape.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 6.2</p>
+      <h2 id="c1">Testar sem a Estação Banco</h2>
+      <p class="caso">Os testes de ConfirmarPedido levam 9 minutos, falham toda noite entre 23h50 e 00h10 e às vezes cobram de verdade no ambiente de testes da Estação Banco, que sai do ar às quintas. Na sexta da promoção, cada confirmação segurou uma conexão do banco por 4 s esperando o pagamento, e o pool de 20 conexões acabou às 19h03. A Ruth: &quot;Não é falta de servidor. É dependência no lugar errado.&quot;</p>
+      <h3>A ideia</h3>
+      <p>Com <strong>injeção de dependência</strong>, o caso de uso recebe pelo construtor o que usa (relógio, repositório, porta de pagamento) em vez de criar ou importar direto. Nos testes entram <strong>dublês</strong>: relógio fixo, repositório em memória, gateway falso que responde aprovado, recusado ou timeout. O serviço externo fica atrás de um <strong>adaptador</strong> que implementa uma porta definida pelo domínio (Pagamentos.cobrar) e traduz os códigos do provedor para erros do domínio. A <strong>transação</strong> abre e fecha no caso de uso, que sabe quais escritas andam juntas; chamadas lentas a terceiros ficam <strong>fora</strong> dela. Cada camada tem seu teste: regra com dublês, adaptador contra um servidor HTTP falso, e poucos testes de ponta a ponta pela rota.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Injeção de dependência</dt><dd>Passar as dependências para o objeto em vez de ele criá-las.</dd></div>
+          <div><dt>Dublê de teste</dt><dd>Substituto controlável de uma dependência: relógio fixo, repositório em memória, gateway falso.</dd></div>
+          <div><dt>Porta e adaptador</dt><dd>A porta é a interface que o domínio precisa; o adaptador a implementa falando com o serviço real.</dd></div>
+          <div><dt>Unidade de trabalho</dt><dd>O escopo de uma transação, aberto e fechado pelo caso de uso.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Dependências entram pelo construtor, serviços externos ficam atrás de adaptadores e a transação mora no caso de uso, curta.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Testing without Estação Banco. Dependencies come in through the constructor, external services sit behind adapters, and the transaction lives in the use case, kept short.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 6.3</p>
+      <h2 id="c2">Oficina: a regra que não sabe o que é HTTP</h2>
+      <p class="caso">Quarta, 14h. A confirmação de pedido ainda é um handler de 60 linhas que usa Date.now(), lança Error(&quot;EstoqueInsuficiente&quot;) (que vira 500) e devolve o pedido inteiro com custo_interno e o hash da operária. A fila de reposição precisa confirmar pedidos também, e o Tico já abriu o editor para copiar o handler. A Ada fecha o notebook do Tico com cuidado: &quot;Desta vez a regra sai do handler antes de alguém copiar. E o teste vai rodar num relógio parado em março, para ninguém depender da hora de verdade.&quot;</p>
+      <h3>A ideia</h3>
+      <p>A <strong>regra de negócio</strong> vira uma função que recebe dados e a hora e devolve o novo estado ou lança um <strong>erro de domínio</strong> (um código, como EstoqueInsuficiente, sem status HTTP). Ela não lê relógio global, não toca no banco e não monta resposta, então dá para testá-la com qualquer relógio e qualquer repositório. Cada <strong>borda</strong> traduz: o handler HTTP tem <strong>um único mapa</strong> de erro para status em problem details (RFC 9457) e devolve um <strong>DTO</strong>; a borda da fila traduz os mesmos erros de outro jeito (erro de domínio não melhora repetindo, então é descartado; falha de infraestrutura pede nova entrega). Erro que não é de domínio vira 500 genérico, com o detalhe só no log. Nesta oficina, o relógio do teste está parado em 12/03/2026: quem usar Date.now() reprova.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Erro de domínio</dt><dd>Um erro com nome de negócio (EstoqueInsuficiente) que a regra lança sem saber de HTTP.</dd></div>
+          <div><dt>Borda</dt><dd>O código que recebe o mundo de fora (rota, fila) e traduz entrada e erros para a regra e de volta.</dd></div>
+          <div><dt>DTO</dt><dd>O formato de resposta escolhido para a API, montado campo a campo a partir da entidade.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> A regra recebe dados e a hora e lança erros de domínio; cada borda traduz num só mapa e responde com um DTO.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Workshop: the rule that doesn&#x27;t know what HTTP is. The rule takes data and the time and throws domain errors; each edge translates through a single map and replies with a DTO.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../05/">‹ Mundo 5</a> <a href="../07/">Mundo 7 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

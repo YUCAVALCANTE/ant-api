@@ -1,18 +1,18 @@
-"""Gera o index.html do jogo: a casca que o JavaScript preenche, com texto estático para busca (a lista dos 17 mundos
-e das 34 missões), JSON-LD de curso e CSP sem script inline. Uso: python3 ferramentas/gerar_pagina.py [--conferir]"""
+"""Gera o index.html do jogo: a casca que o JavaScript preenche, com texto estático para busca (a lista dos 12 mundos
+e das 36 missões), JSON-LD de curso e CSP sem script inline. Uso: python3 ferramentas/gerar_pagina.py [--conferir]"""
 import html, json, sys
 from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 C = json.loads((RAIZ / "conteudo" / "jogo.json").read_text(encoding="utf-8"))
 e = lambda s: html.escape(str(s), quote=False)
-URL = "https://yucavalcante.com/axolotl-dl/"
-DESC = ("Jogue o Axolotl.dl: aprenda deep learning do zero, de graça, consertando uma rede neural de vidro no laboratório Synapse: "
-        "tensores, neurônio, gradiente, backpropagation, CNN, LSTM, embeddings, atenção e transformers, treinando redes de verdade no navegador. Sem instalar nada e sem conta.")
-ld = {"@context": "https://schema.org", "@type": "Course", "name": "Axolotl.dl · Curso de deep learning grátis",
-      "description": "Deep learning do zero, jogando: tensores, perceptron e ativações, propagação e perda, gradiente e backpropagation, otimização, redes densas, regularização, convolução, transferência, RNN e LSTM, embeddings, atenção, transformers, autoencoders e difusão, avaliação e eficiência. Gratuito, em português e inglês.",
+URL = "https://yucavalcante.com/ant-api/"
+DESC = ("Jogue o Ant.api: aprenda back-end e APIs de graça, cuidando dos túneis da Colônia Atlas: HTTP, contratos OpenAPI, validação, "
+        "idempotência, autenticação, cache, filas, webhooks, GraphQL, resiliência e versionamento, escrevendo rotas de verdade no navegador. Sem instalar nada e sem conta.")
+ld = {"@context": "https://schema.org", "@type": "Course", "name": "Ant.api · Curso de back-end e APIs grátis",
+      "description": "Back-end e APIs, jogando: pedidos e respostas HTTP, contratos OpenAPI, validação e erros, persistência e idempotência, autenticação e autorização, arquitetura em camadas, cache e limites, filas e trabalhos assíncronos, eventos e webhooks, GraphQL e gRPC, resiliência e observabilidade, versionamento e entrega. Gratuito, em português e inglês.",
       "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": True, "url": URL, "image": URL + "img/og.jpg",
       "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"},
-      "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT12H"},
+      "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT14H"},
       "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL", "category": "Free"},
       "syllabusSections": [{"@type": "Syllabus", "name": f"Mundo {m['numero']} · {m['nome']}", "description": m["tema"]["pt"]} for m in C["mundos"]]}
 lista = "\n".join(
@@ -26,9 +26,9 @@ pagina = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
-<title>Curso de deep learning grátis, jogando · Axolotl.dl</title>
+<title>Curso de back-end e APIs grátis, jogando · Ant.api</title>
 <meta name="description" content="{e(DESC)}">
-<meta name="theme-color" content="#07060b">
+<meta name="theme-color" content="#4b3221">
 <link rel="canonical" href="{URL}">
 <link rel="alternate" hreflang="pt-BR" href="{URL}">
 <link rel="alternate" hreflang="en" href="{URL}?lang=en">
@@ -36,15 +36,15 @@ pagina = f'''<!doctype html>
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Axolotl.dl · deep learning, jogando">
-<meta property="og:description" content="Deep learning do zero, grátis: conserte uma rede neural de vidro e treine redes de verdade no navegador, com o Axolotl.">
+<meta property="og:title" content="Ant.api · back-end e APIs, jogando">
+<meta property="og:description" content="Back-end e APIs do zero, grátis: cuide dos túneis da Colônia Atlas e escreva rotas de verdade no navegador, com a Ada.">
 <meta property="og:url" content="{URL}">
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-<link rel="preload" href="fontes/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fontes/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/jogo.css?v=2">
+<link rel="preload" href="fontes/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/jogo.css?v=1">
 <link rel="modulepreload" href="js/jogo/app.js">
 <script src="/code-fauna/js/medicao.js" defer></script>
 </head>
@@ -54,8 +54,8 @@ pagina = f'''<!doctype html>
 <header id="topo" class="topo"></header>
 <main id="app" tabindex="-1">
   <div class="carregando">
-    <h1>Axolotl.dl: curso de deep learning grátis, jogando</h1>
-    <p>Aprenda deep learning do zero consertando a rede neural de vidro do laboratório Synapse com o axolote Axolotl, o peixe-zebra Téo e a água-viva Profa. Hana. Dezessete mundos, 34 missões, laboratórios em que uma rede treina de verdade no navegador e um projeto final. Acendendo o aquário…</p>
+    <h1>Ant.api: curso de back-end e APIs grátis, jogando</h1>
+    <p>Aprenda back-end e APIs cuidando dos túneis da Colônia Atlas com a saúva Ada, a joaninha Tico e o tatuzinho Dona Ruth. Doze mundos, 36 missões, bancadas que simulam o servidor, oficinas em que você escreve a rota e o jogo confere pelo comportamento, e um projeto final. Abrindo os túneis…</p>
     <ol>
 {lista}
     </ol>

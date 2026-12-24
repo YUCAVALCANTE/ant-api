@@ -32,7 +32,7 @@ def _espinho(k, base, ponta, w, cor):
 
 
 def ada(k, pose="normal", parte="tudo", folha=True):
-    """pose: normal | feliz (antenas para cima) | pensa (antenas caídas)
+    """pose: normal | feliz (antenas para cima) | pensa (antenas erguidas, curiosas) | murcha (antenas caídas)
     parte: tudo | corpo (sem antenas) | antenas
     Volume só por troca de tom de areia (zonas de luz e sombra), sem traço de brilho."""
     s = ""
@@ -99,7 +99,7 @@ def ada(k, pose="normal", parte="tudo", folha=True):
     if parte in ("tudo", "antenas"):
         # duas antenas cotoveladas, nascendo na frente da cabeça (acima das mandíbulas, à frente do olho):
         # escapo longo para trás e para cima, cotovelo, funículo para a frente, clava na ponta
-        fun = {"normal": ((112, -50), (122, -34)), "feliz": ((116, -66), (130, -64)), "pensa": ((110, -42), (112, -26))}[pose]
+        fun = {"normal": ((112, -50), (122, -34)), "feliz": ((116, -66), (130, -64)), "pensa": ((110, -66), (108, -82)), "murcha": ((108, -38), (106, -18))}[pose]
         m, f = fun
         # a de lá: começa um pouco atrás, escapo mais curto, funículo apontando mais para baixo
         s += linha(k, "M72,-42 L84,-60", "#4a1d0e", 2.8)

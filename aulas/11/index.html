@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Timeouts, observabilidade e testes: aula grátis de back-end e APIs · Ant.api</title>
+<meta name="description" content="Mundo 11 do Ant.api: Seguir um pedido por logs e métricas e proteger o serviço com timeouts. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/ant-api/aulas/11/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Timeouts, observabilidade e testes: aula grátis de back-end e APIs · Ant.api">
+<meta property="og:description" content="Mundo 11 do Ant.api: Seguir um pedido por logs e métricas e proteger o serviço com timeouts. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/ant-api/aulas/11/">
+<meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=2">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Timeouts, observabilidade e testes",
+  "description": "Mundo 11 do Ant.api: Seguir um pedido por logs e métricas e proteger o serviço com timeouts. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/ant-api/aulas/11/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Deadline",
+   "Circuit breaker",
+   "Bulkhead",
+   "Tempestade de retries",
+   "traceparent",
+   "RED",
+   "p99",
+   "Teste de contrato do consumidor",
+   "Orçamento de tempo",
+   "Resposta degradada",
+   "Falhas seguidas"
+  ],
+  "image": "https://yucavalcante.com/ant-api/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Ant.api · Curso de back-end e APIs grátis",
+   "url": "https://yucavalcante.com/ant-api/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Ant.api",
+    "item": "https://yucavalcante.com/ant-api/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/ant-api/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Timeouts, observabilidade e testes",
+    "item": "https://yucavalcante.com/ant-api/aulas/11/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Ant<b>.api</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 11</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 11 · <span lang="en">Resilience</span></p>
+    <h1>Timeouts, observabilidade e testes</h1>
+    <p class="sub">Diagnosticar uma falha que passa por vários serviços. Ao final, você vai saber: seguir um pedido por logs e métricas e proteger o serviço com timeouts.</p>
+    <p><a class="btn" href="../../#/mundo/11">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 11.1</p>
+      <h2 id="c0">A noite em que o estoque ficou lento</h2>
+      <p class="caso">Sexta, 21h12. O serviço de estoque passou a responder em 25 s, em vez dos 80 ms de sempre. Em 4 minutos, o portão parou de responder até em `/catalogo` e `/status`, que nem usam o estoque. O log de pedidos dizia “pool de conexões esgotado”, e o estoque recebeu 27 vezes o tráfego normal. A Dona Ruth fecha o caderno: “Serviço morto a gente percebe na hora. Serviço lento leva todo mundo junto.”</p>
+      <h3>A ideia</h3>
+      <p>Toda chamada de rede precisa de <strong>timeout</strong>, no cliente (quanto espero) e no servidor (quanto trabalho antes de desistir). Numa cadeia, o certo é um <strong>orçamento de tempo</strong> (deadline) que desce com o pedido: cada salto usa o que sobrou, e ninguém continua trabalhando depois que o chamador desistiu. <strong>Novas tentativas</strong> em várias camadas se multiplicam: tente em um lugar só, com backoff e jitter, só para falhas transitórias e operações idempotentes. O <strong>circuit breaker</strong> para de chamar quem está falhando (fechado, aberto, meio-aberto), e o <strong>bulkhead</strong> separa recursos por dependência para que uma lentidão não afogue o resto. Pela lei de Little, conexões ocupadas = taxa × tempo de espera: timeout alto demais esgota o pool.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Deadline</dt><dd>O prazo total do pedido, que cada serviço da cadeia recebe e respeita.</dd></div>
+          <div><dt>Circuit breaker</dt><dd>Disjuntor que para de chamar uma dependência que está falhando e testa de vez em quando se ela voltou.</dd></div>
+          <div><dt>Bulkhead</dt><dd>Compartimentos separados (pools, filas) por dependência, para uma falha não inundar as outras.</dd></div>
+          <div><dt>Tempestade de retries</dt><dd>Novas tentativas em várias camadas que multiplicam a carga sobre quem já está mal.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Todo salto tem <strong>prazo</strong>, só <strong>uma</strong> camada repete, e quem está falhando <strong>para de receber</strong> chamadas.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The night inventory went slow. Every hop has a <strong>deadline</strong>, only <strong>one</strong> layer retries, and whatever is failing <strong>stops getting</strong> calls.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 11.2</p>
+      <h2 id="c1">Achar a agulha às 3 da manhã</h2>
+      <p class="caso">Às 03h10, a Colônia Boreal reclama: “POST /pedidos às vezes leva 6 segundos.” O painel mostra latência média de 238 ms, tudo verde. Cada serviço gera o próprio id de requisição, e os logs são texto livre com o corpo inteiro do pedido, inclusive o cabeçalho Authorization. A Ada pede três coisas: achar o pedido lento, provar qual serviço atrasou, e garantir que a próxima regressão seja pega antes de ir para produção.</p>
+      <h3>A ideia</h3>
+      <p>Observabilidade é conseguir responder perguntas novas sem mudar o código. <strong>Logs estruturados</strong> (JSON com campos fixos, sem senha, token ou dado pessoal desnecessário), <strong>métricas</strong> pelo método <strong>RED</strong> (taxa, erros e duração por rota) e <strong>traces</strong>. O cabeçalho `traceparent` (W3C Trace Context) leva o mesmo trace-id por todos os saltos; cada serviço cria seu span e repassa o próprio id como pai. <strong>Média engana</strong>: uma cauda lenta some no meio de milhares de pedidos rápidos; use percentis (p95, p99) junto com a taxa de erro. Testes seguem a mesma lógica de custo: muitos de unidade para regras, de <strong>contrato do consumidor</strong> para a forma da API, alguns de integração com dependências reais e de carga para limites, cada um pegando um tipo de regressão.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>traceparent</dt><dd>Cabeçalho W3C com versão, trace-id, id do span pai e flags: `00-&lt;32 hex&gt;-&lt;16 hex&gt;-01`.</dd></div>
+          <div><dt>RED</dt><dd>Rate, Errors, Duration: as três métricas por rota que dizem se um serviço está bem.</dd></div>
+          <div><dt>p99</dt><dd>A latência abaixo da qual ficam 99% dos pedidos.</dd></div>
+          <div><dt>Teste de contrato do consumidor</dt><dd>O cliente registra o que usa da API; o provedor roda esses contratos antes de publicar.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Propague o <strong>traceparent</strong>, logue em <strong>JSON sem segredos</strong> e alerte por <strong>percentil e erro</strong>, nunca pela média.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Finding the needle at 3 a.m.. Propagate <strong>traceparent</strong>, log in <strong>JSON without secrets</strong> and alert on <strong>percentile and errors</strong>, never on the mean.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 11.3</p>
+      <h2 id="c2">O disjuntor que o Tico escreveu</h2>
+      <p class="caso">Depois da noite de sexta, o Tico se oferece: “Deixa que eu escrevo a chamada ao estoque direito.” O serviço novo `GET /disponibilidade/{item}` é chamado pelo portão, que repassa no cabeçalho `x-prazo-ms` quanto tempo ainda resta do pedido do usuário e manda o `traceparent`. Na primeira versão do Tico, a chamada não tinha prazo, o trace começava do zero em cada serviço, e quando o estoque caiu às 22h03 cada um dos 50 pedidos por segundo continuou batendo nele. A Dona Ruth deixa um bilhete: “Prazo, disjuntor, trace. Nessa ordem. E com teste.”</p>
+      <h3>A ideia</h3>
+      <p>Na prática, resiliência é um punhado de regras escritas no cliente da dependência. O <strong>prazo</strong> chega com o pedido e só diminui: desconte o que você já gastou, ponha um teto próprio (não confie no cliente sem limite) e, se não sobrou nada, responda já sem chamar. O <strong>trace</strong> continua: mesmo trace-id, o seu span como pai, e um `traceparent` inválido (inclusive com id só de zeros) é descartado e começa um novo. Todo log leva o `trace_id`. O <strong>disjuntor</strong> é uma pequena máquina de estados guardada fora da requisição: conta falhas <strong>seguidas</strong>, abre, responde sem chamar até o tempo passar, deixa <strong>uma</strong> chamada de teste e decide. Enquanto ele está aberto, a resposta <strong>degradada</strong> precisa ser honesta: dado velho marcado como velho, ou 503 com `Retry-After` dizendo quando tentar.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Orçamento de tempo</dt><dd>O que resta do prazo do pedido original; cada salto desconta o que gastou e repassa o resto.</dd></div>
+          <div><dt>Resposta degradada</dt><dd>O que o serviço devolve quando a dependência falha: dado em cache marcado como tal, ou 503 com Retry-After.</dd></div>
+          <div><dt>Falhas seguidas</dt><dd>Contagem que zera a cada sucesso; é o que decide abrir o disjuntor neste serviço.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> <strong>Prazo</strong> que só diminui, <strong>trace</strong> que continua, <strong>disjuntor</strong> que para de chamar, e resposta degradada que <strong>não mente</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The breaker Tico wrote. A <strong>deadline</strong> that only shrinks, a <strong>trace</strong> that carries on, a <strong>breaker</strong> that stops calling, and a degraded response that <strong>doesn&#x27;t lie</strong>.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../10/">‹ Mundo 10</a> <a href="../12/">Mundo 12 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

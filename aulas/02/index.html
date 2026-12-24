@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Recursos, REST, JSON e contratos: aula grátis de back-end e APIs · Ant.api</title>
+<meta name="description" content="Mundo 2 do Ant.api: Desenhar rotas e respostas JSON que outra pessoa entende sem perguntar. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/ant-api/aulas/02/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Recursos, REST, JSON e contratos: aula grátis de back-end e APIs · Ant.api">
+<meta property="og:description" content="Mundo 2 do Ant.api: Desenhar rotas e respostas JSON que outra pessoa entende sem perguntar. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/ant-api/aulas/02/">
+<meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=2">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Recursos, REST, JSON e contratos",
+  "description": "Mundo 2 do Ant.api: Desenhar rotas e respostas JSON que outra pessoa entende sem perguntar. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/ant-api/aulas/02/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Recurso",
+   "Representação",
+   "RFC 3339",
+   "Id opaco",
+   "OpenAPI",
+   "JSON Merge Patch",
+   "Mudança incompatível",
+   "Leitor tolerante",
+   "Representação",
+   "Somente leitura",
+   "Accept-Patch"
+  ],
+  "image": "https://yucavalcante.com/ant-api/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Ant.api · Curso de back-end e APIs grátis",
+   "url": "https://yucavalcante.com/ant-api/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Ant.api",
+    "item": "https://yucavalcante.com/ant-api/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/ant-api/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Recursos, REST, JSON e contratos",
+    "item": "https://yucavalcante.com/ant-api/aulas/02/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Ant<b>.api</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 2</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 2 · <span lang="en">Contracts</span></p>
+    <h1>Recursos, REST, JSON e contratos</h1>
+    <p class="sub">Definir rotas e representações para o estoque da colônia. Ao final, você vai saber: desenhar rotas e respostas JSON que outra pessoa entende sem perguntar.</p>
+    <p><a class="btn" href="../../#/mundo/2">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 2.1</p>
+      <h2 id="c0">Rotas que são substantivos</h2>
+      <p class="caso">A Dona Ruth abre a lista de rotas do estoque: `/getEstoque`, `/criarItem`, `/itens/apagar?id=77`, `/colonias/sul/pedidos/4512/itens/3/lotes/9`. Depois mostra o incidente de março: uma parceira em Lisboa leu `&quot;criado&quot;: &quot;14/03/2026 09:30&quot;` como horário de Lisboa, quando era de Brasília, e um aplicativo somou preços `19.9` e cobrou `59.699999999999996`. &quot;Ninguém errou de propósito&quot;, ela diz. &quot;O contrato deixou espaço para errar.&quot;</p>
+      <h3>A ideia</h3>
+      <p>Numa API orientada a recursos, a <strong>rota nomeia uma coisa</strong> e o <strong>método diz a ação</strong>: `GET /itens`, `POST /itens`, `DELETE /itens/semente-77`. Coleções no plural, itens pelo id, aninhamento <strong>raso</strong> (um nível, quando a relação é de posse). Verbo na URL (`/criarItem`) é cheiro de RPC disfarçado. Na <strong>representação JSON</strong>, cada campo precisa de um significado único: datas em <strong>ISO 8601 / RFC 3339 com fuso</strong> (`2026-03-14T09:30:00-03:00`), dinheiro como <strong>inteiro na unidade menor da moeda</strong> (centavos no real; o iene não tem casas decimais, e a ISO 4217 diz quantas cada moeda tem) ou <strong>string decimal</strong> (nunca float), ids <strong>opacos</strong> e, de preferência, em string, e uma regra clara para <strong>null versus ausente</strong>. O offset fixa um instante; para um evento futuro em hora local, como a coleta das 9h em Lisboa, guarde também o fuso IANA (`Europe/Lisbon`), porque o offset muda com o horário de verão.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Recurso</dt><dd>A coisa que a rota nomeia: um pedido, a coleção de itens, um lote.</dd></div>
+          <div><dt>Representação</dt><dd>O formato em que o recurso viaja, como um objeto JSON.</dd></div>
+          <div><dt>RFC 3339</dt><dd>Perfil do ISO 8601 para data e hora na internet, sempre com fuso (Z ou ±hh:mm).</dd></div>
+          <div><dt>Id opaco</dt><dd>Identificador que o cliente só guarda e devolve, sem deduzir nada dele.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> A <strong>rota nomeia o recurso</strong>, o método diz a ação, e cada campo JSON tem <strong>um tipo e um significado só</strong>: data com fuso, dinheiro sem float, id em string.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Routes that are nouns. The <strong>path names the resource</strong>, the method says the action, and every JSON field has <strong>one type and one meaning</strong>: dates with an offset, money without floats, ids as strings.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 2.2</p>
+      <h2 id="c1">O contrato é um acordo</h2>
+      <p class="caso">Às 03:10 de quinta, o aplicativo da Estação Sul parou de mostrar pedidos. Na véspera, a equipe do estoque tinha renomeado `qtd` para `quantidade` (&quot;ficou mais claro&quot;) e criado o status `devolvido`. Nos testes da colônia, tudo passou. Na mesma semana, uma estação mandou `PUT /clientes/ana` só com o telefone novo, e o endereço da Ana sumiu.</p>
+      <h3>A ideia</h3>
+      <p>Um <strong>contrato</strong> (em geral um documento <strong>OpenAPI</strong>) é o acordo entre quem serve e quem consome: rotas, métodos, esquemas de pedido e resposta, códigos de status, erros. Ele vale mais pelo que <strong>promete não mudar</strong> do que pelo que descreve. <strong>PUT</strong> troca o recurso inteiro pela representação enviada; <strong>PATCH</strong> aplica uma mudança parcial, e o formato do patch tem que ser explícito, como <strong>JSON Merge Patch</strong> (RFC 7396, `application/merge-patch+json`), em que campo ausente fica como está e <strong>null apaga o campo</strong>. Uma mudança é <strong>compatível</strong> quando todo cliente que segue o contrato continua funcionando; renomear, remover, mudar tipo ou apertar validação é <strong>incompatível</strong>. O contrato pode virar teste automático que falha antes do deploy.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>OpenAPI</dt><dd>Formato padrão para descrever uma API HTTP: rotas, esquemas, respostas e erros.</dd></div>
+          <div><dt>JSON Merge Patch</dt><dd>RFC 7396: um JSON parcial que é mesclado no recurso; null remove o campo.</dd></div>
+          <div><dt>Mudança incompatível</dt><dd>Alteração que faz falhar um cliente que seguia o contrato.</dd></div>
+          <div><dt>Leitor tolerante</dt><dd>Cliente que ignora campos desconhecidos e trata valores novos sem quebrar.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> O <strong>contrato é a API</strong> para quem consome: PUT substitui, PATCH declara o formato, e toda mudança passa pelo teste &quot;o cliente de ontem continua funcionando?&quot;.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The contract is an agreement. For consumers, <strong>the contract is the API</strong>: PUT replaces, PATCH declares its format, and every change goes through the test &quot;does yesterday&#x27;s client still work?&quot;.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 2.3</p>
+      <h2 id="c2">O contrato em código</h2>
+      <p class="caso">Segunda, 09:20. O Tico ficou com o `GET` e o `PATCH` de `/clientes/{id}`. O registro no jardim de fungo não tem a cara do contrato: o crédito está guardado como texto decimal (`&quot;credito&quot;: &quot;19.90&quot;`), a criação como milissegundos (`&quot;criado_ms&quot;: 1773491400000`), e há campos que nenhum cliente pode ver, como `senha_hash` e `_versao`. O OpenAPI publicado promete outra coisa: `credito_centavos` inteiro, `criado_em` em RFC 3339, `apelido` sempre presente (string ou null). A Ada avisa: &quot;Quem traduz o registro para o contrato é o seu código. Se ele vazar um campo ou errar um centavo, o contrato mentiu.&quot;</p>
+      <h3>A ideia</h3>
+      <p>A <strong>representação</strong> é uma tradução explícita do registro interno para o formato do contrato, campo por campo. Nunca se devolve o objeto guardado: ele tem campos internos e tipos que o contrato não promete. Dinheiro vira <strong>inteiro em centavos</strong> sem passar por float (`Number(&quot;0.29&quot;) * 100` dá 28.999999999999996); data vira <strong>RFC 3339</strong> (`toISOString()` já dá UTC com `Z`); campo opcional aparece como <strong>null</strong>, não some. No <strong>PATCH</strong> com `application/merge-patch+json` (RFC 7396), ausente mantém, null remove, objeto aninhado é mesclado e lista é trocada inteira. O servidor aplica o patch <strong>numa cópia</strong>, valida o resultado e só então grava; patch inválido não pode deixar o recurso pela metade.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Representação</dt><dd>O formato do contrato, montado campo a campo a partir do registro interno.</dd></div>
+          <div><dt>Somente leitura</dt><dd>Campo que aparece na resposta, mas que o cliente não pode mudar (readOnly no OpenAPI), como id e credito_centavos.</dd></div>
+          <div><dt>Accept-Patch</dt><dd>Cabeçalho da RFC 5789 que lista os formatos de patch que o recurso aceita.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Monte a resposta <strong>campo a campo</strong> a partir do registro, com os tipos do contrato, e aplique patch <strong>numa cópia</strong> que só é gravada depois de validada.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The contract in code. Build the response <strong>field by field</strong> from the record, with the contract&#x27;s types, and apply patches <strong>to a copy</strong> that is only stored once validated.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../01/">‹ Mundo 1</a> <a href="../03/">Mundo 3 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

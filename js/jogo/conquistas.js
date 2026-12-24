@@ -1,4 +1,4 @@
-// Axolotl.dl: contas de vidro. Celebram o que o próprio jogo consegue observar (fechar um ato, resolver casos novos
+// Ant.api: selos na parede da câmara. Celebram o que o próprio jogo consegue observar (fechar um ato, resolver casos novos
 // sem ajuda, revisar, ter certeza e acertar). Não liberam nada: XP não substitui domínio (GDD).
 import { L } from './i18n.js';
 import { h } from './ui.js';
@@ -11,21 +11,23 @@ const doAto = (n, nome, icon) => ({
   medir: (C, st) => { const ids = C.mundos.filter(m => m.ato === n).flatMap(m => m.missoes); return [feitas(st, ids), ids.length]; },
 });
 export const CONQUISTAS = [
-  { id: 'primeira', icone: 'neuronio', nome: { pt: 'Primeira faísca', en: 'First spark' }, desc: { pt: 'Concluir a primeira missão.', en: 'Complete the first mission.' },
+  { id: 'primeira', icone: 'seta', nome: { pt: 'Primeiro pedido', en: 'First request' }, desc: { pt: 'Concluir a primeira missão.', en: 'Complete the first mission.' },
     medir: (C, st) => [Math.min(1, feitas(st, C.ordem)), 1] },
-  doAto(1, { pt: 'Descobrir', en: 'Discover' }, 'tensor'),
-  doAto(2, { pt: 'Fundamentar', en: 'Lay foundations' }, 'camadas'),
-  doAto(3, { pt: 'Investigar', en: 'Investigate' }, 'olho'),
-  doAto(4, { pt: 'Entregar', en: 'Deliver' }, 'chip'),
+  doAto(1, { pt: 'Reconhecer', en: 'Recognise' }, 'seta'),
+  doAto(2, { pt: 'Construir', en: 'Build' }, 'pote'),
+  doAto(3, { pt: 'Diagnosticar', en: 'Diagnose' }, 'lupa'),
+  doAto(4, { pt: 'Integrar', en: 'Integrate' }, 'pacote'),
+  { id: 'oficina', icone: 'chave', nome: { pt: 'Mão na massa', en: 'Hands on' }, desc: { pt: 'Passar em 12 oficinas escrevendo o código.', en: 'Pass 12 workshops by writing the code.' },
+    medir: (C, st) => [Math.min(12, Object.entries(st.missoes).filter(([id, m]) => m.concluida && C.missoes[id]?.oficina).length * 3), 12] },
   { id: 'transferir', icone: 'pena', nome: { pt: 'Caso novo, sem ajuda', en: 'New case, no help' }, desc: { pt: 'Resolver 6 casos novos sem pedir dica.', en: 'Solve 6 new cases without a hint.' },
     medir: (C, st) => [Math.min(6, Object.values(st.missoes).filter(m => m.transf && !m.transf.demo && !m.transf.pista).length), 6] },
   { id: 'calibrado', icone: 'alvo', nome: { pt: 'Certeza calibrada', en: 'Calibrated confidence' }, desc: { pt: 'Dizer "tenho certeza" e acertar 5 vezes.', en: 'Say "I\'m sure" and be right 5 times.' },
     medir: (C, st) => [Math.min(5, Object.values(st.missoes).filter(m => m.previsoes?.[0]?.certeza === 3 && m.previsoes[0].acertou).length), 5] },
-  { id: 'revisao', icone: 'relogio', nome: { pt: 'Regeneração', en: 'Regeneration' }, desc: { pt: 'Revisar os cartões em 5 dias diferentes.', en: 'Review the cards on 5 different days.' },
+  { id: 'revisao', icone: 'relogio', nome: { pt: 'Trilha refeita', en: 'Trail retraced' }, desc: { pt: 'Revisar os cartões em 5 dias diferentes.', en: 'Review the cards on 5 different days.' },
     medir: (C, st) => [Math.min(5, (st.revisoes || []).length), 5] },
   { id: 'sequencia', icone: 'fogo', nome: { pt: 'Três dias seguidos', en: 'Three days in a row' }, desc: { pt: 'Jogar em 3 dias seguidos.', en: 'Play on 3 days in a row.' },
     medir: (C, st) => { let m = 0, run = 0, ant = null; for (const d of st.dias) { run = ant === d - 1 ? run + 1 : 1; ant = d; m = Math.max(m, run); } return [Math.min(3, m), 3]; } },
-  { id: 'projeto', icone: 'balanca', nome: { pt: 'Comparação aprovada', en: 'Comparison approved' }, desc: { pt: 'Ter o relatório final aprovado pelo comitê.', en: 'Get the final report approved by the committee.' },
+  { id: 'projeto', icone: 'balanca', nome: { pt: 'Plano aprovado', en: 'Plan approved' }, desc: { pt: 'Ter o plano da API pública aprovado pela Dona Ruth.', en: 'Get the public API plan approved by Dona Ruth.' },
     medir: (C, st) => [st.missoes['projeto-final']?.concluida ? 1 : 0, 1] },
 ];
 
@@ -36,10 +38,10 @@ export const idsGanhas = (C, st) => new Set(calcularConquistas(C, st).filter(c =
 export const novasDesde = (C, st, antes) => calcularConquistas(C, st).filter(c => c.ganha && !antes.has(c.id));
 
 export function selo(c, ganha = true) {
-  return h('span', { class: `selo${ganha ? ' ganho' : ''}`, 'aria-hidden': 'true' }, h('img', { src: `img/conta-${ganha ? 'rosa' : 'apagada'}.webp`, alt: '', width: 80, height: 72 }), icone(c.icone));
+  return h('span', { class: `selo${ganha ? ' ganho' : ''}`, 'aria-hidden': 'true' }, h('img', { src: `img/selo-${ganha ? 'aceso' : 'apagado'}.webp`, alt: '', width: 80, height: 80 }), icone(c.icone));
 }
 export function avisoNovas(novas) {
   if (!novas.length) return null;
-  return h('div', { class: 'novas' }, h('p', { class: 'retorno-tit' }, L('Conta de vidro nova!', 'New glass bead!')),
+  return h('div', { class: 'novas' }, h('p', { class: 'retorno-tit' }, L('Selo novo na parede!', 'New seal on the wall!')),
     h('ul', {}, novas.map(c => h('li', {}, selo(c), h('span', {}, L(c.nome.pt, c.nome.en))))));
 }

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Cliente, servidor, HTTP, métodos e status: aula grátis de back-end e APIs · Ant.api</title>
+<meta name="description" content="Mundo 1 do Ant.api: Dizer o que um pedido HTTP pede e o que o código de status responde. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/ant-api/aulas/01/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cliente, servidor, HTTP, métodos e status: aula grátis de back-end e APIs · Ant.api">
+<meta property="og:description" content="Mundo 1 do Ant.api: Dizer o que um pedido HTTP pede e o que o código de status responde. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/ant-api/aulas/01/">
+<meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=2">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Cliente, servidor, HTTP, métodos e status",
+  "description": "Mundo 1 do Ant.api: Dizer o que um pedido HTTP pede e o que o código de status responde. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/ant-api/aulas/01/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Linha de pedido",
+   "Método seguro",
+   "Idempotente",
+   "Código de status",
+   "Content-Type",
+   "Accept",
+   "Retry-After",
+   "Gateway",
+   "Handler",
+   "Tipo de mídia",
+   "Faixa de mídia",
+   "Allow"
+  ],
+  "image": "https://yucavalcante.com/ant-api/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Ant.api · Curso de back-end e APIs grátis",
+   "url": "https://yucavalcante.com/ant-api/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Ant.api",
+    "item": "https://yucavalcante.com/ant-api/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/ant-api/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Cliente, servidor, HTTP, métodos e status",
+    "item": "https://yucavalcante.com/ant-api/aulas/01/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Ant<b>.api</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 1</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 1 · <span lang="en">Requests</span></p>
+    <h1>Cliente, servidor, HTTP, métodos e status</h1>
+    <p class="sub">Interpretar pedidos e respostas que chegam à colônia. Ao final, você vai saber: dizer o que um pedido HTTP pede e o que o código de status responde.</p>
+    <p><a class="btn" href="../../#/mundo/1">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 1.1</p>
+      <h2 id="c0">A folha que chega ao portão</h2>
+      <p class="caso">São 07:40 na Colônia Atlas. A Estação Sul mandou um pedaço de folha ao portão: um pedido de 12 sementes. O portão respondeu, mas a estação não sabe se o pedido foi criado, e já pensa em mandar de novo. Antes de mexer em qualquer coisa, vamos ler a folha inteira: o que ela pede, a quem, e o que voltou.</p>
+      <h3>A ideia</h3>
+      <p>Um <strong>pedido HTTP</strong> tem três partes: a <strong>linha de pedido</strong> (método, rota e versão, como `POST /pedidos HTTP/1.1`), os <strong>cabeçalhos</strong> (metadados como `Host` e `Content-Type`) e, às vezes, um <strong>corpo</strong>. A <strong>resposta</strong> tem a linha de status (`HTTP/1.1 201 Created`), cabeçalhos e corpo. O <strong>método</strong> tem semântica definida pela RFC 9110: um método <strong>seguro</strong> (GET, HEAD, OPTIONS e o raro TRACE) não muda nada no servidor; um método <strong>idempotente</strong> (os seguros mais PUT e DELETE) pode ser repetido sem mudar o resultado final. O <strong>status</strong> diz, pela primeira casa, quem resolveu ou quem errou: 2xx sucesso, 3xx vá a outro lugar, 4xx o pedido tem problema, 5xx o servidor falhou.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Linha de pedido</dt><dd>A primeira linha do pedido: método, rota e versão do protocolo.</dd></div>
+          <div><dt>Método seguro</dt><dd>Só lê. O cliente não pede nenhuma mudança de estado no servidor (GET, HEAD, OPTIONS e o raro TRACE).</dd></div>
+          <div><dt>Idempotente</dt><dd>Repetir o mesmo pedido deixa o servidor no mesmo estado que mandá-lo uma vez.</dd></div>
+          <div><dt>Código de status</dt><dd>Número de três dígitos na resposta; a primeira casa diz a família.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Leia a linha de pedido primeiro: o <strong>método</strong> promete um efeito (seguro, idempotente ou nenhum dos dois) e o <strong>status</strong> diz quem precisa agir.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The leaf that reaches the gate. Read the request line first: the <strong>method</strong> promises an effect (safe, idempotent or neither) and the <strong>status</strong> says who needs to act.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 1.2</p>
+      <h2 id="c1">Status que dizem a verdade</h2>
+      <p class="caso">O Tico está orgulhoso: o painel do portão marca 0% de erro há uma semana. Mas três estações reclamaram hoje às 10:15. O motivo aparece no log: o portão responde <strong>200 OK</strong> para tudo e põe o problema no corpo, como `{&quot;ok&quot;: false, &quot;erro&quot;: &quot;estoque fora do ar&quot;}`. O monitoramento, os caches e as bibliotecas dos clientes acreditam no 200.</p>
+      <h3>A ideia</h3>
+      <p>O status é o primeiro contrato da resposta, e muita coisa decide só por ele: caches, proxies, novas tentativas automáticas, alertas. Cada código tem <strong>cabeçalhos que o acompanham</strong>: 201 leva `Location`, 405 <strong>precisa</strong> de `Allow`, 401 leva `WWW-Authenticate`, 429 e 503 podem levar `Retry-After`. <strong>Content-Type</strong> descreve o corpo da própria mensagem: no pedido, o que o cliente mandou (se o servidor não aceita, 415); na resposta, o que o servidor devolveu. <strong>Accept</strong> diz o que o cliente <strong>quer receber</strong> (se o servidor não tem, 406). Nos 5xx, a diferença importa: 500 é falha do próprio servidor, 502 e 504 são de um <strong>intermediário</strong> que não recebeu resposta válida (502) ou a tempo (504) do serviço de trás, e 503 é indisponibilidade temporária.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Content-Type</dt><dd>Formato do corpo que vai junto com esta mensagem.</dd></div>
+          <div><dt>Accept</dt><dd>Formatos que o cliente aceita receber na resposta.</dd></div>
+          <div><dt>Retry-After</dt><dd>Quanto esperar antes de tentar de novo: segundos ou uma data HTTP.</dd></div>
+          <div><dt>Gateway</dt><dd>Intermediário que repassa o pedido a outro serviço, como o portão da colônia.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> O status certo, com os <strong>cabeçalhos que o acompanham</strong>, deixa o cliente agir sozinho: corrigir (4xx), esperar (429, 503) ou procurar atrás do portão (502, 504).</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Status codes that tell the truth. The right status, with <strong>the headers that go with it</strong>, lets the client act on its own: fix the request (4xx), wait (429, 503) or look behind the gate (502, 504).</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 1.3</p>
+      <h2 id="c2">O portão escrito à mão</h2>
+      <p class="caso">Sexta, 16:00. A Dona Ruth chama o Tico e você: &quot;Na bancada vocês escolheram opções. Segunda-feira o portão novo entra no ar, e ele é código de vocês.&quot; Ela abre o log do primeiro teste do Tico: a Estação Norte mandou `Content-Type: application/json; charset=utf-8` e levou <strong>415</strong>; um `DELETE /pedidos` levou <strong>404</strong>, e a estação abriu chamado dizendo que a rota tinha sumido. &quot;Cada resposta que vocês escreverem vai ser lida por uma máquina. Escrevam para ela.&quot;</p>
+      <h3>A ideia</h3>
+      <p>Um <strong>handler</strong> é uma função: recebe o pedido e devolve status, cabeçalhos e corpo. Antes de agir, ele responde a uma sequência de perguntas, e cada pergunta tem o seu status: a rota existe? (<strong>404</strong>); o método é aceito nesta rota? (<strong>405</strong>, com `Allow` listando os aceitos); o corpo veio num formato que eu leio? (<strong>415</strong>); dá para ler o corpo? (<strong>400</strong>); o cliente aceita o formato da minha resposta? (<strong>406</strong>). Só então ele age e responde <strong>200</strong>, ou <strong>201</strong> com `Location`. Valores de cabeçalho têm estrutura: `application/json; charset=utf-8` é o <strong>tipo de mídia</strong> `application/json` com um parâmetro, e o tipo não diferencia maiúsculas de minúsculas. Por isso se compara o tipo, nunca a string inteira. Os nomes de cabeçalho também não diferenciam maiúsculas (RFC 9110); nesta oficina eles já chegam em minúsculas.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Handler</dt><dd>A função que recebe um pedido e devolve a resposta: status, cabeçalhos e corpo.</dd></div>
+          <div><dt>Tipo de mídia</dt><dd>O `tipo/subtipo` de um Content-Type, como application/json, sem os parâmetros depois do ponto e vírgula.</dd></div>
+          <div><dt>Faixa de mídia</dt><dd>Valor do Accept que pode cobrir vários tipos: `*/*` (qualquer um) ou `application/*` (qualquer subtipo).</dd></div>
+          <div><dt>Allow</dt><dd>Cabeçalho que lista os métodos aceitos pela rota; obrigatório num 405.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Responda na ordem: rota (404), método (405 + Allow), formato do corpo (415), corpo legível (400), formato da resposta (406); e compare tipos de mídia, nunca a string inteira.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The gate written by hand. Answer in order: route (404), method (405 + Allow), body format (415), parseable body (400), response format (406); and compare media types, never the whole string.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><span></span> <a href="../02/">Mundo 2 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

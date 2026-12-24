@@ -42,6 +42,9 @@ export const ICONES = {
   relogio: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',
   fogo: 'M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1.5 1 2 2 2 3 1-2 1-4 1-7z',
   olho: 'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+  // selos: o broto do primeiro pedido e os sinais de código da oficina (Mão na massa)
+  broto: 'M12 21v-9M12 13c0-4-3-7-8-7 0 4 3 7 8 7zM12 15c0-3 3-6 7-6 0 3-3 6-7 6zM8 21h8',
+  codigo: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
   pena: 'M20 4C12 4 6 9 5 19M5 19l3-3M9 15c4 0 8-3 9-8',
 };
 export function icone(nome, classe = '') {

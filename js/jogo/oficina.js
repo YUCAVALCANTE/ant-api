@@ -122,10 +122,11 @@ export function oficina(ex) {
         h('li', {}, h('code', {}, 'ctx.agora()'), L(' em milissegundos, ', ' in milliseconds, '), h('code', {}, 'ctx.novoId("ped")'), ', ', h('code', {}, 'ctx.hmacSha256Hex(segredo, texto)'), ', ', h('code', {}, 'ctx.iguaisTempoConstante(a, b)'), ', ', h('code', {}, 'ctx.log(...)')),
         h('li', {}, L('Devolva ', 'Return '), h('code', {}, '{ status, cabecalhos, corpo }'), L(' direto (sem async).', ' directly (no async).')))),
     h('label', { class: 'of-rot', for: id }, L('Seu código', 'Your code')),
+    // a dica do teclado fica ao lado do rótulo no computador (não empurra os botões para baixo do piso); no celular, depois deles
+    h('p', { class: 'small of-dica', id: `${id}-dica` }, L('Tab escreve dois espaços · Esc e depois Tab sai do editor · linha comprida: role para o lado.', 'Tab types two spaces · Esc then Tab leaves the editor · long line: scroll sideways.')),
     // linhas longas não quebram (uma instrução não se parte no meio): o editor rola na horizontal, com a barra à vista
     vidro,
     h('div', { class: 'bc-acoes' }, botao, recomecar, status),
-    h('p', { class: 'small of-dica', id: `${id}-dica` }, L('Tab escreve dois espaços. Para sair do editor pelo teclado, aperte Esc e depois Tab. Linha comprida: role o editor para o lado.', 'Tab types two spaces. To leave the editor with the keyboard, press Esc and then Tab. Long line: scroll the editor sideways.')),
     lista, solucao);
   return {
     el, focar: () => editor,

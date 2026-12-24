@@ -38,14 +38,17 @@ export function progresso() {
   return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp };
 }
 
+const melhor = (a, n) => !a || (a.demo && !n.demo) || (!n.demo && (n.pista || 0) < (a.pista || 0));
 // Junta o progresso da conta com o deste aparelho sem perder nada dos dois lados.
 export function juntarProgresso(nuvem) {
   if (!nuvem || nuvem.v !== VERSAO) return;
   for (const [id, m] of Object.entries(nuvem.missoes || {})) {
     const l = E.missoes[id];
     if (!l) { E.missoes[id] = m; continue; }
-    l.etapas = { ...m.etapas, ...l.etapas };
-    l.transf = l.transf || m.transf || null;
+    const etapas = { ...m.etapas };
+    for (const [i, e] of Object.entries(l.etapas || {})) if (melhor(etapas[i], e) || !(etapas[i] && melhor(e, etapas[i]))) etapas[i] = e;
+    l.etapas = etapas;
+    l.transf = (m.transf && melhor(l.transf, m.transf) ? m.transf : l.transf) || null;
     l.concluida = l.concluida || m.concluida;
     l.concluidaEm = Math.min(l.concluidaEm || Infinity, m.concluidaEm || Infinity);
     if (!isFinite(l.concluidaEm)) delete l.concluidaEm;
@@ -79,12 +82,13 @@ export function registrarAtividade() {
   if (E.dias[E.dias.length - 1] !== d) E.dias.push(d);
 }
 
-// Registra uma etapa resolvida. A primeira resolução vale; jogar de novo só melhora (tira a marca de exemplo).
+// Registra uma etapa resolvida. A primeira resolução vale; jogar de novo só melhora (tira a marca de exemplo ou usa
+// menos dicas), então o domínio mostrado no mundo é sempre o melhor que a pessoa já alcançou.
 export function registrarEtapa(id, indice, { pista = 0, demo = false, transf = false } = {}) {
   const m = missao(id);
   const novoReg = { pista, demo, em: Date.now() };
-  if (transf) m.transf = !m.transf || (m.transf.demo && !demo) ? novoReg : m.transf;
-  else { const a = m.etapas[indice]; m.etapas[indice] = !a || (a.demo && !demo) ? novoReg : a; }
+  if (transf) m.transf = melhor(m.transf, novoReg) ? novoReg : m.transf;
+  else { const a = m.etapas[indice]; m.etapas[indice] = melhor(a, novoReg) ? novoReg : a; }
   registrarAtividade();
   salvar();
 }

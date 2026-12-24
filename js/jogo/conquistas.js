@@ -11,13 +11,13 @@ const doAto = (n, nome, icon) => ({
   medir: (C, st) => { const ids = C.mundos.filter(m => m.ato === n).flatMap(m => m.missoes); return [feitas(st, ids), ids.length]; },
 });
 export const CONQUISTAS = [
-  { id: 'primeira', icone: 'seta', nome: { pt: 'Primeiro pedido', en: 'First request' }, desc: { pt: 'Concluir a primeira missão.', en: 'Complete the first mission.' },
+  { id: 'primeira', icone: 'broto', nome: { pt: 'Primeiro pedido', en: 'First request' }, desc: { pt: 'Concluir a primeira missão.', en: 'Complete the first mission.' },
     medir: (C, st) => [Math.min(1, feitas(st, C.ordem)), 1] },
-  doAto(1, { pt: 'Reconhecer', en: 'Recognise' }, 'seta'),
+  doAto(1, { pt: 'Reconhecer', en: 'Recognise' }, 'olho'),
   doAto(2, { pt: 'Construir', en: 'Build' }, 'pote'),
   doAto(3, { pt: 'Diagnosticar', en: 'Diagnose' }, 'lupa'),
   doAto(4, { pt: 'Integrar', en: 'Integrate' }, 'pacote'),
-  { id: 'oficina', icone: 'chave', nome: { pt: 'Mão na massa', en: 'Hands on' }, desc: { pt: 'Passar em 12 oficinas escrevendo o código.', en: 'Pass 12 workshops by writing the code.' },
+  { id: 'oficina', icone: 'codigo', nome: { pt: 'Mão na massa', en: 'Hands on' }, desc: { pt: 'Passar em 12 oficinas escrevendo o código.', en: 'Pass 12 workshops by writing the code.' },
     medir: (C, st) => [Math.min(12, Object.entries(st.missoes).filter(([id, m]) => m.concluida && C.missoes[id]?.oficina).length * 3), 12] },
   { id: 'transferir', icone: 'pena', nome: { pt: 'Caso novo, sem ajuda', en: 'New case, no help' }, desc: { pt: 'Resolver 6 casos novos sem pedir dica.', en: 'Solve 6 new cases without a hint.' },
     medir: (C, st) => [Math.min(6, Object.values(st.missoes).filter(m => m.transf && !m.transf.demo && !m.transf.pista).length), 6] },

@@ -57,8 +57,8 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=5">
-<link rel="stylesheet" href="{r}css/aula.css?v=4">
+<link rel="stylesheet" href="{r}css/jogo.css?v=6">
+<link rel="stylesheet" href="{r}css/aula.css?v=5">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
 </script>
@@ -155,7 +155,7 @@ def pagina_indice(C):
   <header class="aula-topo com-figura">
     <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../img/ada.webp" alt="" width="290" height="260"></div>
     <p class="kicker-claro">Curso grátis · 12 mundos · 36 casos</p>
-    <h1 class="titulo-indice">Aulas de back-end e APIs</h1>
+    <h1 class="titulo-indice">Aulas de <span class="sem-quebra">back-end</span> e APIs</h1>
     <p class="sub">{e(desc)} Cada aula resume o que o jogo ensina; para praticar com casos, dicas e revisão, jogue.</p>
     <p><a class="btn" href="../">Jogar o Ant.api</a> <a class="btn couro" href="../ementa/">Ver a ementa</a></p>
   </header>

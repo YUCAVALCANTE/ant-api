@@ -180,23 +180,26 @@
     });
   });
 
-  /* ---------- Painel animado do topo: as linhas aparecem uma a uma ---------- */
+  /* ---------- Painel animado do topo: as linhas chegam uma a uma, em ordem de horário; com o túnel cheio, recomeça ---------- */
   var linhas = Array.prototype.slice.call(document.querySelectorAll('.w-linhas li'));
-  var timer = null, passo = 0, MAX = 4;
+  var timer = null, passo = 0;
   function painel() {
     clearTimeout(timer);
     if (!linhas.length) return;
-    if (parado()) { linhas.forEach(function (li, i) { li.hidden = i >= MAX; li.classList.remove('entrando'); }); return; }
+    // parado: o registro inteiro à vista, em ordem
+    if (parado()) { linhas.forEach(function (li) { li.hidden = false; li.classList.remove('entrando'); }); return; }
     linhas.forEach(function (li) { li.hidden = true; });
     passo = 0;
     (function proximo() {
-      var visiveis = linhas.filter(function (li) { return !li.hidden; });
-      if (visiveis.length >= MAX) visiveis[0].hidden = true;
-      var li = linhas[passo % linhas.length];
+      if (passo >= linhas.length) {
+        // o registro fica cheio um tempo e depois o dia recomeça do primeiro pedido (os horários nunca saem de ordem)
+        timer = setTimeout(function () { linhas.forEach(function (li) { li.hidden = true; }); passo = 0; proximo(); }, 6000);
+        return;
+      }
+      var li = linhas[passo];
       li.hidden = false; li.classList.remove('entrando'); void li.offsetWidth; li.classList.add('entrando');
-      li.parentNode.appendChild(li);
       passo++;
-      timer = setTimeout(proximo, passo < 3 ? 450 : 2100);
+      timer = setTimeout(proximo, passo < 3 ? 450 : 1400);
     })();
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else painel(); });

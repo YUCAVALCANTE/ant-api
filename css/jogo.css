@@ -230,10 +230,10 @@ main:focus { outline: none; box-shadow: none; }
 .mundo-cab h1 { font-size: clamp(1.9rem, 4.4vw, 2.8rem); margin: 0 0 6px; }
 .mundo-cab h1 small { display: block; font: 600 1.05rem var(--sans); color: var(--marrom-s); margin-top: 4px; letter-spacing: 0; }
 .mundo-cab .lead { margin: 8px 0 0; }
-.mundo-missoes { position: relative; z-index: 0; margin: 6px 0 0; padding: 10px 0 0 70px; }
-.mundo-missoes::before { content: ""; position: absolute; z-index: -1; left: 4px; top: -30px; bottom: 34px; width: 70px; background: url(../img/poco.webp) 0 0 / 70px 100% no-repeat; }
-/* o poço acaba numa camarazinha de folhas guardadas: não termina do nada */
-.mundo-missoes::after { content: ""; position: absolute; z-index: -1; left: -14px; bottom: -14px; width: 108px; height: 75px; background: url(../img/camara-cheia.webp) 0 0 / 100% 100% no-repeat; }
+.mundo-missoes { position: relative; z-index: 0; margin: 6px 0 0; padding: 10px 0 74px 70px; }
+.mundo-missoes::before { content: ""; position: absolute; z-index: -1; left: 4px; top: -30px; bottom: 50px; width: 70px; background: url(../img/poco.webp) 0 0 / 70px 100% no-repeat; }
+/* o poço desce além da última missão e acaba numa camarazinha de folhas guardadas, inteira à vista */
+.mundo-missoes::after { content: ""; position: absolute; z-index: -1; left: -15px; bottom: 0; width: 108px; height: 75px; background: url(../img/camara-cheia.webp) 0 0 / 100% 100% no-repeat; }
 .sumario { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .cap { position: relative; display: flex; align-items: center; gap: 16px; min-height: 96px; padding: 16px 30px 16px 22px; color: var(--texto-esc);
   background: url(../img/boca.webp) 0 0 / 100% 100% no-repeat; }
@@ -372,9 +372,14 @@ body.em-foco .topo { display: none; }
   padding: 40px 34px 34px; color: var(--texto-esc); background: url(../img/camara-caso-cel.webp) 0 0 / 100% 100% no-repeat; }
 .foco-lado:not(:has(.figura)) { background: none; padding: 0; }
 .figura { display: flex; justify-content: center; padding: 6px 0 0; position: relative; }
-.figura::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 2px; height: 8px; border-radius: 50%; background: #1a110b; opacity: .5; }
+.figura { padding-bottom: 12px; }
+/* a saliência: um torrão de areia que sai da parede da câmara, com a borda de cima clara e sombra embaixo */
+.figura::before { content: ""; position: absolute; left: -34px; right: 14%; bottom: 0; height: 20px; z-index: 0;
+  border-radius: 4px 60% 70% 10px / 4px 90% 100% 10px; background: var(--grao), #7a5638;
+  box-shadow: inset 0 3px 0 rgba(239, 224, 189, .32), inset 0 -4px 0 rgba(26, 17, 11, .35), 0 6px 8px rgba(26, 17, 11, .55); }
+.figura::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 14px; height: 6px; border-radius: 50%; background: #1a110b; opacity: .45; z-index: 0; }
 .figura { flex: none; }
-.figura img { position: relative; z-index: 1; width: 130px; }
+.figura img { position: relative; z-index: 1; width: 130px; margin-bottom: 8px; }
 .figura-ruth img { width: 140px; }
 .etiquetas:empty { display: none; }
 .etiquetas { flex: none; padding: 4px 4px 4px 0; border-radius: 8px; }
@@ -405,6 +410,14 @@ body.em-foco .topo { display: none; }
 .piso-dentro::after { content: ""; position: absolute; left: 0; right: 0; top: -26px; height: 28px; background: var(--grao), var(--humus); -webkit-mask: url(../img/borda-cima.webp) 0 0 / 1200px 28px repeat-x; mask: url(../img/borda-cima.webp) 0 0 / 1200px 28px repeat-x; pointer-events: none; }
 .piso-botoes { display: flex; gap: 14px; justify-content: flex-end; width: 100%; }
 .piso-botoes .btn.couro { box-shadow: inset 0 0 0 2px rgba(239, 224, 189, .7); }
+.rot-curto { display: none; }
+/* 6. a pergunta de certeza no piso, à esquerda dos botões: sempre à vista antes do Verificar */
+.piso-dentro > .certeza { flex: 0 1 auto; margin: 0 18px 0 0; padding: 0; color: var(--creme); background: none; -webkit-mask: none; mask: none; flex-wrap: wrap; gap: 6px 8px; }
+.piso-dentro > .certeza legend { float: left; width: auto; margin: 0 4px 0 0; font-size: .92rem; color: var(--clara); }
+.piso-dentro > .certeza .cz { min-height: 44px; padding: 0 14px; font-size: .9rem; color: var(--tinta); }
+.piso-dentro > .certeza .cz:has(input:checked) { color: var(--clara); background: var(--grao), var(--terra); box-shadow: inset 0 3px 4px rgba(0, 0, 0, .35), 0 0 0 2px var(--clara); }
+.piso-dentro > .certeza .cz:has(input:focus-visible) { outline-color: var(--clara); }
+.piso-dentro > .certeza + .piso-botoes { flex: 1 0 auto; width: auto; }
 
 /* ---------- fala de um bicho: ele de corpo inteiro no chão da câmara, o balão ao lado ---------- */
 .fala { display: flex; align-items: flex-end; gap: 10px; margin: 0 0 22px; padding: 46px 52px 30px 36px; min-height: 210px; color: var(--tinta);
@@ -594,8 +607,8 @@ body.em-foco .topo { display: none; }
 .of-ajuda[open] .of-ajuda-abre { transform: rotate(225deg) translateY(-2px); }
 .of-ajuda ul { margin: 10px 0 0; padding: 18px 20px 18px 34px; font-size: .93rem; border-radius: 16px 20px 14px 18px; background: var(--leve), var(--creme); }
 .of-rot { display: inline-block; margin: 6px 0 6px; padding: 4px 12px; font: 600 .8rem var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--creme); background: var(--grao), var(--humus); border-radius: 10px 14px 9px 12px; }
-.of-editor { display: block; width: 100%; min-height: 200px; height: clamp(200px, calc(100dvh - 640px), 560px); resize: none; padding: 16px 18px; tab-size: 2; white-space: pre; overflow-wrap: normal; overflow: auto;
-  font: 400 .95rem/1.6 var(--mono); color: #f6ead0; caret-color: var(--ouro-claro); background: #22170f;
+.of-editor { display: block; width: 100%; min-height: 200px; height: clamp(224px, calc(100dvh - 676px), 560px); resize: none; padding: 14px 18px; tab-size: 2; white-space: pre; overflow-wrap: normal; overflow: auto;
+  font: 400 .95rem/1.5 var(--mono); color: #f6ead0; caret-color: var(--ouro-claro); background: #22170f;
   border: 0; border-radius: 12px 14px 10px 13px; box-shadow: inset 0 6px 10px rgba(0, 0, 0, .45); margin: 0;
   scrollbar-color: var(--ocre) #3a2719; scrollbar-width: auto; }
 .of-editor::-webkit-scrollbar { width: 14px; height: 14px; }
@@ -612,7 +625,11 @@ body.em-foco .topo { display: none; }
   font: 800 1.2rem var(--sans); color: var(--ouro-claro); border-radius: 0 14px 13px 0; background: linear-gradient(90deg, rgba(34, 23, 15, 0), #22170f 70%); }
 .of-vidro.transborda .of-rola { display: grid; }
 .of-editor[readonly] { color: #d8c8a8; }
-.of-dica { margin: 0 0 12px; padding: 6px 12px; display: table; border-radius: 10px; background: var(--leve), var(--creme); }
+/* o rótulo "Seu código" e a dica do teclado dividem a mesma linha; o resto ocupa a largura toda */
+.oficina-ex { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.oficina-ex > * { grid-column: 1 / -1; min-width: 0; }
+.oficina-ex > .of-rot { grid-column: 1; justify-self: start; }
+.oficina-ex > .of-dica { grid-column: 2; justify-self: start; margin: 0; padding: 4px 12px; font-size: .84rem; line-height: 1.35; border-radius: 10px; background: var(--leve), var(--creme); }
 .of-falha { margin-top: 4px; }
 .of-falha .small { color: var(--texto-esc-s); margin: 0 0 4px; }
 .of-motivos { margin: 0 0 10px; padding-left: 1.2em; color: #ffcfb6; font-size: .93rem; }
@@ -828,8 +845,9 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .rodape { padding: 38px 18px 32px; }
   .mundo-cab { flex-direction: column; align-items: flex-start; gap: 8px; }
   .mundo-boca { width: 150px; height: 104px; }
-  .mundo-missoes { padding-left: 36px; }
-  .mundo-missoes::before { left: -6px; width: 44px; background-size: 44px 100%; }
+  .mundo-missoes { padding: 10px 0 62px 36px; }
+  .mundo-missoes::before { left: 2px; bottom: 40px; width: 44px; background-size: 44px 100%; }
+  .mundo-missoes::after { left: -2px; width: 84px; height: 58px; }
   .cap { flex-wrap: wrap; gap: 10px 12px; padding: 18px 22px 18px 16px; background-image: url(../img/boca-cel.webp); }
   .cap.concluida { background-image: url(../img/boca-cel-sel.webp); }
   .cap::before { left: -24px; width: 34px; height: 24px; margin-top: -12px; }
@@ -896,6 +914,13 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .piso-botoes { grid-area: botoes; gap: 8px; flex-wrap: nowrap; }
   .piso-mais { right: 12px; top: -20px; min-height: 26px; padding: 0 10px; font-size: .7rem; }
   .piso-botoes .btn { flex: 1 1 auto; min-width: 0; min-height: 50px; padding: 0 14px; font-size: .98rem; white-space: nowrap; }
+  .rot-longo { display: none; }
+  .rot-curto { display: inline; }
+  /* a certeza no piso do celular: uma linha de pílulas curtas, acima dos botões */
+  .piso-dentro { grid-template-areas: "ada balao" "ada certeza" "ada botoes"; }
+  .piso-dentro > .certeza { grid-area: certeza; margin: 0 0 8px; flex-wrap: nowrap; align-items: center; gap: 6px; }
+  .piso-dentro > .certeza legend { margin: 0 2px 0 0; font-size: .82rem; white-space: nowrap; }
+  .piso-dentro > .certeza .cz { flex: 1 1 auto; justify-content: center; min-height: 44px; padding: 0 8px; font-size: .82rem; white-space: nowrap; }
   /* a fala no celular é um balão: o bicho inteiro em cima, no chão de areia, e o balão embaixo apontando para ele */
   .fala { flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-height: 0; background: none; }
   .fala-corpo { width: 118px !important; align-self: flex-start; order: 0; margin: 0 0 12px 22px; position: relative; }
@@ -948,10 +973,14 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .item-cl, .num-linha, .troca, .recibos, .nota-papel, .ficha-cat, .fluxo, .tab-rolagem, .bc-teste, .of-teste, .parecer li, .of-solucao { padding: 32px 26px 28px 32px; background-image: url(../img/camara-cel-b.webp); }
   .bc-troca { grid-template-columns: 1fr; }
   .bc-ops { flex-direction: row; flex-wrap: wrap; }
-  .bc-campos { grid-template-columns: minmax(0, 1fr); padding: 48px 26px 34px 30px; gap: 10px; background-image: url(../img/camara-cel-b.webp); }
+  .bc-campos { grid-template-columns: minmax(0, 1fr); padding: 54px 34px 50px 50px; gap: 10px; background-image: url(../img/camara-cel-b.webp); }
+  .bc-campos-tit { text-align: center; margin-left: -16px; }
   .bc-op { min-height: 44px; padding: 0 12px; font-size: .86rem; }
   .bc-status, .of-status { font-size: .86rem; }
-  .of-editor { font-size: .78rem; line-height: 1.5; padding: 10px 12px; height: min(42dvh, 19em); min-height: 160px; }
+  /* oito linhas de código e a barra de rolagem: o "Rodar os testes" cabe acima do piso */
+  .of-editor { font-size: .78rem; line-height: 1.5; padding: 10px 12px; height: 14.8em; min-height: 120px; }
+  .oficina-ex > .of-dica { grid-column: 1 / -1; order: 1; margin: 0 0 12px; }
+  .oficina-ex > .lista-testes, .oficina-ex > .of-testes, .oficina-ex > .of-solucao { order: 2; }
   .certificado { padding: 28px 18px; }
   .cert-validacao { flex-direction: column; text-align: center; }
   dialog { padding: 18px 18px; }

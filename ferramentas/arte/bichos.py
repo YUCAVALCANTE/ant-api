@@ -185,9 +185,11 @@ def ruth(k, pose="normal"):
     7 patas finas articuladas, inclinadas para trás."""
     import math
     s = ""
+    # as patinhas aparecem embaixo da carapaça: fêmur escuro e a ponta clara, para não sumirem no fundo da câmara
     for i in range(7):
-        x = 48 - i * 12
-        s += _perna(k, [(x, 4), (x - 2, 12), (x - 7, 16)], "#4a3526", 2.8)
+        x = 50 - i * 12
+        s += _perna(k, [(x, 2), (x - 1, 12), (x - 6, 18)], "#3a281b", 3.4)
+        s += _perna(k, [(x - 1, 11), (x - 6, 18), (x - 10, 19)], "#b08458", 2.6)
     # corpo: cúpula do péreon e o pléon afinando atrás
     corpo = "M-62,7 C-70,-4 -66,-34 -40,-50 C-20,-60 22,-60 46,-48 C58,-40 64,-26 64,-10 C66,-2 66,2 64,6 C40,10 -30,10 -62,7Z"
     s += areia(k, corpo, BASALTO)
@@ -216,11 +218,15 @@ def ruth(k, pose="normal"):
         xm = (a + c) / 2
         s += f'<ellipse cx="{xm:.1f}" cy="{topo(xm) + 11:.1f}" rx="2.5" ry="1.8" fill="#e8c88a" opacity=".9"/>'
 
-    # cabeça integrada: a placa cefálica continua a primeira placa, com o olho de lado
-    s += areia(k, "M58,-18 C66,-18 74,-14 77,-7 C79,0 74,6 66,7 L60,6 C60,-2 60,-10 58,-18Z", "#5e4430")
-    s += f'<path d="M58,-18 C60,-10 60,-2 60,6" fill="none" stroke="#3f2a1c" stroke-width="2" filter="url(#{k}-fino)"/>'
-    s += '<ellipse cx="68" cy="-8" rx="2.2" ry="1.8" fill="#1a1612"/>'
-    ants = (("M76,-8 L85,-15 L93,-11", "M74,-10 L81,-19 L89,-18") if pose != "pensa" else ("M76,-6 L87,-7 L93,0", "M74,-8 L84,-11 L91,-6"))
+    # cabeça integrada: a placa cefálica continua a primeira placa, um tom mais quente, com o olho de lado bem marcado
+    s += areia(k, "M57,-20 C67,-21 76,-15 79,-7 C81,1 76,7 67,8 L59,7 C60,-2 60,-11 57,-20Z", "#80603f")
+    s += f'<path d="M57,-20 C60,-11 60,-2 59,7" fill="none" stroke="#3f2a1c" stroke-width="2.2" filter="url(#{k}-fino)"/>'
+    s += '<ellipse cx="69" cy="-8" rx="3.6" ry="3.2" fill="#efe0bd" opacity=".85"/>'
+    s += '<ellipse cx="69.6" cy="-7.6" rx="2.7" ry="2.5" fill="#140e0a"/><circle cx="68.6" cy="-8.8" r=".9" fill="#fff3d6"/>'
+    # duas antenas curtas de dois segmentos (haste + flagelo, uma dobra), em areia clara para aparecerem no escuro
+    ants = (("M77,-9 L87,-18 L97,-15", "M75,-12 L82,-23 L92,-24") if pose != "pensa" else ("M77,-7 L89,-9 L96,-1", "M75,-10 L86,-14 L94,-9"))
     for j, d in enumerate(ants):
-        s += linha(k, d, "#4a3526" if j == 0 else "#33241a", 2.1)
+        s += linha(k, d, "#c9a273" if j == 0 else "#9c7650", 2.8)
+        px, py = d.split(" L")[-1].split(",")
+        s += f'<circle cx="{px}" cy="{py}" r="1.9" fill="{"#c9a273" if j == 0 else "#9c7650"}"/>'
     return s

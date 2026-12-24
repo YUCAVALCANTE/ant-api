@@ -78,7 +78,7 @@ widget_html = f'''<figure class="painel camara-escura" {aria(w["titulo"])}>
           <ol class="w-linhas">{widget_linhas}</ol>
         </figure>'''
 stats = [(str(n_mundos), L("mundos", "worlds")), (str(n_missoes), L("missões", "missions")), (str(n_oficinas), L("oficinas de código", "code workshops")),
-         ("1", L("projeto final", "final project")), ("0", L("custo", "cost"))]
+         ("1", L("projeto final", "final project"))]
 stats_html = "".join(f'<li><b>{v}</b>{T(t)}</li>' for v, t in stats)
 alt_cena = L("O formigueiro da Colônia Atlas em corte, entre dois vidros, feito de camadas de areia colorida: túneis ligam o portão, o jardim de fungo, a fila, as tarefas, o estoque e a fila morta; o Tico, uma joaninha, explora o gramado; a Dona Ruth, um tatuzinho, descansa no estoque; e a Ada, uma saúva, segura um pedaço de folha no seu ninho.",
              "The Atlas Colony anthill in cross-section, between two panes of glass, made of layers of coloured sand: tunnels link the gate, the fungus garden, the queue, the jobs, the store and the dead-letter chamber; Tico, a ladybird, explores the lawn; Dona Ruth, a woodlouse, rests in the store; and Ada, a leafcutter ant, holds a piece of leaf in her nest.")
@@ -175,7 +175,7 @@ oficina_html = f'''
         </div>
         <figure class="of-editor camara-escura" {aria(L("Exemplo de oficina: o código e o resultado dos testes", "Workshop example: the code and the test results"))}>
           <figcaption><span class="of-arq">{e(OF["arquivo"])}</span>{T(L("exemplo", "example"), "span", "of-ex")}</figcaption>
-          <pre class="of-codigo"><code>{cod}</code></pre>
+          <pre class="of-codigo" tabindex="0" role="region" {aria(L("Código de portao.js", "Code of portao.js"))}><code>{cod}</code></pre>
           <ul class="of-testes">{of_testes}</ul>
           <div class="of-fala"><img src="../img/retrato-ruth.webp" alt="" width="144" height="144" loading="lazy"><p class="balao">{T(L("Dona Ruth", "Dona Ruth"), "b", "balao-tit")} {T(OF["fala"])}</p></div>
         </figure>
@@ -247,7 +247,7 @@ missao_html = f'''
           </div>
         </div>
       </div>
-      <details class="pg-mais placa-areia"><summary>{T(L("Como essa missão funciona no jogo", "How this mission works in the game"))}</summary>
+      <details class="pg-mais placa-areia"><summary>{T(L("Como essa missão funciona no jogo", "How this mission works in the game"))}<span class="pg-mais-abre" aria-hidden="true"></span></summary>
           {criterios}
       </details>'''
 

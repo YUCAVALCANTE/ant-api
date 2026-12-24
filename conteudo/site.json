@@ -6,7 +6,7 @@
  "slogan": "Small requests. Powerful systems.",
  "num": 8,
  "linha": "Core Learning Games",
- "versao_css": 4,
+ "versao_css": 5,
  "esquema": "light",
  "cores": {
   "fundo": "#4b3221"
@@ -167,8 +167,8 @@
   },
   {
    "nome": {
-    "pt": "Entregar",
-    "en": "Deliver"
+    "pt": "Integrar",
+    "en": "Integrate"
    },
    "desc": {
     "pt": "Escolher a interface certa, investigar falhas entre serviços e publicar um contrato que outras pessoas consigam usar.",

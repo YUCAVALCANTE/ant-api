@@ -77,6 +77,7 @@ export function telaMissao(C, raiz, id) {
 
   function ir(n) {
     passo = n;
+    F.piso.querySelector('.certeza')?.remove();
     E.salvarPasso(id, Math.min(passo, total - 1));
     F.progresso(passo / total);
     som.pagina();
@@ -109,8 +110,8 @@ export function telaMissao(C, raiz, id) {
     const retorno = h('div', { class: 'retorno', hidden: true });
     let pista = 0, demo = false, resolvido = false, certeza = null;
     const npistas = (ex.pistas || []).length;
-    const certezaEl = (!transf && indice === 0) ? h('fieldset', { class: 'certeza' }, h('legend', {}, t('certeza')),
-      ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: 'cz' }, r, h('span', {}, t(`certeza${n}`))); })) : null;
+    const certezaEl = (!transf && indice === 0) ? h('fieldset', { class: 'certeza' }, h('legend', {}, h('span', { class: 'rot-longo' }, t('certeza')), h('span', { class: 'rot-curto' }, t('certezaCurto'))),
+      ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: 'cz' }, r, h('span', { class: 'rot-longo' }, t(`certeza${n}`)), h('span', { class: 'rot-curto' }, t(`certeza${n}c`))); })) : null;
     // o pedido da oficina é um texto longo: vai em letra de corpo e, no celular, recolhido em poucas linhas (abre num toque)
     const longo = ex.tipo === 'oficina';
     const titulo = rico(ex.enunciado, 'h1', { tabindex: '-1', class: longo ? 'enunciado-longo' : null, id: longo ? `enun-${id}` : null });
@@ -126,7 +127,7 @@ export function telaMissao(C, raiz, id) {
       transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
       ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null,
       (ex.contexto || []).map(contexto),
-      x.el, certezaEl, retorno);
+      x.el, retorno);
     dizer(ex.fala || (transf ? L('Caso novo. Mesma ideia, outro lugar.', 'New case. Same idea, different place.') : ex.tipo === 'oficina' ? L('Escreva a função e rode os testes quantas vezes quiser. O jogo confere pelo que ela responde.', 'Write the function and run the tests as many times as you like. The game checks what it responds.') : ex.tipo === 'bancada' ? L('Mexa nas escolhas e rode os testes. Dá para rodar quantas vezes quiser.', 'Change the choices and run the tests. You can run them as many times as you like.') : L('Escolha com calma; dá para tentar de novo.', 'Take your time; you can try again.')));
 
     const bDica = botao(t('pedirDica'), 'couro', () => {
@@ -146,6 +147,8 @@ export function telaMissao(C, raiz, id) {
     });
     const bVer = botao(t('verificar'), 'ouro', conferir);
     limpar(F.botoes).append(bDica, bVer);
+    // a pergunta de certeza fica junto do Verificar, no piso (sempre à vista antes de verificar); no celular, com rótulos curtos
+    if (certezaEl) F.piso.insertBefore(certezaEl, F.botoes);
     focarTitulo();
 
     function conferir() {
@@ -230,9 +233,11 @@ export function telaMissao(C, raiz, id) {
       avisoNovas(novas)));
     dizer(L('Mais uma câmara funcionando na colônia.', 'One more chamber working in the colony.'));
     reagir('feliz');
+    // no celular os rótulos encurtam ("Formigueiro", "Próxima") para caber nas pílulas do piso
+    const rotulo = (longo, curto) => [h('span', { class: 'rot-longo' }, longo), h('span', { class: 'rot-curto' }, curto)];
     limpar(F.botoes).append(
-      botao(t('paraEstante'), 'couro', () => { location.hash = '#/'; }),
-      prox ? botao(t('proxima'), 'ouro', () => { location.hash = `#/missao/${prox}`; }) : projetoAberto ? botao(t('projeto'), 'ouro', () => { location.hash = '#/projeto'; }) : null);
+      botao(rotulo(t('paraEstante'), t('paraEstanteCurto')), 'couro', () => { location.hash = '#/'; }),
+      prox ? botao(rotulo(t('proxima'), t('proximaCurto')), 'ouro', () => { location.hash = `#/missao/${prox}`; }) : projetoAberto ? botao(t('projeto'), 'ouro', () => { location.hash = '#/projeto'; }) : null);
     focarTitulo();
     anunciar(`${t('fimTitulo')}. ${xpGanho ? t('fimXp', { n: xpGanho }) : ''}`);
   }

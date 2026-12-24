@@ -20,17 +20,19 @@
 .termos div { margin: 0 0 8px; }
 .termos dt { font-weight: 700; }
 .termos dd { margin: 0; }
-.regra-aula { position: relative; padding: 14px 18px 14px 70px; margin-top: 18px; border-radius: 16px 20px 14px 18px; background: var(--leve), var(--creme); box-shadow: inset 0 0 0 2px rgba(110, 76, 51, .35); }
-.regra-aula::before { content: ""; position: absolute; left: 12px; top: 12px; width: 46px; height: 46px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff3d6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7'/%3E%3C/svg%3E") 50% 52% / 20px 20px no-repeat, url(../img/selo-aceso.webp) 0 0 / 100% 100% no-repeat; }
+.regra-aula { position: relative; padding: 14px 18px 14px 78px; margin-top: 18px; border-radius: 16px 20px 14px 18px; background: var(--leve), var(--creme); box-shadow: inset 0 0 0 2px rgba(110, 76, 51, .35); }
+.regra-aula::before { content: ""; position: absolute; left: 10px; top: 8px; width: 58px; height: 58px; background: url(../img/selo-diario.webp) 0 0 / 100% 100% no-repeat; }
 .regra-aula span, .em-ingles span { font-weight: 700; color: var(--vinho); }
 .em-ingles { font-size: .95rem; }
 .indice { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .indice a { display: flex; gap: 14px; align-items: flex-start; padding: 10px 6px; text-decoration: none; color: var(--tinta); border-bottom: 2px dashed rgba(110, 76, 51, .3); }
 .indice a:hover strong { text-decoration: underline; }
 .indice .num { flex: none; width: 52px; height: 38px; display: grid; place-items: center; font: 700 .95rem var(--mono); color: var(--ouro-claro); background: url(../img/camara-aberta.webp) 0 0 / 100% 100% no-repeat; }
-.vizinhos { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 22px 0 0; }
-.vizinhos .btn:last-child { min-height: 54px; padding: 0 30px; font-size: 1.08rem; }
+/* no fim da aula, os vizinhos ficam numa placa de húmus: o próximo mundo é o botão principal, amarelo, bem destacado */
+.vizinhos { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 22px 0 0; padding: 30px 26px 38px; background: var(--grao), var(--humus); -webkit-mask: var(--esfarela); mask: var(--esfarela); }
+.vizinhos .proxima { margin-left: auto; min-width: 200px; box-shadow: inset 0 -6px 0 #b5852c, inset 0 2px 0 #f0c66a, 0 0 0 3px #8a5a14, 0 0 0 7px rgba(242, 199, 92, .35); }
+.titulo-indice { text-wrap: balance; }
+@media (min-width: 761px) { .titulo-indice { white-space: nowrap; font-size: clamp(1.7rem, 3.3vw, 2.35rem) !important; } }
 .vizinhos a:focus-visible { outline-color: var(--clara); box-shadow: 0 0 0 6px var(--tinta); }
 .capitulo code { background: rgba(75, 50, 33, .14); }
 .caso code { background: rgba(255, 243, 214, .16); color: var(--clara); }
@@ -51,8 +53,9 @@
   .aula-figura { left: 18px; right: auto; top: 24px; width: 160px; height: 130px; transform: none; }
   .aula-camara { width: 160px; } .aula-ada { width: 112px; left: 26px; bottom: 18px; }
   .ato-bicho { position: static; display: block; width: 96px; margin: 0 0 6px; }
+  .vizinhos { padding: 28px 16px 36px; }
   .vizinhos .btn { padding: 0 16px; font-size: .95rem; }
-  .vizinhos .btn:last-child { padding: 0 20px; font-size: 1rem; }
+  .vizinhos .proxima { min-width: 0; flex: 1; max-width: 220px; padding: 0 20px; font-size: 1.05rem; }
 }
 /* 404: com a barra do topo, o fundo de camadas e o cartão de areia com a Ada numa toca */
 .nao-achou { display: grid; justify-items: center; max-width: 44rem; margin: 0 auto; padding: 40px 16px 60px; }

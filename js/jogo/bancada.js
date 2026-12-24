@@ -31,11 +31,13 @@ export function bancada(ex) {
   const cfg = { ...ex.inicial };
   let rodada = null, cfgRodada = null, travado = false;
   const prefixo = `bc${++serie}`;
+  // cada campo é um grupo de rádios (fieldset + legend): as escolhas são fichas de areia numa câmara, todas à vista
   const campos = ex.campos.map((c, i) => {
-    const id = `${prefixo}-${i}`;
-    const sel = h('select', { id, onchange: () => { cfg[c.id] = c.valores[+sel.value].v; desatualizar(); } },
-      c.valores.map((v, j) => h('option', { value: String(j), selected: v.v === cfg[c.id] }, tx(v.rotulo))));
-    return { c, sel, el: h('div', { class: 'bc-campo' }, h('label', { for: id }, tx(c.rotulo)), sel) };
+    const nome = `${prefixo}-${i}`;
+    const radios = c.valores.map((v, j) => h('input', { type: 'radio', class: 'visualmente-oculto', name: nome, id: `${nome}-${j}`, value: String(j), checked: v.v === cfg[c.id],
+      onchange: () => { cfg[c.id] = v.v; desatualizar(); } }));
+    const fichas = c.valores.map((v, j) => h('label', { class: 'bc-op', for: `${nome}-${j}` }, radios[j], h('span', {}, tx(v.rotulo))));
+    return { c, radios, el: h('fieldset', { class: 'bc-campo' }, h('legend', {}, tx(c.rotulo)), h('div', { class: 'bc-ops' }, fichas)) };
   });
   const lista = h('ol', { class: 'bc-testes', 'aria-label': L('Resultado dos testes', 'Test results') });
   const status = h('p', { class: 'bc-status', 'aria-live': 'polite' }, L('Escolha e aperte Rodar os testes.', 'Choose and press Run the tests.'));
@@ -66,10 +68,10 @@ export function bancada(ex) {
 
   const el = h('div', { class: `bancada-ex modo-${ex.modo}` },
     h('p', { class: 'bc-modo' }, cliente ? L('Você é o cliente: monte o pedido.', 'You are the client: build the request.') : L('Você é o servidor: escolha como responder.', 'You are the server: choose how to reply.')),
-    h('fieldset', { class: 'bc-campos' }, h('legend', {}, cliente ? L('O pedido', 'The request') : L('Como o servidor responde', 'How the server replies')), campos.map(c => c.el)),
+    h('div', { class: 'bc-campos', role: 'group', 'aria-labelledby': `${prefixo}-tit` }, h('p', { class: 'bc-campos-tit', id: `${prefixo}-tit` }, cliente ? L('O pedido', 'The request') : L('Como o servidor responde', 'How the server replies')), campos.map(c => c.el)),
     h('div', { class: 'bc-acoes' }, botao, status), lista);
   return {
-    el, focar: () => campos[0]?.sel,
+    el, focar: () => campos[0]?.radios.find(r => r.checked) || campos[0]?.radios[0],
     conferir() {
       if (!rodada) return { vazio: t('treineAntes') };
       if (cfgRodada !== JSON.stringify(cfg)) return { vazio: t('treineDeNovo') };
@@ -77,7 +79,7 @@ export function bancada(ex) {
       if (!falhas) return { ok: true, detalhe: `bancada ${cfgRodada}` };
       return { ok: false, quase: falhas === 1, msg: L(`${falhas} ${falhas > 1 ? 'testes ainda falham' : 'teste ainda falha'}. Leia o que o outro lado recebeu.`, `${falhas} test${falhas > 1 ? 's still fail' : ' still fails'}. Read what the other side got.`), detalhe: `bancada ${cfgRodada}` };
     },
-    travar() { travado = true; botao.disabled = true; campos.forEach(c => { c.sel.disabled = true; }); },
+    travar() { travado = true; botao.disabled = true; campos.forEach(c => c.radios.forEach(r => { r.disabled = true; })); },
   };
 }
 

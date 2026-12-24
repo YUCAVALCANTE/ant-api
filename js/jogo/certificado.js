@@ -105,14 +105,16 @@ export function telaCertificado(C, raiz) {
     h('img', { class: 'cert-ave', src: 'img/ada.webp', alt: '', width: 290, height: 260 }),
     h('p', { class: 'cert-marca' }, 'Code Fauna · Ant.api'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
-    // o texto central em linhas curtas: quem, o que concluiu (em destaque), os temas (letra menor) e o projeto final num selo de faixa
+    // o texto central em três frases curtas: quem concluiu o quê; os temas como pílulas; o projeto final num selo de faixa
     h('p', { class: 'cert-texto' },
       h('span', { class: 'cert-l1' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt),
-      h('span', { class: 'cert-l2' }, L(` concluiu as ${total} missões dos ${C.mundos.length} mundos de Ant.api · Back-end e APIs:`, ` completed all ${total} missions across the ${C.mundos.length} worlds of Ant.api · Back-end and APIs:`)),
-      h('span', { class: 'cert-temas' }, L(' pedidos e respostas HTTP, contratos, validação e erros, persistência e idempotência, autenticação e autorização, arquitetura em camadas, cache e limites de uso, filas e trabalhos assíncronos, eventos e webhooks assinados, GraphQL e gRPC, resiliência e observabilidade, versionamento e entrega, escrevendo rotas que o jogo conferiu pelo comportamento e resolvendo cada caso novo',
-        ' HTTP requests and responses, contracts, validation and errors, persistence and idempotency, authentication and authorisation, layered architecture, caching and rate limits, queues and async jobs, signed events and webhooks, GraphQL and gRPC, resilience and observability, versioning and delivery, writing routes the game checked by their behaviour and solving each new case'),
-        notaProjeto != null ? ',' : '.'),
-      notaProjeto != null ? h('span', { class: 'cert-proj' }, L(` e teve o projeto final “${tx(C.projeto.titulo)}” aprovado com ${notaProjeto} de 100 pontos.`, ` and passed the final project “${tx(C.projeto.titulo)}” with ${notaProjeto} out of 100 points.`)) : null),
+      h('span', { class: 'cert-l2' }, L(`concluiu as ${total} missões de Ant.api · Back-end e APIs.`, `completed all ${total} missions of Ant.api · Back-end and APIs.`))),
+    h('p', { class: 'cert-temas-tit' }, L(`Nos ${C.mundos.length} mundos, praticou:`, `Across the ${C.mundos.length} worlds, practised:`)),
+    h('ul', { class: 'cert-temas' }, (getLang() === 'en'
+      ? ['HTTP', 'contracts', 'validation and errors', 'persistence and idempotency', 'authentication', 'architecture', 'cache and limits', 'queues and jobs', 'webhooks', 'GraphQL and gRPC', 'resilience', 'versioning and delivery']
+      : ['HTTP', 'contratos', 'validação e erros', 'persistência e idempotência', 'autenticação', 'arquitetura', 'cache e limites', 'filas e jobs', 'webhooks', 'GraphQL e gRPC', 'resiliência', 'versionamento e entrega']).map(x => h('li', {}, x))),
+    h('p', { class: 'cert-l3' }, L('Escreveu rotas que o jogo conferiu pelo comportamento e resolveu cada caso novo.', 'Wrote routes the game checked by their behaviour and solved each new case.')),
+    notaProjeto != null ? h('p', { class: 'cert-proj' }, L(`Projeto final “${tx(C.projeto.titulo)}” aprovado com ${notaProjeto} de 100 pontos.`, `Final project “${tx(C.projeto.titulo)}” passed with ${notaProjeto} out of 100 points.`)) : null,
     h('ul', { class: 'cert-labs' }, C.mundos.map(m => h('li', {}, h('b', {}, L(`Mundo ${m.numero}`, `World ${m.numero}`)), ' · ', h('span', { lang: 'en' }, m.nome), ` · ${tx(m.tema)}`))),
     carga,
     conquistas.length ? h('div', { class: 'cert-selos' }, conquistas.map(c => h('span', { class: 'selo' }, selo(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,

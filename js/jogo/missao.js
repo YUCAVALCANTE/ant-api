@@ -46,14 +46,21 @@ export function telaMissao(C, raiz, id) {
   const sem = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const textoDa = ex => sem([ex.enunciado, ex.apoio, ex.rotulo, ex.contexto, (ex.opcoes || []).map(o => o.texto), ex.itens, ex.categorias]
     .flat(Infinity).filter(Boolean).map(v => typeof v === 'object' ? JSON.stringify(v) : tx(v)).join(' '));
+  // palavras de apoio do caso que não estão na lista da missão (cabeçalhos que a pergunta usa para a conta)
+  const APOIO = [{ t: 'Date', d: { pt: 'Quando o servidor gerou a resposta, pelo relógio dele. É a referência para um `Retry-After` em forma de data.', en: 'When the server produced the response, by its own clock. It is the reference for a `Retry-After` given as a date.' } }];
+  const temPalavra = (texto, tm) => new RegExp(`(^|[^a-z0-9-])${sem(tx(tm.t)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9-])`).test(texto);
   const notaTermos = ex => {
     limpar(etiquetas);
     if (!ex || !(mi.termos || []).length) return;
-    const texto = textoDa(ex);
-    const citados = mi.termos.filter(tm => texto.includes(sem(tx(tm.t))));
+    // primeiro as palavras de que a pergunta depende (enunciado, opções, dicas); só sem nenhuma, as que aparecem no contexto
+    const foco = sem([ex.enunciado, ex.apoio, ex.rotulo, (ex.opcoes || []).map(o => o.texto), ex.itens, ex.categorias, ex.pistas, ex.dicaErro]
+      .flat(Infinity).filter(Boolean).map(v => typeof v === 'object' ? JSON.stringify(v) : tx(v)).join(' '));
+    const ordem = tm => { const i = foco.search(new RegExp(sem(tx(tm.t)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))); return i < 0 ? 1e9 : i; };
+    let citados = [...mi.termos, ...APOIO].filter(tm => temPalavra(foco, tm)).sort((a, b) => ordem(a) - ordem(b));
+    if (!citados.length) { const texto = textoDa(ex); citados = mi.termos.filter(tm => texto.includes(sem(tx(tm.t)))); }
     if (!citados.length) return;
     etiquetas.append(h('p', { class: 'nota-tit' }, L('Palavras do caso', 'Words in this case')),
-      h('dl', { class: 'nota-termos' }, citados.map(tm => h('div', { class: 'etiqueta' }, h('dt', {}, tx(tm.t)), h('dd', {}, rico(tm.d, 'span'))))));
+      h('dl', { class: 'nota-termos' }, citados.slice(0, 3).map(tm => h('div', { class: 'etiqueta' }, h('dt', {}, tx(tm.t)), h('dd', {}, rico(tm.d, 'span'))))));
   };
   F.lado.append(figura, etiquetas);
   F.ada(vivo, balao);
@@ -65,7 +72,7 @@ export function telaMissao(C, raiz, id) {
   ev('licao_inicio', { licao: id });
 
   const kicker = extra => h('p', { class: 'kicker' }, `${t('mundo', { n: mundo.numero })} · `, h('span', { lang: 'en' }, mundo.nome), ` · ${posNoMundo}/${mundo.missoes.length}${extra ? ` · ${extra}` : ''}`);
-  const dizer = (txt) => { limpar(balao).append(typeof txt === 'string' ? h('p', {}, txt) : rico(txt)); };
+  const dizer = (txt, abrir) => { if (abrir) balao.dataset.abrir = '1'; limpar(balao).append(typeof txt === 'string' ? h('p', {}, txt) : rico(txt)); };
   const botao = (rot, cls, fn, attrs = {}) => h('button', { type: 'button', class: `btn ${cls || ''}`, onclick: fn, ...attrs }, rot);
 
   function ir(n) {
@@ -110,8 +117,8 @@ export function telaMissao(C, raiz, id) {
     const lerTudo = longo ? h('button', { type: 'button', class: 'ler-tudo', 'aria-expanded': 'false', 'aria-controls': `enun-${id}`, onclick: () => {
       const aberto = titulo.classList.toggle('aberto');
       lerTudo.setAttribute('aria-expanded', String(aberto));
-      lerTudo.textContent = aberto ? L('Recolher o pedido', 'Collapse the task') : L('Ler o pedido inteiro', 'Read the whole task');
-    } }, L('Ler o pedido inteiro', 'Read the whole task')) : null;
+      lerTudo.textContent = aberto ? L('Recolher', 'Collapse') : L('Ler tudo', 'Read all');
+    } }, L('Ler tudo', 'Read all')) : null;
     limpar(F.corpo).append(
       transf ? h('p', { class: 'kicker' }, t('casoNovo')) : kicker(L(`passo\u00a0${indice + 1}\u00a0de\u00a0${mi.etapas.length}`, `step\u00a0${indice + 1}\u00a0of\u00a0${mi.etapas.length}`)),
       titulo,
@@ -125,11 +132,12 @@ export function telaMissao(C, raiz, id) {
     const bDica = botao(t('pedirDica'), 'couro', () => {
       if (pista < npistas) {
         pista++;
-        dizer(ex.pistas[pista - 1]);
+        dizer(ex.pistas[pista - 1], true);
         bDica.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo');
         reagir('pensa');
       } else {
         demo = true;
+        balao.dataset.abrir = '1';
         limpar(balao).append(h('p', { class: 'balao-tit' }, t('exemplo')), rico(ex.explica));
         x.exemplo?.();
         bDica.disabled = true;
@@ -145,6 +153,8 @@ export function telaMissao(C, raiz, id) {
       const r = x.conferir();
       retorno.hidden = false;
       if (r.vazio) { limpar(retorno).append(h('p', { class: 'retorno-tit' }, r.vazio)); retorno.className = 'retorno aviso'; retorno.setAttribute('role', 'status'); anunciar(r.vazio); return; }
+      // a pergunta de certeza é "antes de verificar": depois do primeiro Verificar sem marcar nada, ela sai
+      if (certezaEl && !certeza) certezaEl.hidden = true;
       const chave = `${id}.${transf ? 'T' : indice + 1}`;
       ev('resposta', { licao: id, exercicio: chave, acertou: !!r.ok, detalhe: r.detalhe });
       if (!transf && indice === 0 && certeza) E.registrarPrevisao(id, 0, { certeza, acertou: !!r.ok });
@@ -178,7 +188,7 @@ export function telaMissao(C, raiz, id) {
         reagir('murcha'); som.erro();
         mostrarRetorno(retorno);
         if (!(pista === 0 && npistas)) dizer(L('Minhas antenas caíram… Releia o retorno e tente de novo.', 'My antennae drooped… Read the feedback and try again.'));
-        if (pista === 0 && npistas) dizer(ex.pistas[0]), pista = 1, bDica.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo');
+        if (pista === 0 && npistas) dizer(ex.pistas[0], true), pista = 1, bDica.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo');
       }
     }
   }

@@ -111,7 +111,8 @@ function telaInicio() {
       h('div', {}, h('dt', {}, t('sequencia')), h('dd', {}, String(E.sequencia())))),
     h('div', { class: 'meta' }, h('span', { id: 'meta-rot' }, t('meta')),
       h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'meta-rot' }, [2, 3, 5].map(n => h('button', { type: 'button', 'aria-pressed': String(meta === n), onclick: () => { E.definirMeta(meta === n ? 0 : n); rota(); } }, L(`${n} dias`, `${n} days`)))),
-      meta ? h('p', { class: 'small' }, t('metaDias', { a: Math.min(E.diasNaSemana(), meta), b: meta })) : null));
+      meta ? h('p', { class: 'small' }, t('metaDias', { a: Math.min(E.diasNaSemana(), meta), b: meta })) : null),
+    garrafaProgresso());
   const dev = itensDevidos(C).length;
   const conq = calcularConquistas(C, st);
   // atalhos: pequenas câmaras cavadas na areia, cada uma com o seu ícone riscado
@@ -124,6 +125,23 @@ function telaInicio() {
     atalho('#/certificado', 'folha', t('certificado'), t('certificadoTx', { a: totalFeitas(C), b: C.ordem.length }))));
   limpar(raiz).append(h('div', { class: 'casa' }, cena, h('div', { class: 'casa-faixa' }, entrada, placar), atalhos, mapaFormigueiro(), rodape()));
   requestAnimationFrame(cavarTuneis);
+}
+
+// a garrafa de areia do progresso: deitada, com uma camada por ato (a areia de cada ato enche conforme as missões dele)
+function garrafaProgresso() {
+  const feitas = totalFeitas(C), total = C.ordem.length;
+  const camadas = C.atos.map((a, ai) => {
+    const ids = C.mundos.filter(m => m.ato === ai + 1).flatMap(m => m.missoes);
+    const f = ids.filter(id => situacao(C, id) === 'concluida').length;
+    const areia = h('b');
+    areia.style.width = `${Math.round((f / ids.length) * 100)}%`; // pelo CSSOM: a CSP não deixa atributo style
+    return h('span', { class: `ga ga-${ai + 1}` }, areia, h('small', {}, h('span', { class: 'ga-ato' }, `${t('ato', { n: '' }).trim()} `), `${ai + 1} · ${f}/${ids.length}`));
+  });
+  return h('div', { class: 'garrafa' },
+    h('p', { class: 'garrafa-tit' }, L('Areia na garrafa', 'Sand in the bottle'), ' ', h('b', {}, L(`${feitas} de ${total} missões`, `${feitas} of ${total} missions`))),
+    h('div', { class: 'garrafa-vidro', 'aria-hidden': 'true' }, h('span', { class: 'garrafa-rolha' }), camadas),
+    h('p', { class: 'garrafa-prox' }, feitas >= total ? L('Garrafa cheia: as quatro camadas do formigueiro estão completas.', 'Bottle full: all four layers of the anthill are complete.')
+      : L(`Cada missão concluída põe mais areia na camada do ato dela.`, `Each mission you finish adds sand to its act's layer.`)));
 }
 
 // ---------- o mapa: o formigueiro em corte. Cada ato é uma camada de areia; cada mundo, uma câmara; os túneis
@@ -171,8 +189,9 @@ function cavarTuneis() {
     svg.setAttribute('viewBox', `0 0 ${base.width} ${base.height}`);
     svg.replaceChildren();
     const bocas = [...palco.querySelectorAll('.cm-boca')].map(e => {
-      const r = e.getBoundingClientRect(), li = e.closest('.camara');
-      return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height * .55, w: r.width, h: r.height, cheia: li.classList.contains('completa'), aberta: !li.classList.contains('travada') };
+      const r = e.getBoundingClientRect(), li = e.closest('.camara'), t = li.querySelector('.cm-tx').getBoundingClientRect();
+      return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height * .55, w: r.width, h: r.height, cheia: li.classList.contains('completa'), aberta: !li.classList.contains('travada'),
+        nomeEmbaixo: t.top >= r.bottom - 8, meioNome: t.width / 2 };
     });
     for (let i = 0; i + 1 < bocas.length; i++) {
       const a = bocas[i], b = bocas[i + 1];
@@ -181,6 +200,12 @@ function cavarTuneis() {
         // mesma camada: sai pela lateral e entra pela lateral, com uma barriga para baixo
         const sg = b.x > a.x ? 1 : -1, x1 = a.x + sg * a.w * .42, x2 = b.x - sg * b.w * .42, meio = (x1 + x2) / 2;
         d = `M${x1},${a.y} C${meio},${a.y + 26} ${meio},${b.y + 26} ${x2},${b.y}`;
+      } else if (a.nomeEmbaixo) {
+        // desce para a camada de baixo com o nome embaixo da câmara: sai pela lateral de fora, corre pela margem
+        // (ao lado do nome, sem passar por cima dele) e entra pelo teto da câmara seguinte
+        const sg = a.x > base.width / 2 ? 1 : -1, y2 = b.y - b.h * .5;
+        const xs = Math.max(22, Math.min(base.width - 22, a.x + sg * (Math.max(a.w * .5, a.meioNome) + 34)));
+        d = `M${a.x + sg * a.w * .42},${a.y} C${xs},${a.y} ${xs},${a.y} ${xs},${a.y + 46} L${xs},${y2 - 70} C${xs},${y2 - 22} ${b.x},${y2 - 46} ${b.x},${y2}`;
       } else {
         // desce para a camada de baixo: sai pelo fundo da câmara e entra pelo teto da seguinte
         const y1 = a.y + a.h * .36, y2 = b.y - b.h * .5, dy = (y2 - y1) / 2;
@@ -222,7 +247,7 @@ function telaMundo(n) {
             h('span', { class: 'cap-folha', 'aria-hidden': 'true' }, h('img', { src: `img/folha-${sit === 'concluida' ? 'cheia' : 'vazia'}.webp`, alt: '', width: 72, height: 72 }), h('b', {}, String(i + 1))),
             h('div', { class: 'cap-tx' },
               h('p', { class: 'cap-tit' }, tx(mi.titulo), mi.oficina ? h('span', { class: 'tag' }, L('Oficina', 'Workshop'), h('span', { class: 'tag-mais' }, L(': você escreve o código', ': you write the code'))) : null, mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null),
-              h('p', { class: 'cap-sit' }, t(sit === 'travada' ? 'nova' : sit), d ? ` · ${t(`nivel${d}`)}` : '')),
+              h('p', { class: 'cap-sit' }, t(sit === 'travada' ? 'nova' : sit), d ? ` · ${t('fimNivel', { n: t(`nivel${d}`) })}` : '')),
             sit === 'travada' ? h('span', { class: 'cap-trava' }, L('Depois da anterior', 'After the previous one'))
               : h('a', { class: `btn ${sit === 'concluida' ? 'couro' : 'ouro'} mini`, href: `#/missao/${id}`, 'aria-label': `${t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')}: ${tx(mi.titulo)}` },
                 t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')));

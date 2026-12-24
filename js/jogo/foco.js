@@ -19,7 +19,8 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
       h('span', { class: 'marca' }, 'Ant', h('b', {}, '.api')),
       caixa,
       h('a', { class: 'foco-fechar', href: fechar, 'aria-label': rotuloFechar || L('Fechar e voltar à rede', 'Close and go back to the network') }, h('span', { 'aria-hidden': 'true' }, '✕'))),
-    h('div', { class: 'palco' }, corpo, lado),
+    // embaixo das perguntas curtas, o túnel continua com formigas carregando folhas (só aparece quando sobra espaço)
+    h('div', { class: 'palco' }, h('div', { class: 'palco-trilha', 'aria-hidden': 'true' }), corpo, lado),
     h('div', { class: 'piso' }, piso)));
   const foco = raiz.querySelector('.foco');
   // o conteúdo reserva embaixo a altura real do piso (que cresce quando a Ada fala no celular)
@@ -36,29 +37,41 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
   requestAnimationFrame(medir);
   return {
     corpo, lado, botoes, piso,
-    // a Ada e o balão: no computador ficam na câmara ao lado; no celular, no piso, com o balão num espaço próprio
-    // acima dos botões (nunca por cima do texto); o balão fala o tempo de ler e recolhe sozinho, e tocar na Ada mostra de novo
+    // a Ada e o balão: no computador ficam na câmara ao lado; no celular, no piso. No celular o balão fica recolhido num
+    // botãozinho de fala junto da Ada (o piso ocupa só uma linha); abre sozinho quando a fala é uma dica pedida
+    // (balao.dataset.abrir = '1') e recolhe de novo depois do tempo de ler. Tocar no botão (ou na Ada) mostra a fala.
     ada(vivo, balao) {
       const base = h('div', { class: 'lado-base' });
       lado.append(base);
       const cel = matchMedia('(max-width: 760px)');
       let recolher = null;
+      const abre = h('button', { type: 'button', class: 'balao-abre', 'aria-expanded': 'false', 'aria-label': L('Mostrar o que a Ada disse', 'Show what Ada said'),
+        onclick: () => (balao.classList.contains('recolhido') ? mostrar() : fechar()) }, h('span', { 'aria-hidden': 'true' }, '…'));
+      const fechar = () => { clearTimeout(recolher); balao.classList.add('recolhido'); abre.setAttribute('aria-expanded', 'false'); requestAnimationFrame(medir); };
       const mostrar = () => {
         balao.classList.remove('recolhido');
+        abre.classList.remove('nova');
+        abre.setAttribute('aria-expanded', 'true');
         clearTimeout(recolher);
         if (!cel.matches) return;
         const letras = balao.textContent.length;
-        recolher = setTimeout(() => { balao.classList.add('recolhido'); medir(); }, Math.min(16000, Math.max(6000, 2000 + letras * 60)));
+        recolher = setTimeout(fechar, Math.min(16000, Math.max(6000, 2000 + letras * 60)));
         requestAnimationFrame(medir);
       };
+      const novaFala = () => {
+        if (!cel.matches) { mostrar(); return; }
+        const abrir = balao.dataset.abrir === '1';
+        delete balao.dataset.abrir;
+        if (abrir) mostrar();
+        else { fechar(); if (balao.textContent.trim()) abre.classList.add('nova'); }
+      };
       const colocar = () => {
-        if (cel.matches) { piso.insertBefore(vivo.el, mais); piso.insertBefore(balao, botoes); }
-        else base.append(balao, vivo.el);
-        mostrar();
+        if (cel.matches) { piso.insertBefore(vivo.el, mais); piso.insertBefore(abre, mais); piso.insertBefore(balao, botoes); fechar(); }
+        else { abre.remove(); base.append(balao, vivo.el); mostrar(); }
       };
       colocar();
       cel.addEventListener('change', colocar);
-      new MutationObserver(mostrar).observe(balao, { childList: true });
+      new MutationObserver(novaFala).observe(balao, { childList: true });
       balao.addEventListener('pointerdown', () => clearTimeout(recolher));
       vivo.el.addEventListener('click', mostrar);
       return { base, mostrar };

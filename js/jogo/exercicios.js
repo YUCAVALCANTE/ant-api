@@ -37,7 +37,8 @@ function troca(c) {
     const st = l.match(/^(HTTP\/[\d.]+\s)(\d{3})(.*)$/);
     if (st) return [st[1], h('span', { class: `tr-status tr-s${st[2][0]}` }, st[2]), st[3]];
     const cab = l.match(/^([A-Za-z][A-Za-z0-9-]*:)(\s+)(.+)$/);
-    if (cab) return [h('span', { class: 'tr-k' }, cab[1]), cab[2], h('span', { class: 'tr-v' }, cab[3])];
+    // valor comprido: na tela estreita desce inteiro para a linha de baixo, logo depois de "Nome:" (nunca sai da toca)
+    if (cab) return [h('span', { class: 'tr-k' }, cab[1]), cab[2], h('span', { class: `tr-v${cab[3].length >= 20 ? ' tr-longo' : ''}` }, cab[3])];
     return [l];
   });
   return h('figure', { class: 'troca' }, c.titulo ? h('figcaption', { class: 'nota-tit' }, tx(c.titulo)) : null,
@@ -178,9 +179,11 @@ const TIPOS = {
   oficina(ex) { return oficina(ex); },
   numero(ex) {
     const id = novoId('num');
-    const inp = h('input', { id, type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'num-campo' });
+    const inp = h('input', { id, type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'num-campo', 'aria-describedby': ex.unidade ? `${id}-un` : null });
+    // a unidade fica fora do campo, logo ao lado (não solta no fim de um campo vazio)
     return {
-      el: h('p', { class: 'num-linha' }, h('label', { for: id }, tx(ex.rotulo) || L('Sua resposta', 'Your answer')), h('span', { class: 'num-caixa' }, inp, ex.unidade ? h('span', { class: 'num-un' }, tx(ex.unidade)) : null)),
+      el: h('p', { class: 'num-linha' }, h('label', { for: id }, tx(ex.rotulo) || L('Sua resposta', 'Your answer')),
+        h('span', { class: 'num-grupo' }, h('span', { class: 'num-caixa' }, inp), ex.unidade ? h('span', { class: 'num-un', id: `${id}-un` }, tx(ex.unidade)) : null)),
       focar: () => inp,
       conferir() {
         let bruto = inp.value.replace(/\s/g, '').replace('%', '');

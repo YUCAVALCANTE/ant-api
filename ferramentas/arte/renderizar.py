@@ -53,6 +53,8 @@ def bichos():
     foto("ada", sv("-150 -200 290 260", 290, 260, defs("a", .6) + ada("a")), 290, 260, 2)
     foto("ada-corpo", sv("-150 -200 290 260", 290, 260, defs("ac", .6) + ada("ac", "normal", "corpo")), 290, 260, 2)
     for pose in ("normal", "feliz", "pensa", "murcha"):
+        if pose != "normal":   # no acerto a cabeça sobe com a folha; no erro, baixa
+            foto(f"ada-corpo-{pose}", sv("-150 -200 290 260", 290, 260, defs("ac", .6) + ada("ac", pose, "corpo")), 290, 260, 2)
         foto(f"ada-antenas-{pose}", sv("-150 -200 290 260", 290, 260, defs("an", .6) + ada("an", pose, "antenas")), 290, 260, 2)
     foto("tico", sv("-70 -75 190 110", 190, 110, defs("t", .6) + tico("t")), 190, 110, 2)
     foto("ruth", sv("-85 -75 205 100", 205, 100, defs("r", .6) + ruth("r")), 205, 100, 2)
@@ -173,6 +175,27 @@ def selos():
         if estado == "apagado":
             c += f'<path d="M58,20 L52,30 L55,36 M20,56 L27,50" fill="none" stroke="#3e3024" stroke-width="1.4" stroke-linecap="round" filter="url(#{k}-fino)"/>'
         foto(f"selo-{estado}", sv("0 0 80 80", 80, 80, c), 80, 80, 2)
+    # o selo de cera do diário: borda de cera escorrida e, no meio, o caderno com a folha GRAVADOS na cera
+    # (sulco escuro com a luz batendo na borda de baixo, como um carimbo apertado), não um círculo liso
+    k = "sd"
+    ext = texturas.blob(40, 40, 34, 33, 51, .06, 2.0, 22)
+    inn = texturas.blob(40, 41, 25, 24, 52, .04, 2.1)
+    c = defs(k, .6)
+    c += f'<path d="{ext}" fill="#1f140c" opacity=".45" transform="translate(1.5,4)" filter="url(#{k}-som)"/>'
+    for x, y, r in ((9, 52, 5), (70, 22, 4.5), (64, 68, 4), (14, 18, 3.5)):   # pingos de cera escorridos na borda
+        c += f'<circle cx="{x}" cy="{y}" r="{r}" fill="{TERRA}" filter="url(#{k}-ar)"/>'
+    c += f'<path d="{ext}" fill="{TERRA}" filter="url(#{k}-ar)"/>'
+    c += f'<path d="M12,34 C16,20 30,9 46,9" fill="none" stroke="#e39a63" stroke-width="3.6" stroke-linecap="round" opacity=".8" filter="url(#{k}-fino)"/>'
+    c += f'<path d="{inn}" fill="#a54a28" stroke="#8a3a1c" stroke-width="2.2" filter="url(#{k}-ar)"/>'
+    c += f'<path d="{inn}" fill="none" stroke="#d27a45" stroke-width="1.6" transform="translate(.8,1.6)" opacity=".7" filter="url(#{k}-fino)"/>'
+    # o desenho gravado: caderno aberto (duas páginas, lombada) com uma folha de saúva por cima
+    cad = "M24,30 C30,27 36,27 40,30 C44,27 50,27 56,30 L56,53 C50,50 44,50 40,53 C36,50 30,50 24,53Z M40,30 L40,53"
+    fol = "M33,46 C33,36 42,29 52,28 C52,38 45,46 33,46Z M34,45 L49,31"
+    for d in (cad, fol):
+        c += f'<path d="{d}" fill="none" stroke="#f0a26c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" transform="translate(.9,1.4)" opacity=".85" filter="url(#{k}-fino)"/>'
+        c += f'<path d="{d}" fill="none" stroke="#5a1f0c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" filter="url(#{k}-fino)"/>'
+    c += f'<path d="M30,35 L36,34 M30,40 L36,39 M44,40 L50,39" fill="none" stroke="#5a1f0c" stroke-width="1.6" stroke-linecap="round" opacity=".8" filter="url(#{k}-fino)"/>'
+    foto("selo-diario", sv("0 0 80 80", 80, 80, c), 80, 80, 2)
 
 
 # ---------------------------------------------------------------- ícones, capa para redes e favicon

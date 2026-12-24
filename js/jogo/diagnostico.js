@@ -34,7 +34,7 @@ export function telaDiagnostico(C, raiz, ato) {
     dizer(L('Responda o que você acha. Aqui não há dica.', 'Answer what you think. No hints here.'));
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => {
       const r = x.conferir();
-      if (r.vazio) { anunciar(r.vazio); dizer(r.vazio); return; }
+      if (r.vazio) { anunciar(r.vazio); balao.dataset.abrir = '1'; dizer(r.vazio); return; }
       if (r.ok) certas++;
       i++; i < fila.length ? mostrar() : fim();
     } }, t('seguir')));

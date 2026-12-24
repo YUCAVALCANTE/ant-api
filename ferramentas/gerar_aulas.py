@@ -57,8 +57,8 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=4">
-<link rel="stylesheet" href="{r}css/aula.css?v=3">
+<link rel="stylesheet" href="{r}css/jogo.css?v=5">
+<link rel="stylesheet" href="{r}css/aula.css?v=4">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
 </script>
@@ -121,7 +121,7 @@ def pagina_mundo(C, m):
       <p lang="en" class="em-ingles"><span>In English:</span> {e(mi["titulo"]["en"])}. {rico(mi["regra"]["en"])}</p>
     </section>''')
     ant = f'<a class="btn couro" href="../{n - 1:02d}/">‹ Mundo {n - 1}</a>' if n > 1 else '<span></span>'
-    prox = f'<a class="btn" href="../{n + 1:02d}/">Mundo {n + 1} ›</a>' if n < len(C["mundos"]) else '<a class="btn" href="../../#/projeto">Projeto final ›</a>'
+    prox = f'<a class="btn grande proxima" href="../{n + 1:02d}/">Mundo {n + 1} ›</a>' if n < len(C["mundos"]) else '<a class="btn grande proxima" href="../../#/projeto">Projeto final ›</a>'
     return cabeca(titulo, desc, url, 2, ld) + f'''<main id="aula" class="aula-in">
   <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo {n}</nav>
   <header class="aula-topo com-figura">
@@ -155,7 +155,7 @@ def pagina_indice(C):
   <header class="aula-topo com-figura">
     <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../img/ada.webp" alt="" width="290" height="260"></div>
     <p class="kicker-claro">Curso grátis · 12 mundos · 36 casos</p>
-    <h1>Aulas de back-end e APIs</h1>
+    <h1 class="titulo-indice">Aulas de back-end e APIs</h1>
     <p class="sub">{e(desc)} Cada aula resume o que o jogo ensina; para praticar com casos, dicas e revisão, jogue.</p>
     <p><a class="btn" href="../">Jogar o Ant.api</a> <a class="btn couro" href="../ementa/">Ver a ementa</a></p>
   </header>

@@ -126,11 +126,12 @@ def gerar(foto, sv):
         c += areia(k, pontas(lin[i], 270 + i, cada=8, sentido=-1, alt=(5, 16), largura=(5, 11)), baixo)
     foto("fundo-tile", sv(f"0 0 {W} {H}", W, H, c), W, H, 1, False, q=74)
 
-    # a toca da Ada no fim das páginas: uma câmara em corte com o túnel saindo dos dois lados e o chão de areia
+    # a toca da Ada no fim das páginas: uma câmara em corte, inteira, sem tocos de túnel cortados dos lados
+    # (só uns grãos da parede esfarelando em volta, para ela assentar na areia)
     k = "tc"
     W, H = 420, 240
     c = defs(k, .8)
-    c += _tunel(k, "M30,184 C60,184 80,172 110,168", 34, parede="#6e4c33") + _tunel(k, "M320,170 C350,168 372,176 392,182", 30, parede="#6e4c33")
+    c += graos(k, 40, 150, 40, 70, "#8a6440", 26, 81, (1.2, 2.8)) + graos(k, 340, 140, 40, 80, "#8a6440", 26, 82, (1.2, 2.8))
     ext = blob(W / 2, H / 2 + 6, 150, 100, 61, .03, 3.0)
     inn = blob(W / 2, H / 2 + 10, 128, 80, 62, .035, 3.0)
     c += f'<path d="{ext}" fill="#1f140c" opacity=".3" transform="translate(0,4)" filter="url(#{k}-som)"/>'
@@ -143,6 +144,42 @@ def gerar(foto, sv):
         c += f'<g transform="translate({x},{y}) rotate({rot})">' + areia(k, "M-8,4 C-6,-6 6,-8 10,0 C4,2 -2,4 -8,4Z", ("#7f9e48", FOLHA, "#93ae5a")[j]) + '</g>'
     c += '</g>'
     foto("toca", sv(f"0 0 {W} {H}", W, H, c), W, H, 2)
+
+    # a trilha: o túnel que continua embaixo das perguntas curtas, com formigas carregando folhas (emenda na horizontal)
+    from bichos import ada as _ada
+    k = "tr"
+    W, H = 1200, 170
+    c = defs(k, .8)
+    d = "M-80,96 " + " ".join(f"C{x + 50},{96 + 10 * (-1) ** (i)} {x + 100},{96 + 10 * (-1) ** (i)} {x + 150},96" for i, x in enumerate(range(-80, 1280, 150)))
+    c += _tunel(k, d, 72, parede="#6e4c33")
+    for j, x in enumerate((90, 380, 660, 960)):
+        y = 116 + (j % 2) * 2
+        c += defs(f"{k}{j}", .6) + f'<g transform="translate({x},{y}) scale(.36)">' + _ada(f"{k}{j}") + '</g>'
+    c += graos(k, 0, 112, W, 10, "#5a3d27", 60, 91, (1, 2.2))
+    foto("trilha", sv(f"0 0 {W} {H}", W, H, c), W, H, 1)
+    # no fim da missão: a câmara do jardim se enchendo de folhas (fica por cima da trilha, no meio)
+    k = "tf"
+    W, H = 460, 200
+    c = defs(k, .8)
+    ext = blob(W / 2, H / 2 + 6, 190, 82, 91, .03, 3.0)
+    inn = blob(W / 2, H / 2 + 10, 166, 64, 92, .035, 3.0)
+    c += f'<path d="{ext}" fill="#1f140c" opacity=".3" transform="translate(0,4)" filter="url(#{k}-som)"/>'
+    c += f'<path d="{ext}" fill="#8a6440" filter="url(#{k}-ar)"/><path d="{ext}" fill="none" stroke="#a57b4f" stroke-width="6" filter="url(#{k}-ar)"/>'
+    c += f'<path d="{inn}" fill="{TUNEL}" filter="url(#{k}-ar)"/>'
+    c += f'<clipPath id="{k}-c"><path d="{inn}"/></clipPath><g clip-path="url(#{k}-c)">'
+    c += f'<rect x="0" y="36" width="{W}" height="20" fill="#1f140c" opacity=".55" filter="url(#{k}-som)"/>'
+    r = random.Random(93)
+    for j in range(24):   # o monte de pedaços de folha cortados, um por cima do outro, crescendo do meio do chão
+        x = 120 + r.random() * 220; y = 170 - r.random() * 50 * (1 - abs(x - 230) / 150) - j * .6
+        cor = (FOLHA, "#7f9e48", "#93ae5a", "#5d7a2f")[j % 4]
+        c += (f'<g transform="translate({x:.0f},{y:.0f}) rotate({r.uniform(-80, 80):.0f}) scale({r.uniform(2.6, 3.4):.2f})">'
+              + f'<path d="M-9,4 C-7,-7 7,-9 11,0 C4,3 -3,5 -9,4Z" fill="#2f4514" transform="translate(.6,.8)" filter="url(#{k}-fino)"/>'
+              + areia(k, "M-9,4 C-7,-7 7,-9 11,0 C4,3 -3,5 -9,4Z", cor)
+              + f'<path d="M-7,3 C-2,0 4,-2 10,0" fill="none" stroke="#3d5a1a" stroke-width=".8" opacity=".8"/></g>')
+    # uma operária chegando com mais uma folha
+    c += defs("tfa", .6) + f'<g transform="translate(118,150) scale(.36)">' + _ada("tfa") + '</g>'
+    c += '</g>'
+    foto("trilha-fim", sv(f"0 0 {W} {H}", W, H, c), W, H, 1)
 
     # o que a Ada sente, desenhado ao lado dela (aparece mesmo com "reduzir movimento"):
     # festa no acerto (pedacinhos de folha e brilhos de areia), dúvida quando pensa, gota quando erra

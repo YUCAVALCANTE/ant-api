@@ -42,7 +42,7 @@ export function oficina(ex) {
   const chave = chaveDe(ex);
   const id = `of${++serie}`;
   let rodada = null, codigoRodado = null, travado = false, ocupado = false;
-  const editor = h('textarea', { id, class: 'of-editor', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'soft', rows: String(Math.min(26, Math.max(12, ex.inicial.split('\n').length + 4))), 'aria-describedby': `${id}-dica` });
+  const editor = h('textarea', { id, class: 'of-editor', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', rows: String(Math.min(26, Math.max(12, ex.inicial.split('\n').length + 4))), 'aria-describedby': `${id}-dica` });
   editor.value = ler(chave) ?? ex.inicial;
   // Tab escreve dois espaços (como num editor de código); Esc solta o editor, e o próximo Tab sai dele
   let soltar = false;
@@ -56,6 +56,13 @@ export function oficina(ex) {
     } else if (e.key !== 'Shift') soltar = false;
   });
   editor.addEventListener('input', () => { gravar(chave, editor.value === ex.inicial ? null : editor.value); if (rodada) { lista.classList.add('velho'); status.textContent = L('Você mudou o código: rode os testes de novo.', 'You changed the code: run the tests again.'); } });
+  // quando alguma linha passa da largura, uma setinha na borda direita avisa que dá para rolar (some ao chegar no fim)
+  const rola = h('span', { class: 'of-rola', 'aria-hidden': 'true' }, '→');
+  const vidro = h('div', { class: 'of-vidro' }, editor, rola);
+  const medirLargura = () => { vidro.classList.toggle('transborda', editor.scrollWidth - editor.clientWidth - editor.scrollLeft > 4); };
+  editor.addEventListener('scroll', medirLargura, { passive: true });
+  editor.addEventListener('input', medirLargura);
+  if ('ResizeObserver' in window) new ResizeObserver(medirLargura).observe(editor);
   const lista = h('ol', { class: 'of-testes', 'aria-label': L('Resultado dos testes', 'Test results') });
   const status = h('p', { class: 'of-status', 'aria-live': 'polite' }, L('Escreva a função e aperte Rodar os testes.', 'Write the function and press Run the tests.'));
   const botao = h('button', { type: 'button', class: 'btn couro of-rodar', onclick: rodar }, L('Rodar os testes', 'Run the tests'));
@@ -106,7 +113,7 @@ export function oficina(ex) {
     h('button', { type: 'button', class: 'btn fino', onclick: () => { if (travado) return; editor.value = ex.solucao; editor.dispatchEvent(new Event('input')); editor.focus(); } }, L('Copiar para o editor', 'Copy into the editor')));
 
   const el = h('div', { class: 'oficina-ex' },
-    h('details', { class: 'of-ajuda' }, h('summary', {}, h('span', { class: 'of-ajuda-ico', 'aria-hidden': 'true' }, '?'), L('O que chega em pedido e ctx', 'What comes in pedido and ctx'), h('span', { class: 'of-ajuda-abre', 'aria-hidden': 'true' })),
+    h('details', { class: 'of-ajuda' }, h('summary', {}, h('span', { class: 'of-ajuda-ico', 'aria-hidden': 'true' }, '?'), h('span', { class: 'of-aj-longo' }, L('O que chega em pedido e ctx', 'What comes in pedido and ctx')), h('span', { class: 'of-aj-curto' }, L('Pedido e ctx', 'pedido and ctx')), h('span', { class: 'of-ajuda-abre', 'aria-hidden': 'true' })),
       h('ul', {},
         h('li', {}, h('code', {}, 'pedido.metodo'), ', ', h('code', {}, 'pedido.caminho'), ', ', h('code', {}, 'pedido.consulta'), L(' (a query já lida)', ' (the query, already parsed)')),
         h('li', {}, h('code', {}, 'pedido.cabecalhos'), L(' com os nomes em minúsculas', ' with lowercase names')),
@@ -115,9 +122,11 @@ export function oficina(ex) {
         h('li', {}, h('code', {}, 'ctx.agora()'), L(' em milissegundos, ', ' in milliseconds, '), h('code', {}, 'ctx.novoId("ped")'), ', ', h('code', {}, 'ctx.hmacSha256Hex(segredo, texto)'), ', ', h('code', {}, 'ctx.iguaisTempoConstante(a, b)'), ', ', h('code', {}, 'ctx.log(...)')),
         h('li', {}, L('Devolva ', 'Return '), h('code', {}, '{ status, cabecalhos, corpo }'), L(' direto (sem async).', ' directly (no async).')))),
     h('label', { class: 'of-rot', for: id }, L('Seu código', 'Your code')),
-    h('div', { class: 'of-vidro' }, editor),
-    h('p', { class: 'small of-dica', id: `${id}-dica` }, L('Tab escreve dois espaços. Para sair do editor pelo teclado, aperte Esc e depois Tab.', 'Tab types two spaces. To leave the editor with the keyboard, press Esc and then Tab.')),
-    h('div', { class: 'bc-acoes' }, botao, recomecar, status), lista, solucao);
+    // linhas longas não quebram (uma instrução não se parte no meio): o editor rola na horizontal, com a barra à vista
+    vidro,
+    h('div', { class: 'bc-acoes' }, botao, recomecar, status),
+    h('p', { class: 'small of-dica', id: `${id}-dica` }, L('Tab escreve dois espaços. Para sair do editor pelo teclado, aperte Esc e depois Tab. Linha comprida: role o editor para o lado.', 'Tab types two spaces. To leave the editor with the keyboard, press Esc and then Tab. Long line: scroll the editor sideways.')),
+    lista, solucao);
   return {
     el, focar: () => editor,
     conferir() {

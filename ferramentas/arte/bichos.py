@@ -3,14 +3,14 @@
   Cabeça grande em coração com espinhos na nuca, três pares de espinhos no tórax, pecíolo e pós-pecíolo,
   gáster pequeno, antenas cotoveladas (escapo longo + funículo), seis pernas compridas.
 - Tico: joaninha-vermelha (Cycloneda sanguinea): domo vermelho com a sutura, pronoto preto com as manchas brancas, cabeça preta.
-- Dona Ruth: tatuzinho-de-jardim (Armadillidium vulgare): placas cinza-terrosas em arco, fileiras de manchas claras,
+- Dona Ruth: tatuzinho-de-jardim (Armadillidium vulgare): placas marrom-acinzentadas em arco, com granulado e as bordas das placas mais quentes, fileiras de manchas claras,
   antenas curtas de dois segmentos, sete pares de patinhas.
 Coordenadas: origem no meio do corpo, chão em y≈40 (Ada), y≈0 (Tico e Ruth)."""
 from areia import areia, linha, graos, CREME, OCRE, TERRA, HUMUS, FOLHA, TUNEL
 
 FORMIGA = "#a3431f"    # areia vermelha com terra escura: o marrom-avermelhado da saúva
 FORMIGA_L = "#d27a45"  # lado da luz
-BASALTO = "#8a7560"    # areia cinza-terrosa (basalto moído com argila): casa com as camadas de areia
+BASALTO = "#8a6a4f"    # areia marrom-acinzentada (argila com um pouco de basalto moído): terrosa, casa com as camadas de areia
 
 
 def _perna(k, pts, cor, w):
@@ -31,11 +31,17 @@ def _espinho(k, base, ponta, w, cor):
     return areia(k, f"M{x0 - ox:.1f},{y0 - oy:.1f} L{x1:.1f},{y1:.1f} L{x0 + ox:.1f},{y0 + oy:.1f}Z", cor)
 
 
-def ada(k, pose="normal", parte="tudo", folha=True):
+INCLINA = {"normal": 0, "pensa": -4, "feliz": -10, "murcha": 22}   # a cabeça (com a folha) gira no pescoço
+
+
+def ada(k, pose="normal", parte="tudo", folha=True, cabeca=None):
     """pose: normal | feliz (antenas para cima) | pensa (antenas erguidas, curiosas) | murcha (antenas caídas)
     parte: tudo | corpo (sem antenas) | antenas
+    cabeca: inclinação da cabeça em graus no pescoço (negativo ergue a cabeça e a folha; positivo baixa)
     Volume só por troca de tom de areia (zonas de luz e sombra), sem traço de brilho."""
     s = ""
+    inc = INCLINA[pose] if cabeca is None else cabeca
+    gira = f'<g transform="rotate({inc} 24 -20)">' if inc else "<g>"
     ESC = "#5e2412"; SOMB = "#7c3117"; LUZ = "#c0622f"
     if parte in ("tudo", "corpo"):
         # pernas do lado de lá: mais escuras, atrás do corpo, também saindo do tórax
@@ -45,13 +51,13 @@ def ada(k, pose="normal", parte="tudo", folha=True):
             # o pedaço de folha (meia-lua cortada em arco liso), preso pelas mandíbulas e erguido sobre o corpo, inclinado para trás
             fol = ("M92,-30 C110,-70 106,-118 76,-146 L72,-142 L70,-150 L64,-150 L60,-158 C40,-170 12,-174 -10,-170 L-14,-164 L-22,-166 L-30,-160 "
                    "C-8,-140 26,-112 54,-90 C72,-74 86,-54 92,-30Z")
-            s += '<g transform="translate(7,8) rotate(-8 92 -30)">'
+            s += gira + '<g transform="translate(7,8) rotate(-8 92 -30)">'
             s += areia(k, fol, FOLHA)
             s += areia(k, "M92,-30 C110,-70 106,-118 76,-146 C82,-112 84,-80 80,-56Z", "#7f9e48")   # lado da luz
             s += linha(k, "M90,-36 C70,-90 40,-140 -18,-164", "#4b6424", 2.8)                       # nervura central
             for a, b in (((-14, -152), (30, -156)), ((6, -136), (58, -146)), ((26, -120), (76, -126)), ((44, -104), (88, -102)), ((62, -88), (96, -78))):
                 s += linha(k, f"M{a[0]},{a[1]} C{(a[0] + b[0]) / 2},{a[1] - 10} {b[0] - 6},{b[1] + 2} {b[0]},{b[1]}", "#566f2a", 2)
-            s += '</g>'
+            s += '</g></g>'
         # gáster com zonas de luz e sombra
         s += areia(k, "M-76,-8 C-76,-26 -102,-30 -116,-20 C-128,-10 -124,10 -106,13 C-90,15 -76,6 -76,-8Z", FORMIGA)
         s += areia(k, "M-114,-18 C-104,-28 -88,-27 -80,-16 C-90,-19 -104,-17 -114,-11Z", LUZ)
@@ -73,7 +79,8 @@ def ada(k, pose="normal", parte="tudo", folha=True):
         s += areia(k, "M-53,-10 C-54,-17 -50,-27 -45,-27 C-40,-27 -39,-17 -41,-10 C-44,-6 -51,-6 -53,-10Z", FORMIGA)
         s += areia(k, "M-51,-20 C-49,-25 -44,-26 -42,-22 C-45,-23 -48,-22 -51,-20Z", LUZ)
         s += areia(k, "M3,-13 C3,-7 11,-6 13,-11Z M-15,-11 C-15,-5 -7,-4 -5,-9Z M-33,-11 C-33,-5 -25,-4 -23,-9Z", ESC)
-        # cabeça em coração vista de lado: alta e larga atrás, afinando para a frente
+        # cabeça em coração vista de lado: alta e larga atrás, afinando para a frente (gira no pescoço conforme a pose)
+        s += gira
         s += areia(k, "M24,-26 C20,-46 22,-62 32,-68 C40,-72 46,-66 47,-60 C50,-70 62,-70 68,-60 C70,-56 70,-52 69,-50 C78,-44 84,-36 84,-26 C84,-14 74,-6 60,-6 C44,-6 26,-12 24,-26Z", FORMIGA)
         s += areia(k, "M44,-62 C46,-58 48,-56 50,-56 C48,-60 47,-62 47,-60Z", SOMB)
         s += areia(k, "M28,-46 C28,-60 34,-66 40,-64 C44,-62 46,-58 50,-58 C56,-64 64,-60 66,-52 C56,-55 40,-55 28,-46Z", LUZ)
@@ -96,23 +103,28 @@ def ada(k, pose="normal", parte="tudo", folha=True):
         if folha:
             s += areia(k, "M80,-26 C90,-27 100,-27 108,-24 C100,-20 90,-19 80,-20Z", "#5d7a2f")
         s += f'<path d="M66,-12 C80,-9 95,-13 103,-21 C94,-20 82,-19 70,-19Z" fill="#5e2412" filter="url(#{k}-fino)"/>'
+        s += '</g>'
     if parte in ("tudo", "antenas"):
         # duas antenas cotoveladas, nascendo na frente da cabeça (acima das mandíbulas, à frente do olho):
         # escapo longo para trás e para cima, cotovelo, funículo para a frente, clava na ponta
         # cotovelo bem marcado (ângulo quase reto) e traço grosso, num tom mais claro que o fundo das câmaras:
         # a dobra precisa aparecer até na Ada pequenina do piso do celular
-        fun = {"normal": ((116, -54), (126, -36)), "feliz": ((114, -72), (132, -74)), "pensa": ((112, -70), (110, -88)), "murcha": ((110, -40), (108, -18))}[pose]
-        m, f = fun
-        LA, CA = "#7a3016", "#c8622e"     # a de lá (sombra) e a de cá (luz)
-        # a de lá: começa um pouco atrás, escapo mais curto
-        s += linha(k, f"M72,-42 L86,-62 L{m[0] - 9},{m[1] - 3}", LA, 4.2)
-        s += linha(k, f"M{m[0] - 9},{m[1] - 3} L{f[0] - 9},{f[1] - 1}", LA, 6)
-        # a de cá: escapo longo para trás e para cima, nó do cotovelo, funículo para a frente e clava
-        s += linha(k, "M78,-40 L96,-66", CA, 5.4)
-        s += f'<circle cx="96" cy="-66" r="3.6" fill="{CA}" filter="url(#{k}-fino)"/>'
-        s += linha(k, f"M96,-66 L{m[0]},{m[1]}", CA, 4.4)
-        s += linha(k, f"M{m[0] + (f[0] - m[0]) * .45:.1f},{m[1] + (f[1] - m[1]) * .45:.1f} L{f[0]},{f[1]}", CA, 7)
-        s += linha(k, f"M{m[0]},{m[1]} L{f[0]},{f[1]}", CA, 4.4)
+        # um cotovelo só, bem marcado: escapo (base → cotovelo) e funículo reto (cotovelo → ponta) com a clava grossa
+        cot, ponta = {"normal": ((96, -70), (124, -54)), "feliz": ((82, -76), (112, -100)),
+                      "pensa": ((96, -72), (126, -82)), "murcha": ((104, -68), (130, -42))}[pose]
+        LA, CA = "#86361a", "#e0773a"     # a de lá (sombra) e a de cá (luz)
+        s += gira
+        # a de lá: um pouco atrás e mais curta
+        lc, lp = (cot[0] - 9, cot[1] - 3), (ponta[0] - 9, ponta[1] - 1)
+        s += linha(k, f"M72,-42 L{lc[0]},{lc[1]}", LA, 6)
+        s += linha(k, f"M{lc[0]},{lc[1]} L{lp[0]},{lp[1]}", LA, 5.6)
+        s += linha(k, f"M{lc[0] + (lp[0] - lc[0]) * .6:.1f},{lc[1] + (lp[1] - lc[1]) * .6:.1f} L{lp[0]},{lp[1]}", LA, 8.4)
+        # a de cá: escapo grosso, o nó do cotovelo, o funículo e a clava
+        s += linha(k, f"M78,-40 L{cot[0]},{cot[1]}", CA, 7)
+        s += f'<circle cx="{cot[0]}" cy="{cot[1]}" r="5.4" fill="{CA}" filter="url(#{k}-fino)"/>'
+        s += linha(k, f"M{cot[0]},{cot[1]} L{ponta[0]},{ponta[1]}", CA, 6)
+        s += linha(k, f"M{cot[0] + (ponta[0] - cot[0]) * .6:.1f},{cot[1] + (ponta[1] - cot[1]) * .6:.1f} L{ponta[0]},{ponta[1]}", CA, 9.4)
+        s += '</g>'
     return s
 
 
@@ -175,10 +187,14 @@ def ruth(k, pose="normal"):
     s = ""
     for i in range(7):
         x = 48 - i * 12
-        s += _perna(k, [(x, 4), (x - 2, 12), (x - 7, 16)], "#4a3a2c", 2.8)
+        s += _perna(k, [(x, 4), (x - 2, 12), (x - 7, 16)], "#4a3526", 2.8)
     # corpo: cúpula do péreon e o pléon afinando atrás
     corpo = "M-62,7 C-70,-4 -66,-34 -40,-50 C-20,-60 22,-60 46,-48 C58,-40 64,-26 64,-10 C66,-2 66,2 64,6 C40,10 -30,10 -62,7Z"
     s += areia(k, corpo, BASALTO)
+    # granulado: grãos escuros e claros espalhados na carapaça (areia de verdade, não cinza liso)
+    s += f'<clipPath id="{k}-rc"><path d="{corpo}"/></clipPath><g clip-path="url(#{k}-rc)">'
+    s += graos(k, -70, -62, 136, 72, "#5a4130", 120, 71, (.8, 1.7)) + graos(k, -70, -62, 136, 72, "#c9a77c", 90, 72, (.7, 1.5))
+    s += graos(k, -70, -62, 136, 72, "#a8562f", 28, 73, (.7, 1.3)) + '</g>'
     def topo(x):
         return -58 * math.sqrt(max(0.0, 1 - ((x - 2) / 62) ** 2)) + 3
     # 7 placas largas do péreon, sobrepostas como telhas (borda de trás clara, sombra na frente),
@@ -187,24 +203,24 @@ def ruth(k, pose="normal"):
     for x in xs[1:]:
         yt = topo(x)
         d = f"M{x - 3:.1f},7 C{x - 5:.1f},{yt * .4:.1f} {x - 3:.1f},{yt * .8:.1f} {x:.1f},{yt:.1f}"
-        s += f'<path d="{d}" fill="none" stroke="#5e4c3b" stroke-width="7" stroke-linecap="round" opacity=".5" transform="translate(4,0)" filter="url(#{k}-fino)"/>'
-        s += f'<path d="{d}" fill="none" stroke="#b8a184" stroke-width="3.4" stroke-linecap="round" opacity=".7" transform="translate(-2.5,0)" filter="url(#{k}-fino)"/>'
-        s += f'<path d="{d}" fill="none" stroke="#46372a" stroke-width="1.8" stroke-linecap="round" filter="url(#{k}-fino)"/>'
+        s += f'<path d="{d}" fill="none" stroke="#573c28" stroke-width="7" stroke-linecap="round" opacity=".5" transform="translate(4,0)" filter="url(#{k}-fino)"/>'
+        s += f'<path d="{d}" fill="none" stroke="#c99a6a" stroke-width="3.6" stroke-linecap="round" opacity=".8" transform="translate(-2.5,0)" filter="url(#{k}-fino)"/>'
+        s += f'<path d="{d}" fill="none" stroke="#45301f" stroke-width="1.8" stroke-linecap="round" filter="url(#{k}-fino)"/>'
     for x in (-45, -50, -54, -58, -61):
-        s += f'<path d="M{x},7 C{x - 2},{-6 + (x + 45) * -.2:.1f} {x},{-14 - (x + 45) * .6:.1f} {x + 1},{-20 - (x + 45) * .9:.1f}" fill="none" stroke="#4d3d2f" stroke-width="1.3" stroke-linecap="round" filter="url(#{k}-fino)"/>'
-    s += f'<path d="M-60,7 L-68,4 L-62,0Z" fill="#66523f" filter="url(#{k}-fino)"/>'      # télson triangular
+        s += f'<path d="M{x},7 C{x - 2},{-6 + (x + 45) * -.2:.1f} {x},{-14 - (x + 45) * .6:.1f} {x + 1},{-20 - (x + 45) * .9:.1f}" fill="none" stroke="#4d3424" stroke-width="1.3" stroke-linecap="round" filter="url(#{k}-fino)"/>'
+    s += f'<path d="M-60,7 L-68,4 L-62,0Z" fill="#6e5038" filter="url(#{k}-fino)"/>'      # télson triangular
     # volume: a metade de baixo das placas mais escura (sombra), sem faixa de brilho
-    s += f'<path d="M-56,4 C-40,-6 40,-6 62,2 C60,6 40,9 0,9 C-30,9 -50,8 -56,4Z" fill="#5f4b38" opacity=".6" filter="url(#{k}-fino)"/>'
+    s += f'<path d="M-56,4 C-40,-6 40,-6 62,2 C60,6 40,9 0,9 C-30,9 -50,8 -56,4Z" fill="#5c4130" opacity=".6" filter="url(#{k}-fino)"/>'
     # manchas claras em fileiras, uma por placa
     for a, c in zip(xs, xs[1:]):
         xm = (a + c) / 2
-        s += f'<ellipse cx="{xm:.1f}" cy="{topo(xm) + 11:.1f}" rx="2.5" ry="1.8" fill="#e3cf8f" opacity=".85"/>'
+        s += f'<ellipse cx="{xm:.1f}" cy="{topo(xm) + 11:.1f}" rx="2.5" ry="1.8" fill="#e8c88a" opacity=".9"/>'
 
     # cabeça integrada: a placa cefálica continua a primeira placa, com o olho de lado
-    s += areia(k, "M58,-18 C66,-18 74,-14 77,-7 C79,0 74,6 66,7 L60,6 C60,-2 60,-10 58,-18Z", "#5e4a37")
-    s += f'<path d="M58,-18 C60,-10 60,-2 60,6" fill="none" stroke="#3f3125" stroke-width="2" filter="url(#{k}-fino)"/>'
+    s += areia(k, "M58,-18 C66,-18 74,-14 77,-7 C79,0 74,6 66,7 L60,6 C60,-2 60,-10 58,-18Z", "#5e4430")
+    s += f'<path d="M58,-18 C60,-10 60,-2 60,6" fill="none" stroke="#3f2a1c" stroke-width="2" filter="url(#{k}-fino)"/>'
     s += '<ellipse cx="68" cy="-8" rx="2.2" ry="1.8" fill="#1a1612"/>'
     ants = (("M76,-8 L85,-15 L93,-11", "M74,-10 L81,-19 L89,-18") if pose != "pensa" else ("M76,-6 L87,-7 L93,0", "M74,-8 L84,-11 L91,-6"))
     for j, d in enumerate(ants):
-        s += linha(k, d, "#4a3a2c" if j == 0 else "#33271d", 2.1)
+        s += linha(k, d, "#4a3526" if j == 0 else "#33241a", 2.1)
     return s

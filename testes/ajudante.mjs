@@ -33,7 +33,7 @@ export async function responder(p, ex, certo = true) {
     // escolhe a solução do conteúdo em cada campo e roda os testes
     for (const [i, campo] of ex.campos.entries()) {
       const j = campo.valores.findIndex(v => v.v === ex.solucao[campo.id]);
-      await corpo.locator('.bc-campo select').nth(i).selectOption(String(j));
+      await corpo.locator('fieldset.bc-campo').nth(i).locator('.bc-op').nth(j).click();
     }
     await corpo.locator('.bc-rodar').click();
     await corpo.locator('.bc-status', { hasText: /passaram|passed/ }).waitFor({ timeout: 5000 });

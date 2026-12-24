@@ -112,7 +112,7 @@ export function telaMissao(C, raiz, id) {
       ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: 'cz' }, r, h('span', {}, t(`certeza${n}`))); })) : null;
     limpar(F.corpo).append(
       transf ? h('p', { class: 'kicker' }, t('casoNovo')) : kicker(L(`passo\u00a0${indice + 1}\u00a0de\u00a0${mi.etapas.length}`, `step\u00a0${indice + 1}\u00a0of\u00a0${mi.etapas.length}`)),
-      h('h1', { tabindex: '-1' }, tx(ex.enunciado)),
+      rico(ex.enunciado, 'h1', { tabindex: '-1' }),
       transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
       ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null,
       (ex.contexto || []).map(contexto),

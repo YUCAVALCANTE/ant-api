@@ -25,7 +25,21 @@ export function contexto(c) {
   if (c.tipo === 'ficha') return h('dl', { class: 'ficha-cat' }, c.titulo ? h('p', { class: 'nota-tit' }, tx(c.titulo)) : null,
     c.linhas.map(([k, v]) => h('div', {}, h('dt', {}, tx(k)), h('dd', {}, tx(v)))));
   if (c.tipo === 'fluxo') return fluxo(c);
+  if (c.tipo === 'troca') return troca(c);
   return null;
+}
+
+// Troca HTTP (pedido e/ou resposta) como texto de terminal, com o método e o status destacados
+function troca(c) {
+  const linhas = String(tx(c.texto)).split('\n').map(l => {
+    const m = l.match(/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)(\s.*)$/);
+    if (m) return [h('span', { class: 'tr-metodo' }, m[1]), m[2]];
+    const st = l.match(/^(HTTP\/[\d.]+\s)(\d{3})(.*)$/);
+    if (st) return [st[1], h('span', { class: `tr-status tr-s${st[2][0]}` }, st[2]), st[3]];
+    return [l];
+  });
+  return h('figure', { class: 'troca' }, c.titulo ? h('figcaption', { class: 'nota-tit' }, tx(c.titulo)) : null,
+    h('pre', {}, linhas.map((l, i) => [i ? '\n' : null, ...l])));
 }
 
 function tabela(colunas, linhas, legenda, marcar) {

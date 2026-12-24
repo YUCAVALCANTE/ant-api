@@ -37,7 +37,7 @@ export function telaProjeto(C, raiz) {
     const x = montarExercicio({ tipo: 'escolha', enunciado: d.enunciado, opcoes: d.opcoes });
     const aviso = h('p', { class: 'retorno aviso', hidden: true, role: 'status' });
     limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('projeto')} · ${L('decisão', 'decision')} ${i + 1}/${P.decisoes.length} · ${tx(d.tema)}`),
-      h('h1', { tabindex: '-1' }, tx(d.enunciado)), (d.contexto || []).map(contexto), x.el, aviso);
+      rico(d.enunciado, 'h1', { tabindex: '-1' }), (d.contexto || []).map(contexto), x.el, aviso);
     dizer(d.fala || L('Pense no que a estação parceira vai sentir do outro lado.', 'Think about what the partner station will feel on the other side.'));
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => {
       const marcada = [...F.corpo.querySelectorAll('input[type=radio]')].findIndex(r => r.checked);

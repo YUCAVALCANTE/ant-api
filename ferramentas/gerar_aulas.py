@@ -43,7 +43,7 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <title>{e(titulo)}</title>
 <meta name="description" content="{e(descricao)}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#0f241c">
+<meta name="theme-color" content="#4b3221">
 <link rel="icon" href="{r}img/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{e(titulo)}">
@@ -52,8 +52,8 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=2">
-<link rel="stylesheet" href="{r}css/aula.css?v=1">
+<link rel="stylesheet" href="{r}css/jogo.css?v=3">
+<link rel="stylesheet" href="{r}css/aula.css?v=2">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
 </script>

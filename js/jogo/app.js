@@ -221,7 +221,7 @@ function telaMundo(n) {
           return h('li', { class: `cap ${sit}${mi.oficina ? ' de-oficina' : ''}` },
             h('span', { class: 'cap-folha', 'aria-hidden': 'true' }, h('img', { src: `img/folha-${sit === 'concluida' ? 'cheia' : 'vazia'}.webp`, alt: '', width: 72, height: 72 }), h('b', {}, String(i + 1))),
             h('div', { class: 'cap-tx' },
-              h('p', { class: 'cap-tit' }, tx(mi.titulo), mi.oficina ? h('span', { class: 'tag' }, L('Oficina: você escreve o código', 'Workshop: you write the code')) : null, mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null),
+              h('p', { class: 'cap-tit' }, tx(mi.titulo), mi.oficina ? h('span', { class: 'tag' }, L('Oficina', 'Workshop'), h('span', { class: 'tag-mais' }, L(': você escreve o código', ': you write the code'))) : null, mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null),
               h('p', { class: 'cap-sit' }, t(sit === 'travada' ? 'nova' : sit), d ? ` · ${t(`nivel${d}`)}` : '')),
             sit === 'travada' ? h('span', { class: 'cap-trava' }, L('Depois da anterior', 'After the previous one'))
               : h('a', { class: `btn ${sit === 'concluida' ? 'couro' : 'ouro'} mini`, href: `#/missao/${id}`, 'aria-label': `${t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')}: ${tx(mi.titulo)}` },
@@ -229,7 +229,7 @@ function telaMundo(n) {
         }))),
       h('div', { class: 'mundo-chao' },
         h('section', { class: 'mundo-sabe placa-areia' }, h('h2', {}, t('vaiSaber')), rico(m.sabe)),
-        vivo.el)),
+        h('div', { class: 'toca-ada' }, vivo.el))),
     rodape()));
   raiz.querySelector('h1').focus();
 }
@@ -259,7 +259,7 @@ function chaoComAda(estado) {
     const ob = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); setTimeout(() => vivo.reagir(estado), 300); } }, { threshold: .6 });
     ob.observe(vivo.el);
   }
-  return h('div', { class: 'chao-ada' }, vivo.el);
+  return h('div', { class: 'chao-ada' }, h('div', { class: 'toca-ada' }, vivo.el));
 }
 
 // ---------- conquistas: selos de argila na parede; ganham cor quando você conquista ----------

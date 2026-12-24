@@ -16,8 +16,8 @@
 <meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=3">
-<link rel="stylesheet" href="../../css/aula.css?v=2">
+<link rel="stylesheet" href="../../css/jogo.css?v=4">
+<link rel="stylesheet" href="../../css/aula.css?v=3">
 <script type="application/ld+json">
 [
  {
@@ -105,7 +105,8 @@
 </header>
 <main id="aula" class="aula-in">
   <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 1</nav>
-  <header class="aula-topo">
+  <header class="aula-topo com-figura">
+    <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../../img/ada.webp" alt="" width="290" height="260"></div>
     <p class="kicker-claro">Aula grátis · Mundo 1 · <span lang="en">Requests</span></p>
     <h1>Cliente, servidor, HTTP, métodos e status</h1>
     <p class="sub">Interpretar pedidos e respostas que chegam à colônia. Ao final, você vai saber: dizer o que um pedido HTTP pede e o que o código de status responde.</p>
@@ -114,9 +115,10 @@
     <section class="pagina capitulo" aria-labelledby="c0">
       <p class="kicker">Missão 1.1</p>
       <h2 id="c0">A folha que chega ao portão</h2>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ada.webp" alt="" width="72" height="72"><p class="quem">Ada, guia da colônia</p></div>
       <p class="caso">São 07:40 na Colônia Atlas. A Estação Sul mandou um pedaço de folha ao portão: um pedido de 12 sementes. O portão respondeu, mas a estação não sabe se o pedido foi criado, e já pensa em mandar de novo. Antes de mexer em qualquer coisa, vamos ler a folha inteira: o que ela pede, a quem, e o que voltou.</p>
       <h3>A ideia</h3>
-      <p>Um <strong>pedido HTTP</strong> tem três partes: a <strong>linha de pedido</strong> (método, rota e versão, como `POST /pedidos HTTP/1.1`), os <strong>cabeçalhos</strong> (metadados como `Host` e `Content-Type`) e, às vezes, um <strong>corpo</strong>. A <strong>resposta</strong> tem a linha de status (`HTTP/1.1 201 Created`), cabeçalhos e corpo. O <strong>método</strong> tem semântica definida pela RFC 9110: um método <strong>seguro</strong> (GET, HEAD, OPTIONS e o raro TRACE) não muda nada no servidor; um método <strong>idempotente</strong> (os seguros mais PUT e DELETE) pode ser repetido sem mudar o resultado final. O <strong>status</strong> diz, pela primeira casa, quem resolveu ou quem errou: 2xx sucesso, 3xx vá a outro lugar, 4xx o pedido tem problema, 5xx o servidor falhou.</p>
+      <p>Um <strong>pedido HTTP</strong> tem três partes: a <strong>linha de pedido</strong> (método, rota e versão, como <code>POST /pedidos HTTP/1.1</code>), os <strong>cabeçalhos</strong> (metadados como <code>Host</code> e <code>Content-Type</code>) e, às vezes, um <strong>corpo</strong>. A <strong>resposta</strong> tem a linha de status (<code>HTTP/1.1 201 Created</code>), cabeçalhos e corpo. O <strong>método</strong> tem semântica definida pela RFC 9110: um método <strong>seguro</strong> (GET, HEAD, OPTIONS e o raro TRACE) não muda nada no servidor; um método <strong>idempotente</strong> (os seguros mais PUT e DELETE) pode ser repetido sem mudar o resultado final. O <strong>status</strong> diz, pela primeira casa, quem resolveu ou quem errou: 2xx sucesso, 3xx vá a outro lugar, 4xx o pedido tem problema, 5xx o servidor falhou.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Linha de pedido</dt><dd>A primeira linha do pedido: método, rota e versão do protocolo.</dd></div>
@@ -130,9 +132,10 @@
     <section class="pagina capitulo" aria-labelledby="c1">
       <p class="kicker">Missão 1.2</p>
       <h2 id="c1">Status que dizem a verdade</h2>
-      <p class="caso">O Tico está orgulhoso: o painel do portão marca 0% de erro há uma semana. Mas três estações reclamaram hoje às 10:15. O motivo aparece no log: o portão responde <strong>200 OK</strong> para tudo e põe o problema no corpo, como `{&quot;ok&quot;: false, &quot;erro&quot;: &quot;estoque fora do ar&quot;}`. O monitoramento, os caches e as bibliotecas dos clientes acreditam no 200.</p>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-tico.webp" alt="" width="72" height="72"><p class="quem">Tico, aprendiz</p></div>
+      <p class="caso">O Tico está orgulhoso: o painel do portão marca 0% de erro há uma semana. Mas três estações reclamaram hoje às 10:15. O motivo aparece no log: o portão responde <strong>200 OK</strong> para tudo e põe o problema no corpo, como <code>{&quot;ok&quot;: false, &quot;erro&quot;: &quot;estoque fora do ar&quot;}</code>. O monitoramento, os caches e as bibliotecas dos clientes acreditam no 200.</p>
       <h3>A ideia</h3>
-      <p>O status é o primeiro contrato da resposta, e muita coisa decide só por ele: caches, proxies, novas tentativas automáticas, alertas. Cada código tem <strong>cabeçalhos que o acompanham</strong>: 201 leva `Location`, 405 <strong>precisa</strong> de `Allow`, 401 leva `WWW-Authenticate`, 429 e 503 podem levar `Retry-After`. <strong>Content-Type</strong> descreve o corpo da própria mensagem: no pedido, o que o cliente mandou (se o servidor não aceita, 415); na resposta, o que o servidor devolveu. <strong>Accept</strong> diz o que o cliente <strong>quer receber</strong> (se o servidor não tem, 406). Nos 5xx, a diferença importa: 500 é falha do próprio servidor, 502 e 504 são de um <strong>intermediário</strong> que não recebeu resposta válida (502) ou a tempo (504) do serviço de trás, e 503 é indisponibilidade temporária.</p>
+      <p>O status é o primeiro contrato da resposta, e muita coisa decide só por ele: caches, proxies, novas tentativas automáticas, alertas. Cada código tem <strong>cabeçalhos que o acompanham</strong>: 201 leva <code>Location</code>, 405 <strong>precisa</strong> de <code>Allow</code>, 401 leva <code>WWW-Authenticate</code>, 429 e 503 podem levar <code>Retry-After</code>. <strong>Content-Type</strong> descreve o corpo da própria mensagem: no pedido, o que o cliente mandou (se o servidor não aceita, 415); na resposta, o que o servidor devolveu. <strong>Accept</strong> diz o que o cliente <strong>quer receber</strong> (se o servidor não tem, 406). Nos 5xx, a diferença importa: 500 é falha do próprio servidor, 502 e 504 são de um <strong>intermediário</strong> que não recebeu resposta válida (502) ou a tempo (504) do serviço de trás, e 503 é indisponibilidade temporária.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Content-Type</dt><dd>Formato do corpo que vai junto com esta mensagem.</dd></div>
@@ -146,20 +149,21 @@
     <section class="pagina capitulo" aria-labelledby="c2">
       <p class="kicker">Missão 1.3</p>
       <h2 id="c2">O portão escrito à mão</h2>
-      <p class="caso">Sexta, 16:00. A Dona Ruth chama o Tico e você: &quot;Na bancada vocês escolheram opções. Segunda-feira o portão novo entra no ar, e ele é código de vocês.&quot; Ela abre o log do primeiro teste do Tico: a Estação Norte mandou `Content-Type: application/json; charset=utf-8` e levou <strong>415</strong>; um `DELETE /pedidos` levou <strong>404</strong>, e a estação abriu chamado dizendo que a rota tinha sumido. &quot;Cada resposta que vocês escreverem vai ser lida por uma máquina. Escrevam para ela.&quot;</p>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ruth.webp" alt="" width="72" height="72"><p class="quem">Dona Ruth, mentora</p></div>
+      <p class="caso">Sexta, 16:00. A Dona Ruth chama o Tico e você: &quot;Na bancada vocês escolheram opções. Segunda-feira o portão novo entra no ar, e ele é código de vocês.&quot; Ela abre o log do primeiro teste do Tico: a Estação Norte mandou <code>Content-Type: application/json; charset=utf-8</code> e levou <strong>415</strong>; um <code>DELETE /pedidos</code> levou <strong>404</strong>, e a estação abriu chamado dizendo que a rota tinha sumido. &quot;Cada resposta que vocês escreverem vai ser lida por uma máquina. Escrevam para ela.&quot;</p>
       <h3>A ideia</h3>
-      <p>Um <strong>handler</strong> é uma função: recebe o pedido e devolve status, cabeçalhos e corpo. Antes de agir, ele responde a uma sequência de perguntas, e cada pergunta tem o seu status: a rota existe? (<strong>404</strong>); o método é aceito nesta rota? (<strong>405</strong>, com `Allow` listando os aceitos); o corpo veio num formato que eu leio? (<strong>415</strong>); dá para ler o corpo? (<strong>400</strong>); o cliente aceita o formato da minha resposta? (<strong>406</strong>). Só então ele age e responde <strong>200</strong>, ou <strong>201</strong> com `Location`. Valores de cabeçalho têm estrutura: `application/json; charset=utf-8` é o <strong>tipo de mídia</strong> `application/json` com um parâmetro, e o tipo não diferencia maiúsculas de minúsculas. Por isso se compara o tipo, nunca a string inteira. Os nomes de cabeçalho também não diferenciam maiúsculas (RFC 9110); nesta oficina eles já chegam em minúsculas.</p>
+      <p>Um <strong>handler</strong> é uma função: recebe o pedido e devolve status, cabeçalhos e corpo. Antes de agir, ele responde a uma sequência de perguntas, e cada pergunta tem o seu status: a rota existe? (<strong>404</strong>); o método é aceito nesta rota? (<strong>405</strong>, com <code>Allow</code> listando os aceitos); o corpo veio num formato que eu leio? (<strong>415</strong>); dá para ler o corpo? (<strong>400</strong>); o cliente aceita o formato da minha resposta? (<strong>406</strong>). Só então ele age e responde <strong>200</strong>, ou <strong>201</strong> com <code>Location</code>. Valores de cabeçalho têm estrutura: <code>application/json; charset=utf-8</code> é o <strong>tipo de mídia</strong> <code>application/json</code> com um parâmetro, e o tipo não diferencia maiúsculas de minúsculas. Por isso se compara o tipo, nunca a string inteira. Os nomes de cabeçalho também não diferenciam maiúsculas (RFC 9110); nesta oficina eles já chegam em minúsculas.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Handler</dt><dd>A função que recebe um pedido e devolve a resposta: status, cabeçalhos e corpo.</dd></div>
-          <div><dt>Tipo de mídia</dt><dd>O `tipo/subtipo` de um Content-Type, como application/json, sem os parâmetros depois do ponto e vírgula.</dd></div>
-          <div><dt>Faixa de mídia</dt><dd>Valor do Accept que pode cobrir vários tipos: `*/*` (qualquer um) ou `application/*` (qualquer subtipo).</dd></div>
+          <div><dt>Tipo de mídia</dt><dd>O <code>tipo/subtipo</code> de um Content-Type, como application/json, sem os parâmetros depois do ponto e vírgula.</dd></div>
+          <div><dt>Faixa de mídia</dt><dd>Valor do Accept que pode cobrir vários tipos: <code>*/*</code> (qualquer um) ou <code>application/*</code> (qualquer subtipo).</dd></div>
           <div><dt>Allow</dt><dd>Cabeçalho que lista os métodos aceitos pela rota; obrigatório num 405.</dd></div>
         </dl>
       <p class="regra-aula"><span>Para o diário:</span> Responda na ordem: rota (404), método (405 + Allow), formato do corpo (415), corpo legível (400), formato da resposta (406); e compare tipos de mídia, nunca a string inteira.</p>
       <p lang="en" class="em-ingles"><span>In English:</span> The gate written by hand. Answer in order: route (404), method (405 + Allow), body format (415), parseable body (400), response format (406); and compare media types, never the whole string.</p>
     </section>
-  <nav class="vizinhos" aria-label="Outros mundos"><span></span> <a href="../02/">Mundo 2 ›</a></nav>
+  <nav class="vizinhos" aria-label="Outros mundos"><span></span> <a class="btn" href="../02/">Mundo 2 ›</a></nav>
 </main>
 <footer class="rodape">
   <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>

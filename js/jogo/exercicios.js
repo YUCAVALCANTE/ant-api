@@ -36,10 +36,13 @@ function troca(c) {
     if (m) return [h('span', { class: 'tr-metodo' }, m[1]), m[2]];
     const st = l.match(/^(HTTP\/[\d.]+\s)(\d{3})(.*)$/);
     if (st) return [st[1], h('span', { class: `tr-status tr-s${st[2][0]}` }, st[2]), st[3]];
+    const cab = l.match(/^([A-Za-z][A-Za-z0-9-]*:)(\s+)(.+)$/);
+    if (cab) return [h('span', { class: 'tr-k' }, cab[1]), cab[2], h('span', { class: 'tr-v' }, cab[3])];
     return [l];
   });
   return h('figure', { class: 'troca' }, c.titulo ? h('figcaption', { class: 'nota-tit' }, tx(c.titulo)) : null,
-    h('pre', {}, linhas.map((l, i) => [i ? '\n' : null, ...l])));
+    // uma linha por cabeçalho: se não couber, a continuação desce recuada (nunca parte o nome do cabeçalho do valor)
+    h('pre', {}, linhas.map(l => h('span', { class: 'tr-l' }, ...(l.length === 1 && l[0] === '' ? ['\u00a0'] : l)))));
 }
 
 function tabela(colunas, linhas, legenda, marcar) {

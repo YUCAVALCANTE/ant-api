@@ -38,7 +38,7 @@ export function telaRevisao(C, raiz) {
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar a revisão', 'Close the review') });
   const vivo = adaVivo({ classe: 'no-palco' });
   const balao = h('div', { class: 'balao', role: 'status' });
-  F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el));
+  F.ada(vivo, balao);
   const dizer = txt => limpar(balao).append(h('p', {}, txt));
   if (!fila.length) {
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('revisao')), h('h1', { tabindex: '-1' }, L('Ainda não há cartões', 'No cards yet')),
@@ -69,7 +69,7 @@ export function telaRevisao(C, raiz) {
         if (!tentou) acertos++;
         x.travar();
         ret.className = 'retorno ok'; ret.setAttribute('role', 'status');
-        limpar(ret).append(h('p', { class: 'retorno-tit' }, t('certo')), rico(it.ex.explica));
+        limpar(ret).append(h('p', { class: 'retorno-tit' }, t('certo').split('|')[0]), rico(it.ex.explica));
         vivo.reagir('feliz'); som.certo();
         limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => { i++; i < fila.length ? mostrar() : fim(); } }, t('seguir')));
         F.botoes.querySelector('button').focus();

@@ -13,7 +13,7 @@ export function telaDiagnostico(C, raiz, ato) {
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o teste', 'Close the test') });
   const vivo = adaVivo({ classe: 'no-palco' });
   const balao = h('div', { class: 'balao', role: 'status' });
-  F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el));
+  F.ada(vivo, balao);
   const dizer = txt => limpar(balao).append(h('p', {}, txt));
   if (!ato) {
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('jaSei')), h('h1', { tabindex: '-1' }, L('Por qual ato você quer começar?', 'Which act do you want to start from?')),

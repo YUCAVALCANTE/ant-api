@@ -25,11 +25,16 @@ def e(s):
 
 
 def rico(s):
-    return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", e(s))
+    """**destaque** vira <strong> e `código` vira <code> (nada de crase crua na página)"""
+    t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", e(s))
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
 
 
 def plano(s):
-    return re.sub(r"\*\*([^*]+)\*\*", r"\1", str(s))
+    return re.sub(r"`([^`]+)`", r"\1", re.sub(r"\*\*([^*]+)\*\*", r"\1", str(s)))
+
+
+QUEM = {"ada": ("Ada, guia da colônia", 290, 260), "tico": ("Tico, aprendiz", 190, 110), "ruth": ("Dona Ruth, mentora", 205, 100)}
 
 
 def cabeca(titulo, descricao, url, nivel, ld):
@@ -52,8 +57,8 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=3">
-<link rel="stylesheet" href="{r}css/aula.css?v=2">
+<link rel="stylesheet" href="{r}css/jogo.css?v=4">
+<link rel="stylesheet" href="{r}css/aula.css?v=3">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
 </script>
@@ -103,9 +108,11 @@ def pagina_mundo(C, m):
     for k, mid in enumerate(m["missoes"]):
         mi = C["missoes"][mid]
         ts = "\n".join(f'          <div><dt>{e(t["t"]["pt"])}</dt><dd>{rico(t["d"]["pt"])}</dd></div>' for t in mi.get("termos", []))
+        quem = mi.get("quem", "ada")
         blocos.append(f'''    <section class="pagina capitulo" aria-labelledby="c{k}">
       <p class="kicker">Missão {n}.{k + 1}</p>
       <h2 id="c{k}">{e(mi["titulo"]["pt"])}</h2>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-{quem}.webp" alt="" width="72" height="72"><p class="quem">{QUEM[quem][0]}</p></div>
       <p class="caso">{rico(mi["abertura"]["pt"])}</p>
       <h3>A ideia</h3>
       <p>{rico(mi["ideia"]["pt"])}</p>
@@ -113,11 +120,12 @@ def pagina_mundo(C, m):
       <p class="regra-aula"><span>Para o diário:</span> {rico(mi["regra"]["pt"])}</p>
       <p lang="en" class="em-ingles"><span>In English:</span> {e(mi["titulo"]["en"])}. {rico(mi["regra"]["en"])}</p>
     </section>''')
-    ant = f'<a href="../{n - 1:02d}/">‹ Mundo {n - 1}</a>' if n > 1 else '<span></span>'
-    prox = f'<a href="../{n + 1:02d}/">Mundo {n + 1} ›</a>' if n < len(C["mundos"]) else '<a href="../../#/projeto">Projeto final ›</a>'
+    ant = f'<a class="btn couro" href="../{n - 1:02d}/">‹ Mundo {n - 1}</a>' if n > 1 else '<span></span>'
+    prox = f'<a class="btn" href="../{n + 1:02d}/">Mundo {n + 1} ›</a>' if n < len(C["mundos"]) else '<a class="btn" href="../../#/projeto">Projeto final ›</a>'
     return cabeca(titulo, desc, url, 2, ld) + f'''<main id="aula" class="aula-in">
   <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo {n}</nav>
-  <header class="aula-topo">
+  <header class="aula-topo com-figura">
+    <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../../img/ada.webp" alt="" width="290" height="260"></div>
     <p class="kicker-claro">Aula grátis · Mundo {n} · <span lang="en">{e(m["nome"])}</span></p>
     <h1>{e(m["tema"]["pt"])}</h1>
     <p class="sub">{e(m["missao"]["pt"])} Ao final, você vai saber: {e(m["sabe"]["pt"])[0].lower()}{e(m["sabe"]["pt"])[1:]}</p>
@@ -139,10 +147,13 @@ def pagina_indice(C):
     for a, ato in enumerate(C["atos"], 1):
         itens = "\n".join(f'        <li><a href="{m["numero"]:02d}/"><span class="num">{m["numero"]}</span> <span><strong>{e(m["tema"]["pt"])}</strong><br>{e(m["sabe"]["pt"])}</span></a></li>'
                           for m in C["mundos"] if m["ato"] == a)
-        atos.append(f'    <section class="pagina capitulo" aria-labelledby="a{a}">\n      <h2 id="a{a}">Ato {a} · {e(ato["nome"]["pt"])}</h2>\n      <ol class="indice">\n{itens}\n      </ol>\n    </section>')
+        bicho = ("tico", "ruth", "tico", "ruth")[(a - 1) % 4]
+        _, bw, bh = QUEM[bicho]
+        atos.append(f'    <section class="pagina capitulo" aria-labelledby="a{a}">\n      <img class="ato-bicho ato-{bicho}" src="../img/{bicho}.webp" alt="" width="{bw}" height="{bh}">\n      <h2 id="a{a}">Ato {a} · {e(ato["nome"]["pt"])}</h2>\n      <ol class="indice">\n{itens}\n      </ol>\n    </section>')
     return cabeca(titulo, desc, url, 1, ld) + f'''<main id="aula" class="aula-in">
   <nav class="trilha" aria-label="Você está em"><a href="../">Ant.api</a> › Aulas</nav>
-  <header class="aula-topo">
+  <header class="aula-topo com-figura">
+    <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../img/ada.webp" alt="" width="290" height="260"></div>
     <p class="kicker-claro">Curso grátis · 12 mundos · 36 casos</p>
     <h1>Aulas de back-end e APIs</h1>
     <p class="sub">{e(desc)} Cada aula resume o que o jogo ensina; para praticar com casos, dicas e revisão, jogue.</p>

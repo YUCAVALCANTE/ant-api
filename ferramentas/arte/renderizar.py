@@ -45,8 +45,6 @@ def foto(nome, conteudo, w, h, esc=1, transp=True, fmt="webp", q=86, sem_perda=N
     w × h é o tamanho em CSS; o arquivo sai com w·esc × h·esc pixels (ou no tamanho de saida=(W, H))."""
     if sem_perda is None:
         sem_perda = nome.startswith(("grao", "borda"))
-    if nome == "fundo":
-        q = 74    # o fundo fica atrás de tudo e é grande: menos qualidade, metade do peso
     TRABALHOS[nome] = dict(conteudo=conteudo, w=w, h=h, esc=esc, transp=transp, fmt=fmt, q=q, sem_perda=sem_perda, saida=saida, html=html)
 
 
@@ -113,14 +111,15 @@ def camaras():
         c += f'<clipPath id="{k}-c"><path d="{inn}"/></clipPath>'
         if estado == "fechada":
             # entupida: areia socada dentro, com torrões de duas cores e só um risco escuro onde era o teto
-            c += f'<path d="{inn}" fill="#a8875a" stroke="#5a3d27" stroke-width="2.4" filter="url(#{k}-ar)"/>'
+            # (tons escuros e borda bem marcada: lê como "fechada" em cima de qualquer camada, inclusive a creme)
+            c += f'<path d="{inn}" fill="#6e5236" stroke="{TINTA}" stroke-width="3.2" filter="url(#{k}-ar)"/>'
             c += f'<g clip-path="url(#{k}-c)">'
             r = random.Random(5)
             for _ in range(16):
                 x, y = r.uniform(24, 126), r.uniform(26, 84)
                 rx, ry = r.uniform(6, 13), r.uniform(4, 8)
-                c += f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="{r.choice(("#c9a66b", "#8a6a44", "#b99460", "#9c7a4e"))}" filter="url(#{k}-ar)"/>'
-            c += graos(k, 20, 20, 110, 70, "#5a3d27", 40, 9, (.8, 1.6))
+                c += f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="{r.choice(("#8f7048", "#5a4029", "#7d5f3e", "#4e3824"))}" filter="url(#{k}-ar)"/>'
+            c += graos(k, 20, 20, 110, 70, "#2f1f14", 46, 9, (.8, 1.6))
             c += f'<path d="M30,34 C55,26 95,26 120,34" fill="none" stroke="#3a2719" stroke-opacity=".45" stroke-width="3" stroke-linecap="round" filter="url(#{k}-fino)"/></g>'
         else:
             c += f'<path d="{inn}" fill="#9a744e" stroke="#9a744e" stroke-width="3" filter="url(#{k}-ar)"/>'

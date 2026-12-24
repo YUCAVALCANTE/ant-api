@@ -18,7 +18,7 @@ export function telaProjeto(C, raiz) {
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o projeto', 'Close the project') });
   const vivo = adaVivo({ classe: 'no-palco' });
   const balao = h('div', { class: 'balao', role: 'status' });
-  F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el));
+  F.ada(vivo, balao);
   const dizer = txt => limpar(balao).append(rico(txt));
   const escolhas = [];
   const antes = idsGanhas(C, E.estado());

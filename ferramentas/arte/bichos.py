@@ -2,15 +2,15 @@
 - Ada: saúva (Atta sexdens), operária média, de perfil, com o pedaço de folha erguido nas mandíbulas.
   Cabeça grande em coração com espinhos na nuca, três pares de espinhos no tórax, pecíolo e pós-pecíolo,
   gáster pequeno, antenas cotoveladas (escapo longo + funículo), seis pernas compridas.
-- Tico: joaninha-vermelha (Cycloneda sanguinea): élitros vermelhos sem pintas, pronoto preto com marcas claras.
-- Dona Ruth: tatuzinho-de-jardim (Armadillidium vulgare): placas cinzentas em arco, fileiras de manchas claras,
+- Tico: joaninha-vermelha (Cycloneda sanguinea): domo vermelho com a sutura, pronoto preto com as manchas brancas, cabeça preta.
+- Dona Ruth: tatuzinho-de-jardim (Armadillidium vulgare): placas cinza-terrosas em arco, fileiras de manchas claras,
   antenas curtas de dois segmentos, sete pares de patinhas.
 Coordenadas: origem no meio do corpo, chão em y≈40 (Ada), y≈0 (Tico e Ruth)."""
-from areia import areia, linha, CREME, OCRE, TERRA, HUMUS, FOLHA, TUNEL
+from areia import areia, linha, graos, CREME, OCRE, TERRA, HUMUS, FOLHA, TUNEL
 
 FORMIGA = "#a3431f"    # areia vermelha com terra escura: o marrom-avermelhado da saúva
 FORMIGA_L = "#d27a45"  # lado da luz
-BASALTO = "#7b7872"    # areia cinzenta (basalto moído)
+BASALTO = "#8a7560"    # areia cinza-terrosa (basalto moído com argila): casa com as camadas de areia
 
 
 def _perna(k, pts, cor, w):
@@ -99,46 +99,70 @@ def ada(k, pose="normal", parte="tudo", folha=True):
     if parte in ("tudo", "antenas"):
         # duas antenas cotoveladas, nascendo na frente da cabeça (acima das mandíbulas, à frente do olho):
         # escapo longo para trás e para cima, cotovelo, funículo para a frente, clava na ponta
-        fun = {"normal": ((112, -50), (122, -34)), "feliz": ((116, -66), (130, -64)), "pensa": ((110, -66), (108, -82)), "murcha": ((108, -38), (106, -18))}[pose]
+        # cotovelo bem marcado (ângulo quase reto) e traço grosso, num tom mais claro que o fundo das câmaras:
+        # a dobra precisa aparecer até na Ada pequenina do piso do celular
+        fun = {"normal": ((116, -54), (126, -36)), "feliz": ((114, -72), (132, -74)), "pensa": ((112, -70), (110, -88)), "murcha": ((110, -40), (108, -18))}[pose]
         m, f = fun
-        # a de lá: começa um pouco atrás, escapo mais curto, funículo apontando mais para baixo
-        s += linha(k, "M72,-42 L84,-60", "#4a1d0e", 2.8)
-        s += linha(k, f"M84,-60 Q{m[0] - 14},{m[1] - 8} {m[0] - 8},{m[1] - 4} L{f[0] - 8},{f[1] - 2}", "#4a1d0e", 2.2)
-        s += linha(k, f"M{m[0] - 8},{m[1] - 4} L{f[0] - 8},{f[1] - 2}", "#4a1d0e", 3.8)
-        # a de cá: escapo longo para trás e para cima, cotovelo, funículo para a frente, clava
-        s += linha(k, "M78,-40 L94,-64", "#6e2a14", 3.6)
-        s += linha(k, f"M94,-64 Q{m[0] - 8},{m[1] - 14} {m[0]},{m[1]} L{f[0]},{f[1]}", "#6e2a14", 2.6)
-        s += linha(k, f"M{m[0] + (f[0] - m[0]) * .5:.1f},{m[1] + (f[1] - m[1]) * .5:.1f} L{f[0]},{f[1]}", "#6e2a14", 4.6)
+        LA, CA = "#7a3016", "#c8622e"     # a de lá (sombra) e a de cá (luz)
+        # a de lá: começa um pouco atrás, escapo mais curto
+        s += linha(k, f"M72,-42 L86,-62 L{m[0] - 9},{m[1] - 3}", LA, 4.2)
+        s += linha(k, f"M{m[0] - 9},{m[1] - 3} L{f[0] - 9},{f[1] - 1}", LA, 6)
+        # a de cá: escapo longo para trás e para cima, nó do cotovelo, funículo para a frente e clava
+        s += linha(k, "M78,-40 L96,-66", CA, 5.4)
+        s += f'<circle cx="96" cy="-66" r="3.6" fill="{CA}" filter="url(#{k}-fino)"/>'
+        s += linha(k, f"M96,-66 L{m[0]},{m[1]}", CA, 4.4)
+        s += linha(k, f"M{m[0] + (f[0] - m[0]) * .45:.1f},{m[1] + (f[1] - m[1]) * .45:.1f} L{f[0]},{f[1]}", CA, 7)
+        s += linha(k, f"M{m[0]},{m[1]} L{f[0]},{f[1]}", CA, 4.4)
     return s
 
 
-def tico(k, pose="normal"):
-    """joaninha-vermelha de perfil, para a direita: élitros sem pintas; pronoto preto com margem lateral branca fina
-    e uma marquinha; cabeça menor embaixo e à frente; pernas curtas saindo de baixo da borda dos élitros"""
+def tico(k, pose="normal", pintas=True):
+    """joaninha-vermelha (Cycloneda sanguinea) de perfil, um pouco de cima, para a direita.
+    Domo vermelho dividido pela linha de sutura (os dois élitros), brilho de areia clara no alto;
+    pronoto preto com a margem e as duas manchas brancas marcantes da espécie; cabeça preta pequena com manchinhas
+    brancas e antenas curtas em clava; seis patas pretas (três de cá, três de lá).
+    A espécie não tem pintas; pintas=True põe pontinhos pretos discretos para a leitura "joaninha" em tamanho pequeno."""
     s = ""
-    PRETO = "#1c120c"
-    for p in ([(36, 2), (46, 11), (47, 21), (54, 24)], [(6, 4), (1, 13), (3, 22), (-4, 24)], [(-26, 2), (-35, 10), (-38, 20), (-46, 23)]):
-        s += _perna(k, p, PRETO, 5)
-    s += areia(k, "M-56,2 C-58,-40 -24,-60 6,-58 C38,-56 58,-34 56,2 C40,7 -40,7 -56,2Z", "#c4402a")
-    s += f'<path d="M-46,-22 C-38,-44 -14,-56 8,-54 C26,-52 38,-44 44,-34 C26,-44 0,-46 -20,-38 C-32,-32 -40,-26 -46,-22Z" fill="#cf5440" filter="url(#{k}-fino)"/>'
-    s += areia(k, "M-56,2 C-54,-8 -50,-14 -46,-16 C-38,-4 30,-4 52,-10 C56,-4 56,0 56,2 C40,7 -40,7 -56,2Z", "#9c3020")
-    s += f'<path d="M50,-31 C34,-52 -6,-60 -32,-46 C-44,-38 -52,-24 -55,-6" fill="none" stroke="#7a2116" stroke-width="1.4" stroke-opacity=".75" stroke-linecap="round" filter="url(#{k}-fino)"/>'   # sutura dos élitros, do escudo até a ponta   # sutura entre os élitros, vista de perfil no alto do domo
-    s += f'<path d="M63,-4 C68,-6 73,-4 73,0 C72,4 68,5 63,3Z" fill="#1c120c" filter="url(#{k}-fino)"/>'   # cabeça recolhida sob o pronoto
-    s += '<ellipse cx="69.5" cy="-0.5" rx="1.3" ry="1.5" fill="#4a3426"/>'
-    # pronoto
-    pron = "M50,-28 C60,-34 72,-28 74,-16 C75,-6 68,0 56,1 C54,-10 54,-20 50,-28Z"
-    s += f'<path d="{pron}" fill="{PRETO}" filter="url(#{k}-fino)"/>'
-    s += f'<path d="M52,-29 C62,-34 72,-28 74,-16 C75,-8 72,-3 66,0" fill="none" stroke="{CREME}" stroke-width="2.4" stroke-linecap="round" filter="url(#{k}-fino)"/>'
-    # cabeça, olho e antenas curtas
-    s += f'<path d="M62,-12 C58,-18 60,-24 64,-26" fill="none" stroke="{CREME}" stroke-width="3" stroke-linecap="round" filter="url(#{k}-fino)"/>'
-    s += f'<ellipse cx="60" cy="-20" rx="2.6" ry="3.6" fill="{CREME}" filter="url(#{k}-fino)"/><ellipse cx="66" cy="-9" rx="2.2" ry="2.8" fill="{CREME}" filter="url(#{k}-fino)"/>'
-    s += f'<path d="M62,1 C64,-2 66,-3 68,-3" fill="none" stroke="#c4402a" stroke-opacity=".0" stroke-width="1"/>'
-    s += f'<path d="{pron}" fill="{PRETO}" opacity=".0"/>'
-    for j, ant in enumerate(("M72,-1 L77,-4", "M71,-2 L75,-6") if pose != "pensa" else ("M72,1 L77,3", "M71,0 L76,0")):
-        cor = PRETO if j == 0 else "#3a2a20"
-        s += linha(k, ant, cor, 1.3)
+    PRETO = "#16100b"; VERM = "#c9361f"; VERM_E = "#952414"; VERM_L = "#e0563a"
+    # patas do lado de lá: mais curtas e mais apagadas, atrás do corpo
+    for p in ([(30, 0), (40, 12), (46, 22), (52, 23)], [(2, 2), (2, 14), (8, 22), (14, 23)], [(-24, 0), (-28, 12), (-30, 22), (-24, 23)]):
+        s += _perna(k, p, "#6a4e3c", 3.8)
+    # domo dos élitros
+    domo = "M-58,4 C-60,-38 -26,-60 6,-58 C36,-56 56,-36 54,4 C38,9 -42,9 -58,4Z"
+    s += f'<path d="{domo}" fill="#1f140c" opacity=".35" transform="translate(2,4)" filter="url(#{k}-som)"/>'
+    s += areia(k, domo, VERM)
+    s += areia(k, "M-58,4 C-57,-6 -53,-12 -48,-15 C-38,-4 28,-4 52,-10 C55,-4 55,0 54,4 C38,9 -42,9 -58,4Z", VERM_E)   # sombra embaixo
+    # brilho de areia clara no alto da frente do domo (grãos claros, não um traço)
+    s += areia(k, "M-30,-44 C-18,-54 4,-56 20,-50 C10,-50 -8,-48 -22,-40 C-26,-38 -30,-40 -30,-44Z", "#f1c9a4", ' opacity=".8"')
+    s += areia(k, "M24,-46 C30,-44 34,-40 36,-36 C32,-38 28,-40 24,-46Z", "#f1c9a4", ' opacity=".6"')
+    s += graos(k, -26, -54, 50, 12, "#fbe6cf", 26, 15, (.8, 1.6))
+    # linha de sutura: os dois élitros se encontram no alto e descem até a ponta de trás
+    s += f'<path d="M44,-34 C26,-50 -8,-56 -30,-46 C-44,-38 -54,-22 -57,-2" fill="none" stroke="{VERM_E}" stroke-width="3.2" stroke-linecap="round" filter="url(#{k}-fino)"/>'
+    s += f'<path d="M44,-37 C26,-53 -8,-59 -30,-49" fill="none" stroke="{VERM_L}" stroke-width="1.6" stroke-linecap="round" opacity=".8" filter="url(#{k}-fino)"/>'
+    # borda do élitro de cá (a aba lateral)
+    s += f'<path d="M-56,0 C-30,6 30,6 52,0" fill="none" stroke="{VERM_E}" stroke-width="2" opacity=".9" filter="url(#{k}-fino)"/>'
+    if pintas:
+        for x, y, r in ((-28, -24, 5.2), (6, -34, 5.6), (30, -20, 4.6), (-6, -12, 4.4), (-44, -10, 3.8)):
+            s += f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r * .86:.1f}" fill="{PRETO}" filter="url(#{k}-fino)"/>'
+    # pronoto preto, grande, na frente do domo, com a margem branca e as duas manchas brancas (o "rosto" da Cycloneda)
+    pron = "M42,-36 C52,-42 66,-36 70,-24 C73,-12 70,-2 60,3 L50,4 C52,-10 50,-24 42,-36Z"
+    s += areia(k, pron, PRETO)
+    s += areia(k, "M50,-36 C58,-38 64,-34 66,-30 C60,-31 54,-31 50,-36Z", CREME)                   # margem da frente
+    s += areia(k, "M60,-24 C66,-24 70,-18 70,-12 C70,-6 66,-2 62,-4 C58,-8 57,-20 60,-24Z", CREME)  # mancha lateral grande
+    s += areia(k, "M51,-28 C54,-28 56,-24 55,-20 C54,-17 51,-18 50,-21 C49,-24 49,-27 51,-28Z", CREME)  # manchinha de dentro
+    # cabeça preta pequena, embaixo e à frente, com duas manchinhas brancas e o olho
+    s += areia(k, "M64,-4 C66,-10 74,-12 78,-8 C82,-4 80,4 74,6 C68,7 63,3 64,-4Z", PRETO)
+    s += f'<ellipse cx="74" cy="-7" rx="2.2" ry="1.6" fill="{CREME}" filter="url(#{k}-fino)"/><ellipse cx="78" cy="-2" rx="1.4" ry="1.2" fill="{CREME}" filter="url(#{k}-fino)"/>'
+    s += '<ellipse cx="70.5" cy="-2" rx="2" ry="2.4" fill="#3d2c22"/>'
+    ants = ("M78,-9 L86,-16", "M76,-10 L82,-19") if pose != "pensa" else ("M79,-6 L88,-6", "M77,-8 L85,-12")
+    for j, ant in enumerate(ants):
+        cor = PRETO if j == 0 else "#3b2a1f"
+        s += linha(k, ant, cor, 1.8)
         x, y = ant.split("L")[-1].split(",")
-        s += f'<ellipse cx="{x}" cy="{y}" rx="1.8" ry="1.3" fill="{cor}"/>'
+        s += f'<ellipse cx="{x}" cy="{y}" rx="2.4" ry="1.8" fill="{cor}"/>'
+    # patas do lado de cá: três, pretas, saindo de baixo da aba do élitro
+    for p in ([(40, 4), (50, 13), (52, 22), (60, 24)], [(12, 6), (10, 15), (14, 23), (22, 24)], [(-18, 6), (-24, 14), (-24, 23), (-16, 24)]):
+        s += _perna(k, p, PRETO, 4.6)
     return s
 
 
@@ -151,7 +175,7 @@ def ruth(k, pose="normal"):
     s = ""
     for i in range(7):
         x = 48 - i * 12
-        s += _perna(k, [(x, 4), (x - 2, 12), (x - 7, 16)], "#3d3a35", 2.8)
+        s += _perna(k, [(x, 4), (x - 2, 12), (x - 7, 16)], "#4a3a2c", 2.8)
     # corpo: cúpula do péreon e o pléon afinando atrás
     corpo = "M-62,7 C-70,-4 -66,-34 -40,-50 C-20,-60 22,-60 46,-48 C58,-40 64,-26 64,-10 C66,-2 66,2 64,6 C40,10 -30,10 -62,7Z"
     s += areia(k, corpo, BASALTO)
@@ -163,24 +187,24 @@ def ruth(k, pose="normal"):
     for x in xs[1:]:
         yt = topo(x)
         d = f"M{x - 3:.1f},7 C{x - 5:.1f},{yt * .4:.1f} {x - 3:.1f},{yt * .8:.1f} {x:.1f},{yt:.1f}"
-        s += f'<path d="{d}" fill="none" stroke="#56534d" stroke-width="7" stroke-linecap="round" opacity=".5" transform="translate(4,0)" filter="url(#{k}-fino)"/>'
-        s += f'<path d="{d}" fill="none" stroke="#a8a49a" stroke-width="3.4" stroke-linecap="round" opacity=".7" transform="translate(-2.5,0)" filter="url(#{k}-fino)"/>'
-        s += f'<path d="{d}" fill="none" stroke="#3f3c37" stroke-width="1.8" stroke-linecap="round" filter="url(#{k}-fino)"/>'
+        s += f'<path d="{d}" fill="none" stroke="#5e4c3b" stroke-width="7" stroke-linecap="round" opacity=".5" transform="translate(4,0)" filter="url(#{k}-fino)"/>'
+        s += f'<path d="{d}" fill="none" stroke="#b8a184" stroke-width="3.4" stroke-linecap="round" opacity=".7" transform="translate(-2.5,0)" filter="url(#{k}-fino)"/>'
+        s += f'<path d="{d}" fill="none" stroke="#46372a" stroke-width="1.8" stroke-linecap="round" filter="url(#{k}-fino)"/>'
     for x in (-45, -50, -54, -58, -61):
-        s += f'<path d="M{x},7 C{x - 2},{-6 + (x + 45) * -.2:.1f} {x},{-14 - (x + 45) * .6:.1f} {x + 1},{-20 - (x + 45) * .9:.1f}" fill="none" stroke="#45423d" stroke-width="1.3" stroke-linecap="round" filter="url(#{k}-fino)"/>'
-    s += f'<path d="M-60,7 L-68,4 L-62,0Z" fill="#5a5751" filter="url(#{k}-fino)"/>'      # télson triangular
+        s += f'<path d="M{x},7 C{x - 2},{-6 + (x + 45) * -.2:.1f} {x},{-14 - (x + 45) * .6:.1f} {x + 1},{-20 - (x + 45) * .9:.1f}" fill="none" stroke="#4d3d2f" stroke-width="1.3" stroke-linecap="round" filter="url(#{k}-fino)"/>'
+    s += f'<path d="M-60,7 L-68,4 L-62,0Z" fill="#66523f" filter="url(#{k}-fino)"/>'      # télson triangular
     # volume: a metade de baixo das placas mais escura (sombra), sem faixa de brilho
-    s += f'<path d="M-56,4 C-40,-6 40,-6 62,2 C60,6 40,9 0,9 C-30,9 -50,8 -56,4Z" fill="#5f5c56" opacity=".6" filter="url(#{k}-fino)"/>'
+    s += f'<path d="M-56,4 C-40,-6 40,-6 62,2 C60,6 40,9 0,9 C-30,9 -50,8 -56,4Z" fill="#5f4b38" opacity=".6" filter="url(#{k}-fino)"/>'
     # manchas claras em fileiras, uma por placa
     for a, c in zip(xs, xs[1:]):
         xm = (a + c) / 2
         s += f'<ellipse cx="{xm:.1f}" cy="{topo(xm) + 11:.1f}" rx="2.5" ry="1.8" fill="#e3cf8f" opacity=".85"/>'
 
     # cabeça integrada: a placa cefálica continua a primeira placa, com o olho de lado
-    s += areia(k, "M58,-18 C66,-18 74,-14 77,-7 C79,0 74,6 66,7 L60,6 C60,-2 60,-10 58,-18Z", "#55524c")
-    s += f'<path d="M58,-18 C60,-10 60,-2 60,6" fill="none" stroke="#3a3833" stroke-width="2" filter="url(#{k}-fino)"/>'
+    s += areia(k, "M58,-18 C66,-18 74,-14 77,-7 C79,0 74,6 66,7 L60,6 C60,-2 60,-10 58,-18Z", "#5e4a37")
+    s += f'<path d="M58,-18 C60,-10 60,-2 60,6" fill="none" stroke="#3f3125" stroke-width="2" filter="url(#{k}-fino)"/>'
     s += '<ellipse cx="68" cy="-8" rx="2.2" ry="1.8" fill="#1a1612"/>'
     ants = (("M76,-8 L85,-15 L93,-11", "M74,-10 L81,-19 L89,-18") if pose != "pensa" else ("M76,-6 L87,-7 L93,0", "M74,-8 L84,-11 L91,-6"))
     for j, d in enumerate(ants):
-        s += linha(k, d, "#3d3a35" if j == 0 else "#2a2824", 2.1)
+        s += linha(k, d, "#4a3a2c" if j == 0 else "#33271d", 2.1)
     return s

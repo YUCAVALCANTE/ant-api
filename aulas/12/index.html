@@ -16,8 +16,8 @@
 <meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=3">
-<link rel="stylesheet" href="../../css/aula.css?v=2">
+<link rel="stylesheet" href="../../css/jogo.css?v=4">
+<link rel="stylesheet" href="../../css/aula.css?v=3">
 <script type="application/ld+json">
 [
  {
@@ -103,7 +103,8 @@
 </header>
 <main id="aula" class="aula-in">
   <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 12</nav>
-  <header class="aula-topo">
+  <header class="aula-topo com-figura">
+    <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../../img/ada.webp" alt="" width="290" height="260"></div>
     <p class="kicker-claro">Aula grátis · Mundo 12 · <span lang="en">Delivery</span></p>
     <h1>Documentação, versionamento e integração</h1>
     <p class="sub">Publicar um contrato simulado para outras colônias. Ao final, você vai saber: documentar e versionar uma API sem quebrar quem já depende dela.</p>
@@ -112,14 +113,15 @@
     <section class="pagina capitulo" aria-labelledby="c0">
       <p class="kicker">Missão 12.1</p>
       <h2 id="c0">Mudar sem quebrar quem já integrou</h2>
-      <p class="caso">O Tico preparou a próxima versão de `GET /pedidos/{id}`: renomeou `nome` para `nome_completo`, mudou `valor` de reais (12.5) para centavos (1250), tornou `endereco_entrega` obrigatório no POST e acrescentou o status `em_quarentena`. “É só atualizar a documentação e mandar um e-mail”, ele diz. Há 63 colônias integradas com a versão atual, e três delas usam clientes gerados automaticamente a partir do OpenAPI.</p>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-tico.webp" alt="" width="72" height="72"><p class="quem">Tico, aprendiz</p></div>
+      <p class="caso">O Tico preparou a próxima versão de <code>GET /pedidos/{id}</code>: renomeou <code>nome</code> para <code>nome_completo</code>, mudou <code>valor</code> de reais (12.5) para centavos (1250), tornou <code>endereco_entrega</code> obrigatório no POST e acrescentou o status <code>em_quarentena</code>. “É só atualizar a documentação e mandar um e-mail”, ele diz. Há 63 colônias integradas com a versão atual, e três delas usam clientes gerados automaticamente a partir do OpenAPI.</p>
       <h3>A ideia</h3>
       <p>Uma mudança é <strong>incompatível</strong> quando um cliente que funcionava deixa de funcionar sem ter mudado nada: remover ou renomear campo, mudar tipo ou formato, tornar obrigatório um campo de entrada, apertar validação, mudar o significado de um valor, ou mandar um valor novo de enum para quem trata a lista como fechada. Acrescentar campo na resposta ou parâmetro opcional na entrada costuma ser compatível, desde que os clientes ignorem o que não conhecem. Documentação útil é <strong>OpenAPI</strong> com exemplos reais, todos os erros (em problem+json), autenticação, limites de taxa e um <strong>changelog</strong> datado. Para aposentar algo, avise na própria resposta: <strong>Deprecation</strong> (RFC 9745) diz desde quando está obsoleto, <strong>Sunset</strong> (RFC 8594) diz quando vai parar, e um Link aponta o guia de migração.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Mudança incompatível</dt><dd>A que faz um cliente parar de funcionar sem que ele tenha mudado nada.</dd></div>
           <div><dt>Changelog</dt><dd>Registro datado do que mudou, do que quebra e de como migrar.</dd></div>
-          <div><dt>Deprecation</dt><dd>Cabeçalho (RFC 9745) com a data em que o recurso passou a ser obsoleto, no formato `@&lt;segundos Unix&gt;`.</dd></div>
+          <div><dt>Deprecation</dt><dd>Cabeçalho (RFC 9745) com a data em que o recurso passou a ser obsoleto, no formato <code>@&lt;segundos Unix&gt;</code>.</dd></div>
           <div><dt>Sunset</dt><dd>Cabeçalho (RFC 8594) com a data HTTP em que o recurso deve deixar de responder.</dd></div>
         </dl>
       <p class="regra-aula"><span>Para o diário:</span> Se um cliente que não mudou nada pode quebrar, é incompatível: <strong>acrescente</strong>, avise <strong>na resposta</strong> e só remova <strong>com prazo</strong>.</p>
@@ -128,9 +130,10 @@
     <section class="pagina capitulo" aria-labelledby="c1">
       <p class="kicker">Missão 12.2</p>
       <h2 id="c1">Desligar a versão antiga sem desligar ninguém</h2>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ruth.webp" alt="" width="72" height="72"><p class="quem">Dona Ruth, mentora</p></div>
       <p class="caso">A versão nova está pronta. O plano do Tico: implantar na sexta às 18h para todo mundo e desligar a antiga em 30 dias, como dizia o e-mail. A Dona Ruth abre o painel: a versão antiga ainda recebe 180 mil chamadas por dia, 71% delas da Colônia Cupim, que não respondeu o e-mail. Na semana passada, uma colônia nova testou com a chave de produção e criou 300 pedidos reais. “Já desliguei uma versão pelo calendário uma vez. Não faço de novo.”</p>
       <h3>A ideia</h3>
-      <p>Integrar com outras colônias é um processo, não um evento. Antes: <strong>sandbox</strong> com dados falsos e <strong>chaves de teste</strong> separadas das de produção (como as `sk_test_` e `sk_live_` do Stripe), e <strong>testes de contrato do consumidor</strong> (por exemplo, com Pact) rodando no CI do provedor, para saber quem quebra antes de publicar. Durante: <strong>rollout gradual</strong> (canário), começando por uma fatia pequena e avançando só se erro e latência do canário ficarem perto da base; se não, volta. Depois: <strong>medir quem ainda usa</strong> a versão antiga por chave de API, avisar cada um diretamente, fazer desligamentos curtos e anunciados (<strong>brownouts</strong>) para encontrar quem ignorou os e-mails, e só desligar quando o uso cair abaixo de um limite combinado.</p>
+      <p>Integrar com outras colônias é um processo, não um evento. Antes: <strong>sandbox</strong> com dados falsos e <strong>chaves de teste</strong> separadas das de produção (como as <code>sk_test_</code> e <code>sk_live_</code> do Stripe), e <strong>testes de contrato do consumidor</strong> (por exemplo, com Pact) rodando no CI do provedor, para saber quem quebra antes de publicar. Durante: <strong>rollout gradual</strong> (canário), começando por uma fatia pequena e avançando só se erro e latência do canário ficarem perto da base; se não, volta. Depois: <strong>medir quem ainda usa</strong> a versão antiga por chave de API, avisar cada um diretamente, fazer desligamentos curtos e anunciados (<strong>brownouts</strong>) para encontrar quem ignorou os e-mails, e só desligar quando o uso cair abaixo de um limite combinado.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Sandbox</dt><dd>Ambiente isolado com dados falsos e chaves próprias, onde nada afeta produção.</dd></div>
@@ -143,9 +146,10 @@
     <section class="pagina capitulo" aria-labelledby="c2">
       <p class="kicker">Missão 12.3</p>
       <h2 id="c2">Duas versões no mesmo balcão</h2>
-      <p class="caso">Quarta, 09h20. O deploy de ontem à noite do `GET /pedidos/{id}` mandou o formato novo para todo mundo, e a etiqueta da Boreal saiu com o destinatário em branco. A Ada reverte e chama a pessoa que vai escrever o roteamento de versões: `Atlas-Versao: 2025-06-01` (a atual, que também vale para quem não manda cabeçalho) e `Atlas-Versao: 2026-11-01` (a nova). A antiga está obsoleta desde 1º/12/2026 e sai do ar em 30/06/2027 às 23h59min59s GMT. A Cupim, que responde por 71% do tráfego da antiga, só lê o que vem na resposta.</p>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ada.webp" alt="" width="72" height="72"><p class="quem">Ada, guia da colônia</p></div>
+      <p class="caso">Quarta, 09h20. O deploy de ontem à noite do <code>GET /pedidos/{id}</code> mandou o formato novo para todo mundo, e a etiqueta da Boreal saiu com o destinatário em branco. A Ada reverte e chama a pessoa que vai escrever o roteamento de versões: <code>Atlas-Versao: 2025-06-01</code> (a atual, que também vale para quem não manda cabeçalho) e <code>Atlas-Versao: 2026-11-01</code> (a nova). A antiga está obsoleta desde 1º/12/2026 e sai do ar em 30/06/2027 às 23h59min59s GMT. A Cupim, que responde por 71% do tráfego da antiga, só lê o que vem na resposta.</p>
       <h3>A ideia</h3>
-      <p>Versionar é guardar o dado <strong>uma vez</strong>, no formato novo, e ter uma <strong>camada de tradução</strong> por versão na saída. A versão antiga continua exatamente como era (mesmos nomes, mesma unidade, só os valores de enum que ela conhece) e pode <strong>ganhar campos novos ao lado</strong>, o que ajuda quem vai migrar. A versão vem do cabeçalho; sem ele, vale a padrão, que <strong>não pode mudar</strong> em silêncio; versão desconhecida é 400 com a lista das suportadas; e `Vary` avisa os caches. Na versão antiga, toda resposta leva o aviso: `Deprecation` com `@` e segundos Unix (RFC 9745), `Sunset` com data HTTP (RFC 8594) e `Link` com `rel=&quot;deprecation&quot;` para o guia. Passada a data, a antiga responde <strong>410 Gone</strong> em problem+json apontando a migração, nunca a versão nova no lugar dela.</p>
+      <p>Versionar é guardar o dado <strong>uma vez</strong>, no formato novo, e ter uma <strong>camada de tradução</strong> por versão na saída. A versão antiga continua exatamente como era (mesmos nomes, mesma unidade, só os valores de enum que ela conhece) e pode <strong>ganhar campos novos ao lado</strong>, o que ajuda quem vai migrar. A versão vem do cabeçalho; sem ele, vale a padrão, que <strong>não pode mudar</strong> em silêncio; versão desconhecida é 400 com a lista das suportadas; e <code>Vary</code> avisa os caches. Na versão antiga, toda resposta leva o aviso: <code>Deprecation</code> com <code>@</code> e segundos Unix (RFC 9745), <code>Sunset</code> com data HTTP (RFC 8594) e <code>Link</code> com <code>rel=&quot;deprecation&quot;</code> para o guia. Passada a data, a antiga responde <strong>410 Gone</strong> em problem+json apontando a migração, nunca a versão nova no lugar dela.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Camada de tradução</dt><dd>A função que converte o dado guardado no formato de cada versão, só na saída.</dd></div>
@@ -155,7 +159,7 @@
       <p class="regra-aula"><span>Para o diário:</span> Guarde <strong>um</strong> formato, traduza <strong>por versão</strong> na saída, avise <strong>na resposta</strong> e desligue com <strong>410</strong>, nunca trocando o padrão em silêncio.</p>
       <p lang="en" class="em-ingles"><span>In English:</span> Two versions at the same counter. Store <strong>one</strong> format, translate <strong>per version</strong> on the way out, give notice <strong>in the response</strong> and switch off with a <strong>410</strong>, never changing the default silently.</p>
     </section>
-  <nav class="vizinhos" aria-label="Outros mundos"><a href="../11/">‹ Mundo 11</a> <a href="../../#/projeto">Projeto final ›</a></nav>
+  <nav class="vizinhos" aria-label="Outros mundos"><a class="btn couro" href="../11/">‹ Mundo 11</a> <a class="btn" href="../../#/projeto">Projeto final ›</a></nav>
 </main>
 <footer class="rodape">
   <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>

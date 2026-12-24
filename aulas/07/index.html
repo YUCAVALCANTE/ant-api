@@ -16,8 +16,8 @@
 <meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=3">
-<link rel="stylesheet" href="../../css/aula.css?v=2">
+<link rel="stylesheet" href="../../css/jogo.css?v=4">
+<link rel="stylesheet" href="../../css/aula.css?v=3">
 <script type="application/ld+json">
 [
  {
@@ -103,7 +103,8 @@
 </header>
 <main id="aula" class="aula-in">
   <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 7</nav>
-  <header class="aula-topo">
+  <header class="aula-topo com-figura">
+    <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../../img/ada.webp" alt="" width="290" height="260"></div>
     <p class="kicker-claro">Aula grátis · Mundo 7 · <span lang="en">Performance</span></p>
     <h1>Cache, limites e invalidação</h1>
     <p class="sub">Reduzir chamadas sem servir dado desatualizado. Ao final, você vai saber: usar cache e limites de uso sabendo quando o dado guardado deixa de valer.</p>
@@ -112,24 +113,26 @@
     <section class="pagina capitulo" aria-labelledby="c0">
       <p class="kicker">Missão 7.1</p>
       <h2 id="c0">A conta de outra formiga</h2>
-      <p class="caso">Segunda, 09:00: para aliviar o portão, um deploy pôs `Cache-Control: public, max-age=300` em <strong>todas</strong> as respostas GET. A carga caiu 70%. Às 09:12 chegou o primeiro aviso: o Caio abriu `GET /conta` e viu o endereço e o saldo da Bia. Em 14 minutos foram 37 avisos iguais. A CDN Cobertura, que fica na frente do portão, está guardando o que não devia.</p>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ada.webp" alt="" width="72" height="72"><p class="quem">Ada, guia da colônia</p></div>
+      <p class="caso">Segunda, 09:00: para aliviar o portão, um deploy pôs <code>Cache-Control: public, max-age=300</code> em <strong>todas</strong> as respostas GET. A carga caiu 70%. Às 09:12 chegou o primeiro aviso: o Caio abriu <code>GET /conta</code> e viu o endereço e o saldo da Bia. Em 14 minutos foram 37 avisos iguais. A CDN Cobertura, que fica na frente do portão, está guardando o que não devia.</p>
       <h3>A ideia</h3>
-      <p>O cache HTTP segue a <strong>RFC 9111</strong>. `max-age=N` diz por quantos segundos a cópia vale sem perguntar à origem. `public` deixa caches <strong>compartilhados</strong> (CDN, proxy) guardarem; `private` só deixa o cache do próprio navegador; `no-store` proíbe guardar em qualquer lugar, e é o certo para dado sensível. `no-cache` <strong>não</strong> quer dizer &quot;não guarde&quot;: a cópia pode ser guardada, mas precisa ser revalidada antes de cada uso. Na revalidação, o cliente manda `If-None-Match` com o `ETag` que tem; se nada mudou, a origem responde <strong>304 Not Modified</strong> sem corpo. E `Vary` diz quais cabeçalhos do pedido entram na chave do cache, como `Vary: Accept-Language`.</p>
+      <p>O cache HTTP segue a <strong>RFC 9111</strong>. <code>max-age=N</code> diz por quantos segundos a cópia vale sem perguntar à origem. <code>public</code> deixa caches <strong>compartilhados</strong> (CDN, proxy) guardarem; <code>private</code> só deixa o cache do próprio navegador; <code>no-store</code> proíbe guardar em qualquer lugar, e é o certo para dado sensível. <code>no-cache</code> <strong>não</strong> quer dizer &quot;não guarde&quot;: a cópia pode ser guardada, mas precisa ser revalidada antes de cada uso. Na revalidação, o cliente manda <code>If-None-Match</code> com o <code>ETag</code> que tem; se nada mudou, a origem responde <strong>304 Not Modified</strong> sem corpo. E <code>Vary</code> diz quais cabeçalhos do pedido entram na chave do cache, como <code>Vary: Accept-Language</code>.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Cache compartilhado</dt><dd>Cache usado por muitos clientes ao mesmo tempo, como uma CDN. Só pode guardar o que serve igual para todos.</dd></div>
-          <div><dt>Revalidação</dt><dd>Perguntar à origem se a cópia ainda vale, com `If-None-Match` e `ETag`; a resposta 304 dispensa o corpo.</dd></div>
+          <div><dt>Revalidação</dt><dd>Perguntar à origem se a cópia ainda vale, com <code>If-None-Match</code> e <code>ETag</code>; a resposta 304 dispensa o corpo.</dd></div>
           <div><dt>Vary</dt><dd>Cabeçalho da resposta que lista quais cabeçalhos do pedido separam uma cópia da outra.</dd></div>
         </dl>
-      <p class="regra-aula"><span>Para o diário:</span> Cache compartilhado só guarda o que é <strong>igual para todos</strong>; dado de um usuário é `private`, dado sensível é `no-store`.</p>
-      <p lang="en" class="em-ingles"><span>In English:</span> Someone else&#x27;s account. A shared cache stores only what is <strong>the same for everyone</strong>; one user&#x27;s data is `private`, sensitive data is `no-store`.</p>
+      <p class="regra-aula"><span>Para o diário:</span> Cache compartilhado só guarda o que é <strong>igual para todos</strong>; dado de um usuário é <code>private</code>, dado sensível é <code>no-store</code>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Someone else&#x27;s account. A shared cache stores only what is <strong>the same for everyone</strong>; one user&#x27;s data is <code>private</code>, sensitive data is <code>no-store</code>.</p>
     </section>
     <section class="pagina capitulo" aria-labelledby="c1">
       <p class="kicker">Missão 7.2</p>
       <h2 id="c1">A chave que expirou e o balde que transbordou</h2>
-      <p class="caso">Terça, 14:00:00: a chave `catalogo:v1` no cache (TTL 300 s, gravada às 13:55:00) expira. O portão recebe 2.000 pedidos por segundo nessa rota, e a consulta ao jardim de fungo leva 400 ms. O pool do banco tem 50 conexões. O p99 sobe de 30 ms para 9 s. Às 14:03, o script de uma colônia vizinha dispara 3.000 pedidos por segundo, e o limitador global de 1.000 por segundo começa a devolver 503 para <strong>todos</strong> os 41 clientes. O Tico acha que &quot;o banco ficou lento do nada&quot;.</p>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-tico.webp" alt="" width="72" height="72"><p class="quem">Tico, aprendiz</p></div>
+      <p class="caso">Terça, 14:00:00: a chave <code>catalogo:v1</code> no cache (TTL 300 s, gravada às 13:55:00) expira. O portão recebe 2.000 pedidos por segundo nessa rota, e a consulta ao jardim de fungo leva 400 ms. O pool do banco tem 50 conexões. O p99 sobe de 30 ms para 9 s. Às 14:03, o script de uma colônia vizinha dispara 3.000 pedidos por segundo, e o limitador global de 1.000 por segundo começa a devolver 503 para <strong>todos</strong> os 41 clientes. O Tico acha que &quot;o banco ficou lento do nada&quot;.</p>
       <h3>A ideia</h3>
-      <p>No <strong>cache-aside</strong>, a aplicação lê o cache; se não acha, lê o banco e grava no cache com um <strong>TTL</strong>. Na escrita, grava no banco e depois <strong>apaga a chave</strong>, para a próxima leitura recarregar. Cache em memória de cada réplica deixa réplicas com valores diferentes; um cache compartilhado (ou invalidação avisada a todas) resolve. Quando uma chave muito lida expira, milhares de leituras vão juntas ao banco: é o <strong>estouro de cache</strong> (stampede). Mitigações: só um pedido recarrega (lock), servir o valor velho enquanto um recarrega (stale-while-revalidate) e TTL com <strong>jitter</strong>. Para limitar uso, o <strong>token bucket</strong> tem capacidade B (a rajada) e reposição r fichas por segundo (o ritmo sustentado), aplicado <strong>por chave de cliente</strong>, e o excesso recebe <strong>429 Too Many Requests</strong> (RFC 6585) com `Retry-After` (RFC 9110). Para o cliente se regular <strong>antes</strong> do 429, informe a cota restante em cada resposta: os `X-RateLimit-*` do GitHub e de outras APIs, ou os campos `RateLimit` e `RateLimit-Policy` do rascunho do IETF (grupo httpapi).</p>
+      <p>No <strong>cache-aside</strong>, a aplicação lê o cache; se não acha, lê o banco e grava no cache com um <strong>TTL</strong>. Na escrita, grava no banco e depois <strong>apaga a chave</strong>, para a próxima leitura recarregar. Cache em memória de cada réplica deixa réplicas com valores diferentes; um cache compartilhado (ou invalidação avisada a todas) resolve. Quando uma chave muito lida expira, milhares de leituras vão juntas ao banco: é o <strong>estouro de cache</strong> (stampede). Mitigações: só um pedido recarrega (lock), servir o valor velho enquanto um recarrega (stale-while-revalidate) e TTL com <strong>jitter</strong>. Para limitar uso, o <strong>token bucket</strong> tem capacidade B (a rajada) e reposição r fichas por segundo (o ritmo sustentado), aplicado <strong>por chave de cliente</strong>, e o excesso recebe <strong>429 Too Many Requests</strong> (RFC 6585) com <code>Retry-After</code> (RFC 9110). Para o cliente se regular <strong>antes</strong> do 429, informe a cota restante em cada resposta: os <code>X-RateLimit-*</code> do GitHub e de outras APIs, ou os campos <code>RateLimit</code> e <code>RateLimit-Policy</code> do rascunho do IETF (grupo httpapi).</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Cache-aside</dt><dd>A aplicação consulta o cache, busca no banco quando falta e apaga a chave quando o dado muda.</dd></div>
@@ -143,19 +146,20 @@
     <section class="pagina capitulo" aria-labelledby="c2">
       <p class="kicker">Missão 7.3</p>
       <h2 id="c2">A oficina do portão</h2>
-      <p class="caso">Quarta, 08:30. Os incidentes da semana viraram post-mortem, e a Dona Ruth não quer mais configuração solta: &quot;Quem entende de cache e de limite escreve o código.&quot; Ela entrega três tarefas para o portão. O catálogo, revalidado 12.000 vezes por minuto e sem mudança em 95% delas, precisa responder 304 de verdade. `GET /conta` não pode cair em cache nenhum. E o limitador global, que devolvia 503 aos 41 clientes, dá lugar a um balde por chave de API. Os testes dela rodam com relógio simulado: nada de `setTimeout`.</p>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ruth.webp" alt="" width="72" height="72"><p class="quem">Dona Ruth, mentora</p></div>
+      <p class="caso">Quarta, 08:30. Os incidentes da semana viraram post-mortem, e a Dona Ruth não quer mais configuração solta: &quot;Quem entende de cache e de limite escreve o código.&quot; Ela entrega três tarefas para o portão. O catálogo, revalidado 12.000 vezes por minuto e sem mudança em 95% delas, precisa responder 304 de verdade. <code>GET /conta</code> não pode cair em cache nenhum. E o limitador global, que devolvia 503 aos 41 clientes, dá lugar a um balde por chave de API. Os testes dela rodam com relógio simulado: nada de <code>setTimeout</code>.</p>
       <h3>A ideia</h3>
-      <p>Um <strong>ETag forte</strong> identifica os bytes exatos de uma representação. Calcule-o a partir do conteúdo (um hash), e não de um contador ou da hora, para que todas as réplicas cheguem ao mesmo valor. Em `If-None-Match` o cliente pode mandar uma lista ou `*`, e a comparação é <strong>fraca</strong> (RFC 9110): `W/&quot;abc&quot;` casa com `&quot;abc&quot;`. O 304 vai <strong>sem corpo</strong>, mas repete `ETag` e `Cache-Control`, que renovam a cópia guardada. Um token bucket não precisa de timer: guarde as fichas e o instante da última conta e, a cada pedido, reponha `segundos decorridos × taxa`, com teto na capacidade (<strong>reposição preguiçosa</strong>). Pedido recusado não gasta ficha, e o `Retry-After` é o tempo até a próxima ficha inteira, em segundos inteiros, arredondado para cima.</p>
+      <p>Um <strong>ETag forte</strong> identifica os bytes exatos de uma representação. Calcule-o a partir do conteúdo (um hash), e não de um contador ou da hora, para que todas as réplicas cheguem ao mesmo valor. Em <code>If-None-Match</code> o cliente pode mandar uma lista ou <code>*</code>, e a comparação é <strong>fraca</strong> (RFC 9110): <code>W/&quot;abc&quot;</code> casa com <code>&quot;abc&quot;</code>. O 304 vai <strong>sem corpo</strong>, mas repete <code>ETag</code> e <code>Cache-Control</code>, que renovam a cópia guardada. Um token bucket não precisa de timer: guarde as fichas e o instante da última conta e, a cada pedido, reponha <code>segundos decorridos × taxa</code>, com teto na capacidade (<strong>reposição preguiçosa</strong>). Pedido recusado não gasta ficha, e o <code>Retry-After</code> é o tempo até a próxima ficha inteira, em segundos inteiros, arredondado para cima.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
-          <div><dt>ETag forte e fraca</dt><dd>A forte (`&quot;abc&quot;`) promete bytes idênticos; a fraca (`W/&quot;abc&quot;`) promete só conteúdo equivalente.</dd></div>
-          <div><dt>Pedido condicional</dt><dd>Pedido com `If-None-Match` (ou `If-Match`): a origem decide a resposta comparando a ETag que o cliente tem com a atual.</dd></div>
+          <div><dt>ETag forte e fraca</dt><dd>A forte (<code>&quot;abc&quot;</code>) promete bytes idênticos; a fraca (<code>W/&quot;abc&quot;</code>) promete só conteúdo equivalente.</dd></div>
+          <div><dt>Pedido condicional</dt><dd>Pedido com <code>If-None-Match</code> (ou <code>If-Match</code>): a origem decide a resposta comparando a ETag que o cliente tem com a atual.</dd></div>
           <div><dt>Reposição preguiçosa</dt><dd>O balde não enche sozinho: as fichas são recalculadas na hora do pedido, pelo tempo que passou desde a última conta.</dd></div>
         </dl>
-      <p class="regra-aula"><span>Para o diário:</span> ETag do conteúdo e 304 sem corpo para o que é público, `no-store` para o que é pessoal, e um balde <strong>por chave</strong> que se repõe pelo relógio.</p>
-      <p lang="en" class="em-ingles"><span>In English:</span> The gate workshop. ETag from the content and a bodyless 304 for what&#x27;s public, `no-store` for what&#x27;s personal, and a bucket <strong>per key</strong> that refills by the clock.</p>
+      <p class="regra-aula"><span>Para o diário:</span> ETag do conteúdo e 304 sem corpo para o que é público, <code>no-store</code> para o que é pessoal, e um balde <strong>por chave</strong> que se repõe pelo relógio.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The gate workshop. ETag from the content and a bodyless 304 for what&#x27;s public, <code>no-store</code> for what&#x27;s personal, and a bucket <strong>per key</strong> that refills by the clock.</p>
     </section>
-  <nav class="vizinhos" aria-label="Outros mundos"><a href="../06/">‹ Mundo 6</a> <a href="../08/">Mundo 8 ›</a></nav>
+  <nav class="vizinhos" aria-label="Outros mundos"><a class="btn couro" href="../06/">‹ Mundo 6</a> <a class="btn" href="../08/">Mundo 8 ›</a></nav>
 </main>
 <footer class="rodape">
   <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>

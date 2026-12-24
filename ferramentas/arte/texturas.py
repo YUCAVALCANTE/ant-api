@@ -49,11 +49,6 @@ def gerar(foto, sv):
     foto("grao", sv("0 0 256 256",256,256,g),256,256)
     # grão leve: os mesmos pontinhos, mais fracos (para as faixas de areia clara com texto em cima)
     foto("grao-leve", sv("0 0 256 256",256,256,g.replace('slope=".45"', 'slope=".22"').replace('slope=".5"', 'slope=".26"')),256,256)
-    # fundo das telas de dentro: só as camadas de areia, sem céu (começa já no subsolo), mais alto
-    from cena import cena as _c
-    import re
-    fundo = _c("fd", 1440, 1200, so_areia=True)
-    foto("fundo", sv("0 160 1440 1040",1440,1040,fundo),1440,1040,1,False)
     # borda de areia que esfarela (para a máscara da lâmina): de cima e de baixo, com pontas embaixo
     from areia import faixa, suave, pontas
     cima = faixa(0, 1200, 22, 7, 3, 40)
@@ -112,6 +107,62 @@ def gerar(foto, sv):
         c = defs(k, .8) + f'<path d="{ext}" fill="#4b3221" filter="url(#{k}-ar)"/><path d="{inn}" fill="#6e4f36" stroke="#6e4f36" stroke-width="4" filter="url(#{k}-ar)"/><path d="{inn}" fill="#3a2719" filter="url(#{k}-ar)"/>'
         foto(nome, sv(f"0 0 {W} {H}", W, H, c), W, H, 1)
     boca_v("ramo-v", 44, 60, 23)
+
+    # fundo de camadas que emenda consigo mesmo (repete na vertical): a areia desce até o fim das páginas longas,
+    # sem a reta onde a imagem acabava; a primeira e a última camada são da mesma areia vermelha
+    from areia import camada, mistura, pontas, faixa, tunel as _tunel
+    k = "ft"
+    W, H = 1440, 1200
+    EST = [(-60, TERRA), (110, CREME), (250, OCRE), (384, HUMUS), (520, TERRA), (660, CREME), (792, OCRE), (930, HUMUS), (1072, TERRA)]
+    lin = [[(-60, -80), (1500, -80)]] + [faixa(-60, 1500, y, 20 + (i % 3) * 7, 130 + i) for i, (y, _) in enumerate(EST) if i] + [[(-60, H + 80), (1500, H + 80)]]
+    c = defs(k)
+    for i, (_, cor) in enumerate(EST):
+        c += camada(k, -60, 1500, lin[i], lin[i + 1], cor, 170 + i, com_pontas=False)
+    for i in range(1, len(EST)):
+        cima, baixo = EST[i - 1][1], EST[i][1]
+        c += mistura(lin[i], cima, 190 + i) + mistura(lin[i], baixo, 195 + i)
+        c += areia(k, pontas(lin[i], 170 + i, cada=7, largura=(5, 12), alt=(6, 24)), cima)
+        c += areia(k, pontas(lin[i], 370 + i, cada=14, largura=(4, 7), alt=(30, 56)), cima)
+        c += areia(k, pontas(lin[i], 270 + i, cada=8, sentido=-1, alt=(5, 16), largura=(5, 11)), baixo)
+    foto("fundo-tile", sv(f"0 0 {W} {H}", W, H, c), W, H, 1, False, q=74)
+
+    # a toca da Ada no fim das páginas: uma câmara em corte com o túnel saindo dos dois lados e o chão de areia
+    k = "tc"
+    W, H = 420, 240
+    c = defs(k, .8)
+    c += _tunel(k, "M30,184 C60,184 80,172 110,168", 34, parede="#6e4c33") + _tunel(k, "M320,170 C350,168 372,176 392,182", 30, parede="#6e4c33")
+    ext = blob(W / 2, H / 2 + 6, 150, 100, 61, .03, 3.0)
+    inn = blob(W / 2, H / 2 + 10, 128, 80, 62, .035, 3.0)
+    c += f'<path d="{ext}" fill="#1f140c" opacity=".3" transform="translate(0,4)" filter="url(#{k}-som)"/>'
+    c += f'<path d="{ext}" fill="#8a6440" filter="url(#{k}-ar)"/><path d="{ext}" fill="none" stroke="#a57b4f" stroke-width="6" filter="url(#{k}-ar)"/>'
+    c += f'<path d="{inn}" fill="{TUNEL}" filter="url(#{k}-ar)"/>'
+    c += f'<clipPath id="{k}-c"><path d="{inn}"/></clipPath><g clip-path="url(#{k}-c)">'
+    c += f'<rect x="0" y="40" width="{W}" height="22" fill="#1f140c" opacity=".55" filter="url(#{k}-som)"/>'
+    c += f'<path d="M60,{H - 52} C150,{H - 64} 270,{H - 64} 360,{H - 52} L360,{H} L60,{H}Z" fill="#5a3d27" filter="url(#{k}-ar)"/>'
+    for j, (x, y, rot) in enumerate(((112, H - 60, -20), (300, H - 58, 25), (322, H - 62, 60))):
+        c += f'<g transform="translate({x},{y}) rotate({rot})">' + areia(k, "M-8,4 C-6,-6 6,-8 10,0 C4,2 -2,4 -8,4Z", ("#7f9e48", FOLHA, "#93ae5a")[j]) + '</g>'
+    c += '</g>'
+    foto("toca", sv(f"0 0 {W} {H}", W, H, c), W, H, 2)
+
+    # o que a Ada sente, desenhado ao lado dela (aparece mesmo com "reduzir movimento"):
+    # festa no acerto (pedacinhos de folha e brilhos de areia), dúvida quando pensa, gota quando erra
+    k = "em"
+    c = defs(k, .5)
+    for j, (x, y, rot, cor) in enumerate(((22, 46, -30, FOLHA), (52, 22, 15, "#93ae5a"), (80, 44, 60, "#7f9e48"))):
+        c += f'<g transform="translate({x},{y}) rotate({rot}) scale(1.5)">' + areia(k, "M-8,4 C-6,-6 6,-8 10,0 C4,2 -2,4 -8,4Z", cor) + '</g>'
+    for x, y, r in ((36, 14, 5), (70, 8, 4), (94, 24, 4.5), (10, 26, 3.5), (64, 54, 3)):
+        c += f'<path d="M{x},{y - r * 2} L{x + r * .5},{y - r * .5} L{x + r * 2},{y} L{x + r * .5},{y + r * .5} L{x},{y + r * 2} L{x - r * .5},{y + r * .5} L{x - r * 2},{y} L{x - r * .5},{y - r * .5}Z" fill="#f2c75c" filter="url(#{k}-fino)"/>'
+    foto("ada-festa", sv("0 0 110 70", 110, 70, c), 110, 70, 2)
+    c = defs(k, .5)
+    c += f'<circle cx="16" cy="58" r="5" fill="{CREME}" filter="url(#{k}-ar)"/><circle cx="30" cy="44" r="7" fill="{CREME}" filter="url(#{k}-ar)"/>'
+    c += f'<path d="M40,6 C66,-2 96,8 96,26 C96,44 72,50 58,48 C50,48 42,44 38,38 C30,30 28,12 40,6Z" fill="{CREME}" filter="url(#{k}-ar)"/>'
+    c += f'<text x="66" y="40" text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="36" fill="{TERRA}">?</text>'
+    foto("ada-duvida", sv("0 0 110 70", 110, 70, c), 110, 70, 2)
+    c = defs(k, .5)
+    c += f'<path d="M30,8 C38,22 46,32 46,42 C46,52 38,58 30,58 C22,58 14,52 14,42 C14,32 22,22 30,8Z" fill="#a7c2d2" filter="url(#{k}-ar)"/>'
+    c += f'<path d="M22,40 C22,34 25,30 28,26" fill="none" stroke="#e8f0f2" stroke-width="3" stroke-linecap="round" filter="url(#{k}-fino)"/>'
+    c += f'<path d="M62,30 C68,40 72,46 72,52 C72,58 67,62 62,62 C57,62 52,58 52,52 C52,46 56,40 62,30Z" fill="#86a9c2" opacity=".85" filter="url(#{k}-ar)"/>'
+    foto("ada-gota", sv("0 0 110 70", 110, 70, c), 110, 70, 2)
 
 
 

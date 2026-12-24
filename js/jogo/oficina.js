@@ -42,7 +42,7 @@ export function oficina(ex) {
   const chave = chaveDe(ex);
   const id = `of${++serie}`;
   let rodada = null, codigoRodado = null, travado = false, ocupado = false;
-  const editor = h('textarea', { id, class: 'of-editor', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', rows: String(Math.min(26, Math.max(12, ex.inicial.split('\n').length + 4))), 'aria-describedby': `${id}-dica` });
+  const editor = h('textarea', { id, class: 'of-editor', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'soft', rows: String(Math.min(26, Math.max(12, ex.inicial.split('\n').length + 4))), 'aria-describedby': `${id}-dica` });
   editor.value = ler(chave) ?? ex.inicial;
   // Tab escreve dois espaços (como num editor de código); Esc solta o editor, e o próximo Tab sai dele
   let soltar = false;
@@ -106,7 +106,7 @@ export function oficina(ex) {
     h('button', { type: 'button', class: 'btn fino', onclick: () => { if (travado) return; editor.value = ex.solucao; editor.dispatchEvent(new Event('input')); editor.focus(); } }, L('Copiar para o editor', 'Copy into the editor')));
 
   const el = h('div', { class: 'oficina-ex' },
-    h('details', { class: 'of-ajuda' }, h('summary', {}, L('O que chega em pedido e ctx', 'What comes in pedido and ctx')),
+    h('details', { class: 'of-ajuda' }, h('summary', {}, h('span', { class: 'of-ajuda-ico', 'aria-hidden': 'true' }, '?'), L('O que chega em pedido e ctx', 'What comes in pedido and ctx'), h('span', { class: 'of-ajuda-abre', 'aria-hidden': 'true' })),
       h('ul', {},
         h('li', {}, h('code', {}, 'pedido.metodo'), ', ', h('code', {}, 'pedido.caminho'), ', ', h('code', {}, 'pedido.consulta'), L(' (a query já lida)', ' (the query, already parsed)')),
         h('li', {}, h('code', {}, 'pedido.cabecalhos'), L(' com os nomes em minúsculas', ' with lowercase names')),
@@ -115,7 +115,7 @@ export function oficina(ex) {
         h('li', {}, h('code', {}, 'ctx.agora()'), L(' em milissegundos, ', ' in milliseconds, '), h('code', {}, 'ctx.novoId("ped")'), ', ', h('code', {}, 'ctx.hmacSha256Hex(segredo, texto)'), ', ', h('code', {}, 'ctx.iguaisTempoConstante(a, b)'), ', ', h('code', {}, 'ctx.log(...)')),
         h('li', {}, L('Devolva ', 'Return '), h('code', {}, '{ status, cabecalhos, corpo }'), L(' direto (sem async).', ' directly (no async).')))),
     h('label', { class: 'of-rot', for: id }, L('Seu código', 'Your code')),
-    editor,
+    h('div', { class: 'of-vidro' }, editor),
     h('p', { class: 'small of-dica', id: `${id}-dica` }, L('Tab escreve dois espaços. Para sair do editor pelo teclado, aperte Esc e depois Tab.', 'Tab types two spaces. To leave the editor with the keyboard, press Esc and then Tab.')),
     h('div', { class: 'bc-acoes' }, botao, recomecar, status), lista, solucao);
   return {

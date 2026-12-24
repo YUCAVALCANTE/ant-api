@@ -10,7 +10,9 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
   const corpo = h('div', { class: 'foco-corpo' });
   const lado = h('aside', { class: 'foco-lado', 'aria-label': L('Ada e as palavras do caso', 'Ada and the words of the case') });
   const botoes = h('div', { class: 'piso-botoes' });
-  const piso = h('div', { class: 'piso-dentro' }, botoes);
+  // quando a página continua abaixo do piso, uma setinha avisa (e leva até lá)
+  const mais = h('div', { class: 'piso-mais', 'aria-hidden': 'true', hidden: true, onclick: () => scrollBy({ top: innerHeight * .6, behavior: 'smooth' }) }, L('continua', 'more below'), h('span', { 'aria-hidden': 'true' }, ' ↓'));
+  const piso = h('div', { class: 'piso-dentro' }, mais, botoes);
   limpar(raiz).append(h('div', { class: 'foco' },
     h('header', { class: 'foco-topo' },
       h('a', { class: 'voltar-cf', href: '/code-fauna/', 'aria-label': L('Voltar para a Code Fauna', 'Back to Code Fauna') }, h('span', { 'aria-hidden': 'true' }, '‹'), h('span', { class: 'vt', 'aria-hidden': 'true' }, ' Code Fauna')),
@@ -19,8 +21,48 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
       h('a', { class: 'foco-fechar', href: fechar, 'aria-label': rotuloFechar || L('Fechar e voltar à rede', 'Close and go back to the network') }, h('span', { 'aria-hidden': 'true' }, '✕'))),
     h('div', { class: 'palco' }, corpo, lado),
     h('div', { class: 'piso' }, piso)));
+  const foco = raiz.querySelector('.foco');
+  // o conteúdo reserva embaixo a altura real do piso (que cresce quando a Ada fala no celular)
+  const medir = () => {
+    if (!piso.isConnected) return;
+    foco.style.setProperty('--piso-alto', `${Math.ceil(piso.getBoundingClientRect().height)}px`);
+    const resta = document.documentElement.scrollHeight - scrollY - innerHeight;
+    mais.hidden = resta < 40;
+  };
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(medir); ro.observe(piso); ro.observe(corpo); }
+  const aoRolar = () => { if (!piso.isConnected) { removeEventListener('scroll', aoRolar); removeEventListener('resize', aoRolar); return; } medir(); };
+  addEventListener('scroll', aoRolar, { passive: true });
+  addEventListener('resize', aoRolar, { passive: true });
+  requestAnimationFrame(medir);
   return {
     corpo, lado, botoes, piso,
+    // a Ada e o balão: no computador ficam na câmara ao lado; no celular, no piso, com o balão num espaço próprio
+    // acima dos botões (nunca por cima do texto); o balão fala o tempo de ler e recolhe sozinho, e tocar na Ada mostra de novo
+    ada(vivo, balao) {
+      const base = h('div', { class: 'lado-base' });
+      lado.append(base);
+      const cel = matchMedia('(max-width: 760px)');
+      let recolher = null;
+      const mostrar = () => {
+        balao.classList.remove('recolhido');
+        clearTimeout(recolher);
+        if (!cel.matches) return;
+        const letras = balao.textContent.length;
+        recolher = setTimeout(() => { balao.classList.add('recolhido'); medir(); }, Math.min(16000, Math.max(6000, 2000 + letras * 60)));
+        requestAnimationFrame(medir);
+      };
+      const colocar = () => {
+        if (cel.matches) { piso.insertBefore(vivo.el, mais); piso.insertBefore(balao, botoes); }
+        else base.append(balao, vivo.el);
+        mostrar();
+      };
+      colocar();
+      cel.addEventListener('change', colocar);
+      new MutationObserver(mostrar).observe(balao, { childList: true });
+      balao.addEventListener('pointerdown', () => clearTimeout(recolher));
+      vivo.el.addEventListener('click', mostrar);
+      return { base, mostrar };
+    },
     progresso(frac) {
       const p = Math.max(0.03, Math.min(1, frac)); // um fio de luz já no começo: a barra nunca parece um campo vazio
       barra.style.width = `${(p * 100).toFixed(1)}%`;

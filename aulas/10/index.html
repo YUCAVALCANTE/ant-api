@@ -16,8 +16,8 @@
 <meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=3">
-<link rel="stylesheet" href="../../css/aula.css?v=2">
+<link rel="stylesheet" href="../../css/jogo.css?v=4">
+<link rel="stylesheet" href="../../css/aula.css?v=3">
 <script type="application/ld+json">
 [
  {
@@ -103,7 +103,8 @@
 </header>
 <main id="aula" class="aula-in">
   <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 10</nav>
-  <header class="aula-topo">
+  <header class="aula-topo com-figura">
+    <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../../img/ada.webp" alt="" width="290" height="260"></div>
     <p class="kicker-claro">Aula grátis · Mundo 10 · <span lang="en">Alternatives</span></p>
     <h1>GraphQL, contratos e trade-offs</h1>
     <p class="sub">Escolher o tipo de interface pela necessidade de quem usa. Ao final, você vai saber: comparar REST e GraphQL e defender uma escolha com custos e ganhos.</p>
@@ -112,9 +113,10 @@
     <section class="pagina capitulo" aria-labelledby="c0">
       <p class="kicker">Missão 10.1</p>
       <h2 id="c0">A tela que pedia o jardim inteiro</h2>
-      <p class="caso">A estação Brejo lançou um app que mostra, numa tela só, os últimos 20 pedidos com o cliente e os itens de cada um. Pelo REST, o app fazia 1 chamada a `GET /pedidos`, mais 20 a `GET /clientes/{id}`, e recebia 40 campos por pedido para usar 6. A equipe pôs um GraphQL na frente. Na primeira semana, cada abertura da tela gerou 141 consultas ao jardim de fungo, e às 19h40 de quinta alguém mandou uma consulta com 30 níveis aninhados que travou o portão.</p>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ada.webp" alt="" width="72" height="72"><p class="quem">Ada, guia da colônia</p></div>
+      <p class="caso">A estação Brejo lançou um app que mostra, numa tela só, os últimos 20 pedidos com o cliente e os itens de cada um. Pelo REST, o app fazia 1 chamada a <code>GET /pedidos</code>, mais 20 a <code>GET /clientes/{id}</code>, e recebia 40 campos por pedido para usar 6. A equipe pôs um GraphQL na frente. Na primeira semana, cada abertura da tela gerou 141 consultas ao jardim de fungo, e às 19h40 de quinta alguém mandou uma consulta com 30 níveis aninhados que travou o portão.</p>
       <h3>A ideia</h3>
-      <p>Em REST, o recurso define a forma da resposta: o cliente recebe <strong>dados em excesso</strong> (campos que não usa) ou <strong>em falta</strong> (precisa de mais chamadas). Em GraphQL, o cliente descreve a forma, e cada campo é preenchido por um <strong>resolver</strong>. Um resolver ingênuo que busca um item de cada vez causa o <strong>problema N+1</strong>: uma consulta para a lista e mais uma para cada item. O <strong>DataLoader</strong> junta as chaves pedidas no mesmo ciclo e faz uma busca em lote, com cache que vale só para aquela requisição. Como quem escolhe a consulta é o cliente, o servidor precisa de <strong>limite de profundidade e de custo</strong>, de autorização <strong>por campo</strong>, e de aceitar dois custos: o cache HTTP fica mais difícil (tudo é POST num endpoint só) e erros costumam vir com status 200 dentro do campo `errors`. <strong>Aliases</strong> e lotes deixam um único POST pedir o mesmo campo mil vezes, o que fura o limite de taxa por requisição: o custo precisa contar cada alias. E a introspecção fica desligada em produção para quem é de fora.</p>
+      <p>Em REST, o recurso define a forma da resposta: o cliente recebe <strong>dados em excesso</strong> (campos que não usa) ou <strong>em falta</strong> (precisa de mais chamadas). Em GraphQL, o cliente descreve a forma, e cada campo é preenchido por um <strong>resolver</strong>. Um resolver ingênuo que busca um item de cada vez causa o <strong>problema N+1</strong>: uma consulta para a lista e mais uma para cada item. O <strong>DataLoader</strong> junta as chaves pedidas no mesmo ciclo e faz uma busca em lote, com cache que vale só para aquela requisição. Como quem escolhe a consulta é o cliente, o servidor precisa de <strong>limite de profundidade e de custo</strong>, de autorização <strong>por campo</strong>, e de aceitar dois custos: o cache HTTP fica mais difícil (tudo é POST num endpoint só) e erros costumam vir com status 200 dentro do campo <code>errors</code>. <strong>Aliases</strong> e lotes deixam um único POST pedir o mesmo campo mil vezes, o que fura o limite de taxa por requisição: o custo precisa contar cada alias. E a introspecção fica desligada em produção para quem é de fora.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Resolver</dt><dd>A função que busca o valor de um campo do esquema GraphQL.</dd></div>
@@ -128,6 +130,7 @@
     <section class="pagina capitulo" aria-labelledby="c1">
       <p class="kicker">Missão 10.2</p>
       <h2 id="c1">Quatro clientes, quatro interfaces</h2>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-tico.webp" alt="" width="72" height="72"><p class="quem">Tico, aprendiz</p></div>
       <p class="caso">A Colônia Atlas abre quatro frentes no mesmo trimestre: 40 colônias parceiras vão integrar pedidos de folha por conta própria, cada uma com sua linguagem; o app móvel novo tem 14 telas que mudam a cada sprint; estoque e rotas trocam 9.000 chamadas por segundo entre si; e os parceiros querem saber quando um pedido muda de estado sem perguntar a cada 30 segundos. O Tico propõe: “GraphQL para tudo, assim só mantemos uma coisa.”</p>
       <h3>A ideia</h3>
       <p>Não existe interface melhor em geral, existe a que encaixa em quem consome. <strong>REST</strong> é o mais fácil para parceiros externos: qualquer linguagem e curl servem, há cache HTTP e ferramentas maduras como OpenAPI. <strong>GraphQL</strong>, muitas vezes num <strong>BFF</strong> (backend for frontend) mantido pelo time do app, serve telas variadas que mudam rápido, ao custo de cache e proteção mais trabalhosos. <strong>gRPC</strong> (Protobuf sobre HTTP/2) dá contrato tipado, mensagens compactas, streaming e prazos entre serviços internos, mas não roda direto no navegador e é pior de inspecionar com curl. <strong>Webhooks e eventos</strong> invertem a direção: quem muda avisa. Webhook serve de servidor para servidor; para uma tela aberta no navegador ou no app, a mudança chega por <strong>SSE</strong> (Server-Sent Events, só do servidor para o cliente) ou <strong>WebSocket</strong> (nos dois sentidos), ou por push móvel com o app fechado. Escolha se defende com custos e ganhos: ferramentas, cache, versionamento e a curva da equipe.</p>
@@ -143,19 +146,20 @@
     <section class="pagina capitulo" aria-labelledby="c2">
       <p class="kicker">Missão 10.3</p>
       <h2 id="c2">O resolvedor que você escreve</h2>
-      <p class="caso">Segunda depois da consulta de 30 níveis. A Dona Ruth chama a equipe do portão: “Configurar o GraphQL da Brejo vocês já sabem. Agora quero ver escrever.” O quadro de entregas da rota norte vai ganhar um mini resolvedor próprio, sem biblioteca: o app manda em `POST /consulta` um JSON com os campos que quer, e o portão responde só aquilo. Na versão do Tico, abrir o quadro com 50 pedidos de 7 colônias fazia 51 consultas ao jardim, e um teste pediu o campo `nota_interna`, que nem está no esquema público, e recebeu “atrasa pagamento desde março”.</p>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ruth.webp" alt="" width="72" height="72"><p class="quem">Dona Ruth, mentora</p></div>
+      <p class="caso">Segunda depois da consulta de 30 níveis. A Dona Ruth chama a equipe do portão: “Configurar o GraphQL da Brejo vocês já sabem. Agora quero ver escrever.” O quadro de entregas da rota norte vai ganhar um mini resolvedor próprio, sem biblioteca: o app manda em <code>POST /consulta</code> um JSON com os campos que quer, e o portão responde só aquilo. Na versão do Tico, abrir o quadro com 50 pedidos de 7 colônias fazia 51 consultas ao jardim, e um teste pediu o campo <code>nota_interna</code>, que nem está no esquema público, e recebeu “atrasa pagamento desde março”.</p>
       <h3>A ideia</h3>
-      <p>Um resolvedor recebe a <strong>forma</strong> pedida e preenche nível por nível. Para não cair no N+1, cada nível <strong>junta as chaves</strong> de todos os registros, tira as repetidas e faz <strong>uma</strong> busca; é o que o DataLoader faz por você. Tudo o que o cliente controla é validado <strong>antes de executar</strong>: cada campo precisa estar no <strong>esquema público</strong> (o registro do banco tem mais coisa do que a API promete), e a profundidade e o <strong>custo</strong> são calculados só olhando a estrutura, contando o máximo quando a lista não diz `primeiros`. Erro de pedido (corpo inválido, campo desconhecido, limite estourado) volta como 4xx sem `data`, como em `application/graphql-response+json`. Erro de um campo não derruba o resto: o campo vira `null` e entra em `errors` com o `path` exato, e a resposta segue 200 com os dados parciais.</p>
+      <p>Um resolvedor recebe a <strong>forma</strong> pedida e preenche nível por nível. Para não cair no N+1, cada nível <strong>junta as chaves</strong> de todos os registros, tira as repetidas e faz <strong>uma</strong> busca; é o que o DataLoader faz por você. Tudo o que o cliente controla é validado <strong>antes de executar</strong>: cada campo precisa estar no <strong>esquema público</strong> (o registro do banco tem mais coisa do que a API promete), e a profundidade e o <strong>custo</strong> são calculados só olhando a estrutura, contando o máximo quando a lista não diz <code>primeiros</code>. Erro de pedido (corpo inválido, campo desconhecido, limite estourado) volta como 4xx sem <code>data</code>, como em <code>application/graphql-response+json</code>. Erro de um campo não derruba o resto: o campo vira <code>null</code> e entra em <code>errors</code> com o <code>path</code> exato, e a resposta segue 200 com os dados parciais.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Lote por nível</dt><dd>Juntar as chaves de todos os registros de um nível, sem repetir, e buscar tudo numa consulta só.</dd></div>
           <div><dt>Esquema público</dt><dd>A lista de campos que a API promete. Campo fora dela é recusado, mesmo que exista no banco.</dd></div>
-          <div><dt>Resposta parcial</dt><dd>`data` com os campos que deram certo e `errors` com o `path` de cada campo que falhou.</dd></div>
+          <div><dt>Resposta parcial</dt><dd><code>data</code> com os campos que deram certo e <code>errors</code> com o <code>path</code> de cada campo que falhou.</dd></div>
         </dl>
-      <p class="regra-aula"><span>Para o diário:</span> Junte as chaves <strong>por nível</strong>, valide a estrutura <strong>antes</strong> de executar e deixe cada campo falhar <strong>sozinho</strong>, com `null` e `path`.</p>
-      <p lang="en" class="em-ingles"><span>In English:</span> The resolver you write. Gather keys <strong>per level</strong>, validate the structure <strong>before</strong> executing and let each field fail <strong>on its own</strong>, with `null` and a `path`.</p>
+      <p class="regra-aula"><span>Para o diário:</span> Junte as chaves <strong>por nível</strong>, valide a estrutura <strong>antes</strong> de executar e deixe cada campo falhar <strong>sozinho</strong>, com <code>null</code> e <code>path</code>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The resolver you write. Gather keys <strong>per level</strong>, validate the structure <strong>before</strong> executing and let each field fail <strong>on its own</strong>, with <code>null</code> and a <code>path</code>.</p>
     </section>
-  <nav class="vizinhos" aria-label="Outros mundos"><a href="../09/">‹ Mundo 9</a> <a href="../11/">Mundo 11 ›</a></nav>
+  <nav class="vizinhos" aria-label="Outros mundos"><a class="btn couro" href="../09/">‹ Mundo 9</a> <a class="btn" href="../11/">Mundo 11 ›</a></nav>
 </main>
 <footer class="rodape">
   <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>

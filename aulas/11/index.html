@@ -16,8 +16,8 @@
 <meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=3">
-<link rel="stylesheet" href="../../css/aula.css?v=2">
+<link rel="stylesheet" href="../../css/jogo.css?v=4">
+<link rel="stylesheet" href="../../css/aula.css?v=3">
 <script type="application/ld+json">
 [
  {
@@ -104,7 +104,8 @@
 </header>
 <main id="aula" class="aula-in">
   <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 11</nav>
-  <header class="aula-topo">
+  <header class="aula-topo com-figura">
+    <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../../img/ada.webp" alt="" width="290" height="260"></div>
     <p class="kicker-claro">Aula grátis · Mundo 11 · <span lang="en">Resilience</span></p>
     <h1>Timeouts, observabilidade e testes</h1>
     <p class="sub">Diagnosticar uma falha que passa por vários serviços. Ao final, você vai saber: seguir um pedido por logs e métricas e proteger o serviço com timeouts.</p>
@@ -113,7 +114,8 @@
     <section class="pagina capitulo" aria-labelledby="c0">
       <p class="kicker">Missão 11.1</p>
       <h2 id="c0">A noite em que o estoque ficou lento</h2>
-      <p class="caso">Sexta, 21h12. O serviço de estoque passou a responder em 25 s, em vez dos 80 ms de sempre. Em 4 minutos, o portão parou de responder até em `/catalogo` e `/status`, que nem usam o estoque. O log de pedidos dizia “pool de conexões esgotado”, e o estoque recebeu 27 vezes o tráfego normal. A Dona Ruth fecha o caderno: “Serviço morto a gente percebe na hora. Serviço lento leva todo mundo junto.”</p>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ruth.webp" alt="" width="72" height="72"><p class="quem">Dona Ruth, mentora</p></div>
+      <p class="caso">Sexta, 21h12. O serviço de estoque passou a responder em 25 s, em vez dos 80 ms de sempre. Em 4 minutos, o portão parou de responder até em <code>/catalogo</code> e <code>/status</code>, que nem usam o estoque. O log de pedidos dizia “pool de conexões esgotado”, e o estoque recebeu 27 vezes o tráfego normal. A Dona Ruth fecha o caderno: “Serviço morto a gente percebe na hora. Serviço lento leva todo mundo junto.”</p>
       <h3>A ideia</h3>
       <p>Toda chamada de rede precisa de <strong>timeout</strong>, no cliente (quanto espero) e no servidor (quanto trabalho antes de desistir). Numa cadeia, o certo é um <strong>orçamento de tempo</strong> (deadline) que desce com o pedido: cada salto usa o que sobrou, e ninguém continua trabalhando depois que o chamador desistiu. <strong>Novas tentativas</strong> em várias camadas se multiplicam: tente em um lugar só, com backoff e jitter, só para falhas transitórias e operações idempotentes. O <strong>circuit breaker</strong> para de chamar quem está falhando (fechado, aberto, meio-aberto), e o <strong>bulkhead</strong> separa recursos por dependência para que uma lentidão não afogue o resto. Pela lei de Little, conexões ocupadas = taxa × tempo de espera: timeout alto demais esgota o pool.</p>
       <h3>Palavras novas</h3>
@@ -129,12 +131,13 @@
     <section class="pagina capitulo" aria-labelledby="c1">
       <p class="kicker">Missão 11.2</p>
       <h2 id="c1">Achar a agulha às 3 da manhã</h2>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ada.webp" alt="" width="72" height="72"><p class="quem">Ada, guia da colônia</p></div>
       <p class="caso">Às 03h10, a Colônia Boreal reclama: “POST /pedidos às vezes leva 6 segundos.” O painel mostra latência média de 238 ms, tudo verde. Cada serviço gera o próprio id de requisição, e os logs são texto livre com o corpo inteiro do pedido, inclusive o cabeçalho Authorization. A Ada pede três coisas: achar o pedido lento, provar qual serviço atrasou, e garantir que a próxima regressão seja pega antes de ir para produção.</p>
       <h3>A ideia</h3>
-      <p>Observabilidade é conseguir responder perguntas novas sem mudar o código. <strong>Logs estruturados</strong> (JSON com campos fixos, sem senha, token ou dado pessoal desnecessário), <strong>métricas</strong> pelo método <strong>RED</strong> (taxa, erros e duração por rota) e <strong>traces</strong>. O cabeçalho `traceparent` (W3C Trace Context) leva o mesmo trace-id por todos os saltos; cada serviço cria seu span e repassa o próprio id como pai. <strong>Média engana</strong>: uma cauda lenta some no meio de milhares de pedidos rápidos; use percentis (p95, p99) junto com a taxa de erro. Testes seguem a mesma lógica de custo: muitos de unidade para regras, de <strong>contrato do consumidor</strong> para a forma da API, alguns de integração com dependências reais e de carga para limites, cada um pegando um tipo de regressão.</p>
+      <p>Observabilidade é conseguir responder perguntas novas sem mudar o código. <strong>Logs estruturados</strong> (JSON com campos fixos, sem senha, token ou dado pessoal desnecessário), <strong>métricas</strong> pelo método <strong>RED</strong> (taxa, erros e duração por rota) e <strong>traces</strong>. O cabeçalho <code>traceparent</code> (W3C Trace Context) leva o mesmo trace-id por todos os saltos; cada serviço cria seu span e repassa o próprio id como pai. <strong>Média engana</strong>: uma cauda lenta some no meio de milhares de pedidos rápidos; use percentis (p95, p99) junto com a taxa de erro. Testes seguem a mesma lógica de custo: muitos de unidade para regras, de <strong>contrato do consumidor</strong> para a forma da API, alguns de integração com dependências reais e de carga para limites, cada um pegando um tipo de regressão.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
-          <div><dt>traceparent</dt><dd>Cabeçalho W3C com versão, trace-id, id do span pai e flags: `00-&lt;32 hex&gt;-&lt;16 hex&gt;-01`.</dd></div>
+          <div><dt>traceparent</dt><dd>Cabeçalho W3C com versão, trace-id, id do span pai e flags: <code>00-&lt;32 hex&gt;-&lt;16 hex&gt;-01</code>.</dd></div>
           <div><dt>RED</dt><dd>Rate, Errors, Duration: as três métricas por rota que dizem se um serviço está bem.</dd></div>
           <div><dt>p99</dt><dd>A latência abaixo da qual ficam 99% dos pedidos.</dd></div>
           <div><dt>Teste de contrato do consumidor</dt><dd>O cliente registra o que usa da API; o provedor roda esses contratos antes de publicar.</dd></div>
@@ -145,9 +148,10 @@
     <section class="pagina capitulo" aria-labelledby="c2">
       <p class="kicker">Missão 11.3</p>
       <h2 id="c2">O disjuntor que o Tico escreveu</h2>
-      <p class="caso">Depois da noite de sexta, o Tico se oferece: “Deixa que eu escrevo a chamada ao estoque direito.” O serviço novo `GET /disponibilidade/{item}` é chamado pelo portão, que repassa no cabeçalho `x-prazo-ms` quanto tempo ainda resta do pedido do usuário e manda o `traceparent`. Na primeira versão do Tico, a chamada não tinha prazo, o trace começava do zero em cada serviço, e quando o estoque caiu às 22h03 cada um dos 50 pedidos por segundo continuou batendo nele. A Dona Ruth deixa um bilhete: “Prazo, disjuntor, trace. Nessa ordem. E com teste.”</p>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-tico.webp" alt="" width="72" height="72"><p class="quem">Tico, aprendiz</p></div>
+      <p class="caso">Depois da noite de sexta, o Tico se oferece: “Deixa que eu escrevo a chamada ao estoque direito.” O serviço novo <code>GET /disponibilidade/{item}</code> é chamado pelo portão, que repassa no cabeçalho <code>x-prazo-ms</code> quanto tempo ainda resta do pedido do usuário e manda o <code>traceparent</code>. Na primeira versão do Tico, a chamada não tinha prazo, o trace começava do zero em cada serviço, e quando o estoque caiu às 22h03 cada um dos 50 pedidos por segundo continuou batendo nele. A Dona Ruth deixa um bilhete: “Prazo, disjuntor, trace. Nessa ordem. E com teste.”</p>
       <h3>A ideia</h3>
-      <p>Na prática, resiliência é um punhado de regras escritas no cliente da dependência. O <strong>prazo</strong> chega com o pedido e só diminui: desconte o que você já gastou, ponha um teto próprio (não confie no cliente sem limite) e, se não sobrou nada, responda já sem chamar. O <strong>trace</strong> continua: mesmo trace-id, o seu span como pai, e um `traceparent` inválido (inclusive com id só de zeros) é descartado e começa um novo. Todo log leva o `trace_id`. O <strong>disjuntor</strong> é uma pequena máquina de estados guardada fora da requisição: conta falhas <strong>seguidas</strong>, abre, responde sem chamar até o tempo passar, deixa <strong>uma</strong> chamada de teste e decide. Enquanto ele está aberto, a resposta <strong>degradada</strong> precisa ser honesta: dado velho marcado como velho, ou 503 com `Retry-After` dizendo quando tentar.</p>
+      <p>Na prática, resiliência é um punhado de regras escritas no cliente da dependência. O <strong>prazo</strong> chega com o pedido e só diminui: desconte o que você já gastou, ponha um teto próprio (não confie no cliente sem limite) e, se não sobrou nada, responda já sem chamar. O <strong>trace</strong> continua: mesmo trace-id, o seu span como pai, e um <code>traceparent</code> inválido (inclusive com id só de zeros) é descartado e começa um novo. Todo log leva o <code>trace_id</code>. O <strong>disjuntor</strong> é uma pequena máquina de estados guardada fora da requisição: conta falhas <strong>seguidas</strong>, abre, responde sem chamar até o tempo passar, deixa <strong>uma</strong> chamada de teste e decide. Enquanto ele está aberto, a resposta <strong>degradada</strong> precisa ser honesta: dado velho marcado como velho, ou 503 com <code>Retry-After</code> dizendo quando tentar.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Orçamento de tempo</dt><dd>O que resta do prazo do pedido original; cada salto desconta o que gastou e repassa o resto.</dd></div>
@@ -157,7 +161,7 @@
       <p class="regra-aula"><span>Para o diário:</span> <strong>Prazo</strong> que só diminui, <strong>trace</strong> que continua, <strong>disjuntor</strong> que para de chamar, e resposta degradada que <strong>não mente</strong>.</p>
       <p lang="en" class="em-ingles"><span>In English:</span> The breaker Tico wrote. A <strong>deadline</strong> that only shrinks, a <strong>trace</strong> that carries on, a <strong>breaker</strong> that stops calling, and a degraded response that <strong>doesn&#x27;t lie</strong>.</p>
     </section>
-  <nav class="vizinhos" aria-label="Outros mundos"><a href="../10/">‹ Mundo 10</a> <a href="../12/">Mundo 12 ›</a></nav>
+  <nav class="vizinhos" aria-label="Outros mundos"><a class="btn couro" href="../10/">‹ Mundo 10</a> <a class="btn" href="../12/">Mundo 12 ›</a></nav>
 </main>
 <footer class="rodape">
   <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>

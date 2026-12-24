@@ -12,6 +12,14 @@ import { dominio, liberada } from './progresso.js';
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 
 const XP_ETAPA = 10, XP_TRANSF = 20, XP_MISSAO = 25;
+const FALAS_OK = [() => L('Mais uma folha para o jardim.', 'One more leaf for the garden.'), () => L('Minhas antenas subiram!', 'My antennae went up!'),
+  () => L('A colônia agradece.', 'The colony thanks you.'), () => L('Folha cortada, folha levada.', 'Leaf cut, leaf carried.')];
+let acertos = 0;
+// tira o "Isso:" / "Isso." do começo do porquê (o título do retorno já comemora)
+function semIsso(o) {
+  const tira = v => String(v).replace(/^(Isso|That's it|Yes)[:.!]\s*/i, '').replace(/^./, c => c.toUpperCase());
+  return typeof o === 'object' && o ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, tira(v)])) : tira(o);
+}
 
 export function telaMissao(C, raiz, id) {
   const mi = C.missoes[id];
@@ -34,14 +42,21 @@ export function telaMissao(C, raiz, id) {
   const figura = h('div', { class: `figura figura-${quem}`, 'aria-hidden': 'true' },
     h('img', quem === 'ruth' ? { src: 'img/ruth.webp', alt: '', width: 205, height: 100 } : { src: 'img/tico.webp', alt: '', width: 190, height: 110 }));
   const etiquetas = h('div', { class: 'etiquetas', role: 'region', tabindex: '0', 'aria-label': L('Palavras do caso', 'Words in this case') });
-  const notaTermos = mostrar => {
+  // as palavras do caso ao lado da pergunta: só as que aparecem no que a etapa mostra (enunciado, contexto e opções)
+  const sem = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const textoDa = ex => sem([ex.enunciado, ex.apoio, ex.rotulo, ex.contexto, (ex.opcoes || []).map(o => o.texto), ex.itens, ex.categorias]
+    .flat(Infinity).filter(Boolean).map(v => typeof v === 'object' ? JSON.stringify(v) : tx(v)).join(' '));
+  const notaTermos = ex => {
     limpar(etiquetas);
-    if (!mostrar || !(mi.termos || []).length) return;
+    if (!ex || !(mi.termos || []).length) return;
+    const texto = textoDa(ex);
+    const citados = mi.termos.filter(tm => texto.includes(sem(tx(tm.t))));
+    if (!citados.length) return;
     etiquetas.append(h('p', { class: 'nota-tit' }, L('Palavras do caso', 'Words in this case')),
-      h('dl', { class: 'nota-termos' }, mi.termos.map(tm => h('div', { class: 'etiqueta' }, h('dt', {}, tx(tm.t)), h('dd', {}, rico(tm.d, 'span'))))));
+      h('dl', { class: 'nota-termos' }, citados.map(tm => h('div', { class: 'etiqueta' }, h('dt', {}, tx(tm.t)), h('dd', {}, rico(tm.d, 'span'))))));
   };
-  const base = h('div', { class: 'lado-base' }, balao, vivo.el);
-  F.lado.append(figura, etiquetas, base);
+  F.lado.append(figura, etiquetas);
+  F.ada(vivo, balao);
   // a bancada e a oficina avisam quando os testes rodam: a Ada comemora ou pensa junto
   F.corpo.addEventListener('testes-rodaram', e => {
     if (e.detail.ok) { dizer(L('Todos passaram! Aperte Verificar.', 'They all passed! Press Check.')); reagir('feliz'); }
@@ -50,28 +65,7 @@ export function telaMissao(C, raiz, id) {
   ev('licao_inicio', { licao: id });
 
   const kicker = extra => h('p', { class: 'kicker' }, `${t('mundo', { n: mundo.numero })} · `, h('span', { lang: 'en' }, mundo.nome), ` · ${posNoMundo}/${mundo.missoes.length}${extra ? ` · ${extra}` : ''}`);
-  const dizer = (txt) => { limpar(balao).append(typeof txt === 'string' ? h('p', {}, txt) : rico(txt)); mostrarBalao(); };
-  // no celular a Ada fica presa embaixo; ao rolar a página o balão recolhe para não cobrir o texto,
-  // e volta quando ele tem algo novo a dizer (ou quando você toca nele)
-  let rolagem = scrollY, rolandoSozinho = 0;
-  // no celular o balão fica por cima da página: fala o tempo de ler e recolhe sozinho (tocar na Ada mostra de novo)
-  const celular = matchMedia('(max-width: 760px)');
-  let recolher = null;
-  function mostrarBalao() {
-    base.classList.remove('recolhido'); rolagem = scrollY;
-    clearTimeout(recolher);
-    if (!celular.matches) return;
-    const letras = balao.textContent.length;
-    recolher = setTimeout(() => base.classList.add('recolhido'), Math.min(14000, Math.max(4500, 1500 + letras * 55)));
-  }
-  balao.addEventListener('pointerdown', () => clearTimeout(recolher));
-  const aoRolar = () => {
-    if (!base.isConnected) { removeEventListener('scroll', aoRolar); return; }
-    if (Date.now() < rolandoSozinho) { rolagem = scrollY; return; }   // a rolagem foi do próprio jogo, não sua
-    if (Math.abs(scrollY - rolagem) > 60) base.classList.add('recolhido');
-  };
-  addEventListener('scroll', aoRolar, { passive: true });
-  vivo.el.addEventListener('click', mostrarBalao);
+  const dizer = (txt) => { limpar(balao).append(typeof txt === 'string' ? h('p', {}, txt) : rico(txt)); };
   const botao = (rot, cls, fn, attrs = {}) => h('button', { type: 'button', class: `btn ${cls || ''}`, onclick: fn, ...attrs }, rot);
 
   function ir(n) {
@@ -102,7 +96,7 @@ export function telaMissao(C, raiz, id) {
   }
 
   function exercicio(ex, transf, indice) {
-    notaTermos(true);
+    notaTermos(ex);
     reagir(null);
     const x = montarExercicio(ex);
     const retorno = h('div', { class: 'retorno', hidden: true });
@@ -110,9 +104,18 @@ export function telaMissao(C, raiz, id) {
     const npistas = (ex.pistas || []).length;
     const certezaEl = (!transf && indice === 0) ? h('fieldset', { class: 'certeza' }, h('legend', {}, t('certeza')),
       ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: 'cz' }, r, h('span', {}, t(`certeza${n}`))); })) : null;
+    // o pedido da oficina é um texto longo: vai em letra de corpo e, no celular, recolhido em poucas linhas (abre num toque)
+    const longo = ex.tipo === 'oficina';
+    const titulo = rico(ex.enunciado, 'h1', { tabindex: '-1', class: longo ? 'enunciado-longo' : null, id: longo ? `enun-${id}` : null });
+    const lerTudo = longo ? h('button', { type: 'button', class: 'ler-tudo', 'aria-expanded': 'false', 'aria-controls': `enun-${id}`, onclick: () => {
+      const aberto = titulo.classList.toggle('aberto');
+      lerTudo.setAttribute('aria-expanded', String(aberto));
+      lerTudo.textContent = aberto ? L('Recolher o pedido', 'Collapse the task') : L('Ler o pedido inteiro', 'Read the whole task');
+    } }, L('Ler o pedido inteiro', 'Read the whole task')) : null;
     limpar(F.corpo).append(
       transf ? h('p', { class: 'kicker' }, t('casoNovo')) : kicker(L(`passo\u00a0${indice + 1}\u00a0de\u00a0${mi.etapas.length}`, `step\u00a0${indice + 1}\u00a0of\u00a0${mi.etapas.length}`)),
-      rico(ex.enunciado, 'h1', { tabindex: '-1' }),
+      titulo,
+      lerTudo,
       transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
       ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null,
       (ex.contexto || []).map(contexto),
@@ -127,7 +130,7 @@ export function telaMissao(C, raiz, id) {
         reagir('pensa');
       } else {
         demo = true;
-        limpar(balao).append(h('p', { class: 'balao-tit' }, t('exemplo')), rico(ex.explica)); mostrarBalao();
+        limpar(balao).append(h('p', { class: 'balao-tit' }, t('exemplo')), rico(ex.explica));
         x.exemplo?.();
         bDica.disabled = true;
       }
@@ -154,15 +157,17 @@ export function telaMissao(C, raiz, id) {
         E.registrarEtapa(id, indice, { pista, demo, transf });
         if (primeira) { const g = (transf ? XP_TRANSF : XP_ETAPA) / (demo ? 2 : 1); xpGanho += g; E.ganharXp(g); }
         retorno.className = 'retorno ok'; retorno.setAttribute('role', 'status');
-        limpar(retorno).append(h('p', { class: 'retorno-tit' }, t('certo')),
+        // o título do acerto varia, e o "Isso:" do começo do porquê sai (senão a tela diz "Isso!" duas vezes)
+        const tituloOk = t('certo').split('|')[(acertos++) % t('certo').split('|').length];
+        limpar(retorno).append(h('p', { class: 'retorno-tit' }, tituloOk),
           certeza === 3 && !transf && indice === 0 ? h('p', { class: 'calibra' }, t('calibrou')) : null,
-          r.porque ? rico(r.porque) : null, rico(ex.explica));
-        dizer(ex.falaOk || L('Isso! Mais uma folha para o jardim.', 'Yes! One more leaf for the garden.'));
+          r.porque ? rico(semIsso(r.porque)) : null, rico(ex.explica));
+        dizer(ex.falaOk || FALAS_OK[acertos % FALAS_OK.length]());
         reagir('feliz'); som.certo();
         limpar(F.botoes).append(botao(t('seguir'), 'ouro', () => ir(passo + 1)));
         F.botoes.querySelector('button').focus();
         mostrarRetorno(retorno);
-        anunciar(`${t('certo')} ${retorno.textContent}`);
+        anunciar(retorno.textContent);
       } else {
         if (r.porque || r.msg) E.registrarErro(id, r.detalhe || '');
         retorno.className = 'retorno nao'; retorno.setAttribute('role', 'alert');
@@ -180,11 +185,11 @@ export function telaMissao(C, raiz, id) {
 
   // no celular, o retorno e a Ada ficam abaixo da pergunta: rola até eles, acima do piso de botões
   function mostrarRetorno(el) {
-    rolandoSozinho = Date.now() + 900;
     el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   function regra() {
+    notaTermos(null);
     limpar(F.corpo).append(kicker(), h('h1', { tabindex: '-1' }, t('regraDiario')),
       h('div', { class: 'lamina-regra' }, h('p', { class: 'lr-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'lr-regra' })));
     dizer(L('Essa vai para o diário. Você vai precisar dela.', 'This one goes in the journal. You\'ll need it.'));

@@ -4,16 +4,15 @@
 
 A colônia Atlas recebe pedidos de abastecimento o dia inteiro, e cada um precisa chegar a uma resposta confiável. Com a formiga Ada, você desenha contratos, valida dados, guarda o que importa e mantém os serviços de pé quando algo falha.
 
-Site da ementa: https://yucavalcante.com/ant-api/
+Jogo: https://yucavalcante.com/ant-api/ · ementa: https://yucavalcante.com/ant-api/ementa/
 
-O jogo ainda está em desenho. Este repositório guarda, por enquanto, o site com a ementa do curso (12 mundos, em português e inglês), montado a partir do [GDD do Ant.api](https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/ant-api.md) no repositório da [Code Fauna](https://yucavalcante.com/code-fauna/).
+Este repositório guarda o jogo (12 mundos, 36 missões, 12 delas oficinas em que você escreve o código em JavaScript, e um projeto final, em português e inglês), as aulas para ler e o site da ementa, montados a partir do [GDD do Ant.api](https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/ant-api.md) no repositório da [Code Fauna](https://yucavalcante.com/code-fauna/).
 
 ## Como mexer no site
 
-- Textos (PT e EN), mundos, atos e personagens: `conteudo/site.json`.
-- Arte (mascote, fundo, personagens): `conteudo/arte/*.svg`; ícones dos mundos: `conteudo/icones.json`.
-- Cores, fontes e animações do jogo: `css/tema.css`. Estrutura comum: `css/estilo.css`.
-- Depois de mudar o conteúdo: `python3 scripts/gerar.py` (escreve o `index.html`; não edite o HTML à mão).
+- Textos da ementa (PT e EN): `conteudo/site.json`; mundos, missões e projeto final vêm de `conteudo/jogo.json`, os mesmos do jogo.
+- A ementa usa a arte do jogo (`img/*.webp`, de `ferramentas/arte/renderizar.py`), os ícones de `js/jogo/icones.js` e as fontes locais de `fontes/`. Estilo: `css/ementa.css`; interação: `js/site.js`.
+- Depois de mudar o conteúdo: `python3 scripts/gerar.py` (escreve `ementa/index.html`; não edite o HTML à mão).
 - Acessibilidade: `python3 -m http.server 8000` e `node testes/acessibilidade.mjs` (precisa de `playwright` e `axe-core`). O CI roda as duas conferências em todo PR.
 
 ## Licenças

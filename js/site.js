@@ -1,5 +1,5 @@
-// Site da ementa · idioma PT/EN, pausa das animações, mapa dos mundos, painel animado e revelação ao rolar.
-// Mesmo código em todos os sites de ementa da Code Fauna; a identidade de cada jogo fica em css/tema.css.
+// Site da ementa · idioma PT/EN, pausa das animações, mapa do formigueiro (um mundo aberto por vez e os túneis entre as
+// câmaras, como no jogo), missão de amostra, painel animado e revelação ao rolar. O estilo fica em css/ementa.css.
 (function () {
   'use strict';
   var raiz = document.documentElement;
@@ -57,6 +57,7 @@
     if (balao) balao.textContent = (n < 10 ? '0' : '') + n;
     if (placa && !parado()) { placa.classList.remove('troca'); void placa.offsetWidth; placa.classList.add('troca'); }
     posicionar();
+    cavarTuneis();
     if (foco && estreito.matches && placa) placa.scrollIntoView({ block: 'nearest', behavior: parado() ? 'auto' : 'smooth' });
   }
   function posicionar() {
@@ -70,7 +71,38 @@
   document.querySelectorAll('[data-passo]').forEach(function (b) {
     b.addEventListener('click', function () { abrir(atual + (+b.dataset.passo)); var bt = botoes[atual - 1]; if (bt) bt.focus({ preventScroll: estreito.matches }); });
   });
-  if (estreito.addEventListener) estreito.addEventListener('change', posicionar);
+  if (estreito.addEventListener) estreito.addEventListener('change', function () { posicionar(); cavarTuneis(); });
+
+  /* ---------- Túneis do formigueiro: um caminho cavado de uma câmara à seguinte, na ordem do curso (como no jogo) ---------- */
+  function cavarTuneis() {
+    var palco = document.querySelector('.corte-mapa'), svg = palco && palco.querySelector('.tuneis');
+    if (!svg) return;
+    var NS = 'http://www.w3.org/2000/svg', base = palco.getBoundingClientRect();
+    svg.setAttribute('viewBox', '0 0 ' + base.width + ' ' + base.height);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var bocas = Array.prototype.map.call(palco.querySelectorAll('.cm-boca'), function (el) {
+      var r = el.getBoundingClientRect();
+      return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height * .55, w: r.width, h: r.height };
+    });
+    for (var i = 0; i + 1 < bocas.length; i++) {
+      var a = bocas[i], b = bocas[i + 1], d;
+      if (!a.w || !b.w) continue;
+      if (Math.abs(a.y - b.y) < a.h * .6) {
+        var sg = b.x > a.x ? 1 : -1, x1 = a.x + sg * a.w * .42, x2 = b.x - sg * b.w * .42, meio = (x1 + x2) / 2;
+        d = 'M' + x1 + ',' + a.y + ' C' + meio + ',' + (a.y + 26) + ' ' + meio + ',' + (b.y + 26) + ' ' + x2 + ',' + b.y;
+      } else {
+        var y1 = a.y + a.h * .36, y2 = b.y - b.h * .5, dy = (y2 - y1) / 2;
+        d = 'M' + a.x + ',' + y1 + ' C' + a.x + ',' + (y1 + dy) + ' ' + b.x + ',' + (y2 - dy) + ' ' + b.x + ',' + y2;
+      }
+      ['tunel-parede', 'tunel-vao', 'tunel-chao'].forEach(function (c) {
+        var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', c); svg.appendChild(p);
+      });
+    }
+  }
+  var tempoTunel = null;
+  window.addEventListener('resize', function () { clearTimeout(tempoTunel); tempoTunel = setTimeout(cavarTuneis, 120); });
+  window.addEventListener('load', cavarTuneis);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(cavarTuneis);
   if (dets.length) abrir(1);
 
   /* ---------- Pergunta para jogar: achar os sinais, depois decidir ---------- */

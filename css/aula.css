@@ -33,7 +33,7 @@
 .vizinhos .proxima { margin-left: auto; min-width: 200px; box-shadow: inset 0 -6px 0 #b5852c, inset 0 2px 0 #f0c66a, 0 0 0 3px #8a5a14, 0 0 0 7px rgba(242, 199, 92, .35); }
 .titulo-indice { text-wrap: balance; }
 @media (min-width: 761px) { .titulo-indice { white-space: nowrap; font-size: clamp(1.7rem, 3.3vw, 2.35rem) !important; } }
-.sem-quebra { white-space: nowrap; }
+.sem-quebra, .sq { white-space: nowrap; }
 .vizinhos a:focus-visible { outline-color: var(--clara); box-shadow: 0 0 0 6px var(--tinta); }
 .capitulo code { background: rgba(75, 50, 33, .14); }
 .caso code { background: rgba(255, 243, 214, .16); color: var(--clara); }

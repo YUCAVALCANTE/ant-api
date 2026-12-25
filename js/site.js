@@ -10,6 +10,29 @@
   var sistema = window.matchMedia('(prefers-reduced-motion: reduce)');
   function parado() { return sistema.matches || raiz.dataset.movimento === 'parado'; }
 
+  /* ---------- Termos com hífen não quebram no hífen (o texto não muda; código fica de fora) ---------- */
+  var HIFEN = /(^|[^\w\u00C0-\u024F-])([\w\u00C0-\u024F]+(?:-[\w\u00C0-\u024F]+)+)(?![\w\u00C0-\u024F-])/g;
+  var FORA = 'code,pre,kbd,samp,textarea,option,script,style,svg,title,.sq,.sem-quebra';
+  function semQuebraHifen(raizEl) {
+    var w = document.createTreeWalker(raizEl, NodeFilter.SHOW_TEXT), nos = [], n;
+    while ((n = w.nextNode())) if (n.nodeValue.indexOf('-') >= 0 && !(n.parentElement && n.parentElement.closest(FORA))) nos.push(n);
+    nos.forEach(function (no) {
+      var txt = no.nodeValue, partes = [], i = 0, m;
+      HIFEN.lastIndex = 0;
+      while ((m = HIFEN.exec(txt))) {
+        var ini = m.index + m[1].length;
+        if (ini > i) partes.push(document.createTextNode(txt.slice(i, ini)));
+        var sq = document.createElement('span'); sq.className = 'sq'; sq.textContent = m[2]; partes.push(sq);
+        i = ini + m[2].length;
+      }
+      if (!partes.length) return;
+      if (i < txt.length) partes.push(document.createTextNode(txt.slice(i)));
+      var pai = no.parentNode;
+      partes.forEach(function (p) { pai.insertBefore(p, no); });
+      pai.removeChild(no);
+    });
+  }
+
   /* ---------- Idioma ---------- */
   var idioma = 'pt';
   function definirIdioma(l) {
@@ -18,6 +41,7 @@
     document.querySelectorAll('[data-pt]').forEach(function (el) { el.textContent = el.getAttribute('data-' + idioma); });
     document.querySelectorAll('[data-aria-pt]').forEach(function (el) { el.setAttribute('aria-label', el.getAttribute('data-aria-' + idioma)); });
     document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === idioma)); });
+    semQuebraHifen(document.body);
     var t = document.body.getAttribute('data-titulo-' + idioma); if (t) document.title = t;
     gravar(CHAVE_IDIOMA, idioma);
   }
@@ -121,7 +145,7 @@
     var decide = pg.querySelector('[data-decide]'), fim = pg.querySelector('[data-fim]');
     var comeco = { pt: fala.dataset.pt, en: fala.dataset.en };
     // guarda os dois idiomas na fala, para a troca PT/EN continuar funcionando
-    function dizer(pt, en) { fala.setAttribute('data-pt', pt); fala.setAttribute('data-en', en); fala.textContent = idioma === 'en' ? en : pt; }
+    function dizer(pt, en) { fala.setAttribute('data-pt', pt); fala.setAttribute('data-en', en); fala.textContent = idioma === 'en' ? en : pt; semQuebraHifen(fala); }
     function achados() { return partes.filter(function (b) { return b.dataset.sinal === '1' && b.getAttribute('aria-pressed') === 'true'; }).length; }
     partes.forEach(function (b) {
       b.addEventListener('click', function () {
@@ -154,7 +178,7 @@
     var fala = pg.querySelector('[data-fala] span'), fim = pg.querySelector('[data-fim]');
     var comeco = { pt: fala.dataset.pt, en: fala.dataset.en };
     var motivo = pg.querySelector('[data-fala-motivo] span'), reacao = pg.querySelector('[data-certo-pt]').dataset;
-    function escrever(el, pt, en) { el.setAttribute('data-pt', pt); el.setAttribute('data-en', en); el.textContent = idioma === 'en' ? en : pt; }
+    function escrever(el, pt, en) { el.setAttribute('data-pt', pt); el.setAttribute('data-en', en); el.textContent = idioma === 'en' ? en : pt; semQuebraHifen(el); }
     function dizer(pt, en, motivoPt, motivoEn) { escrever(motivo, motivoPt || '', motivoEn || ''); escrever(fala, pt, en); }
     function mostrar(k, foco) {
       rodadas.forEach(function (r, i) { r.hidden = i !== k; });

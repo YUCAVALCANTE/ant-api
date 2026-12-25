@@ -347,7 +347,7 @@ main { display: block; }
 .rodape .links { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .rodape .links a { display: inline-flex; align-items: center; min-height: 44px; }
 .licenca { font-size: .85rem; }
-.sem-quebra { white-space: nowrap; }
+.sem-quebra, .sq { white-space: nowrap; }
 
 /* ---------- revelar ao rolar e pausa ---------- */
 .com-revela .revela { opacity: 0; transform: translateY(14px); transition: opacity .5s ease-out var(--d, 0ms), transform .5s ease-out var(--d, 0ms); }
@@ -418,7 +418,9 @@ main { display: block; }
   .of-codigo .ln { padding-left: 0; text-indent: 0; }
   .of-codigo .ln::before { width: 1.6em; margin-right: .8em; }
   /* o oval afunila embaixo: a nota final ganha respiro dos dois lados e no pé */
-  .rubrica-caixa { padding: 128px 50px 60px 56px; }
+  .rubrica-caixa { padding: 128px 50px 116px 56px; }
+  /* a nota final fica acima de onde o oval afunila, com recuo dos dois lados */
+  .rubrica-caixa .nota { padding-right: 8px; }
   .ciclo { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 38px 16px 50px; }
   .princ { grid-template-columns: minmax(0, 1fr); padding: 46px 20px 52px; }
   .demo-linha { grid-template-columns: minmax(0, 1fr); }

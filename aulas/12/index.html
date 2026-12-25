@@ -16,8 +16,8 @@
 <meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=9">
-<link rel="stylesheet" href="../../css/aula.css?v=6">
+<link rel="stylesheet" href="../../css/jogo.css?v=10">
+<link rel="stylesheet" href="../../css/aula.css?v=7">
 <script type="application/ld+json">
 [
  {
@@ -115,7 +115,7 @@
       <p class="kicker">Missão 12.1</p>
       <h2 id="c0">Mudar sem quebrar quem já integrou</h2>
       <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-tico.webp" alt="" width="72" height="72"><p class="quem">Tico, aprendiz</p></div>
-      <p class="caso">O Tico preparou a próxima versão de <code>GET /pedidos/{id}</code>: renomeou <code>nome</code> para <code>nome_completo</code>, mudou <code>valor</code> de reais (12.5) para centavos (1250), tornou <code>endereco_entrega</code> obrigatório no POST e acrescentou o status <code>em_quarentena</code>. “É só atualizar a documentação e mandar um e-mail”, ele diz. Há 63 colônias integradas com a versão atual, e três delas usam clientes gerados automaticamente a partir do OpenAPI.</p>
+      <p class="caso">O Tico preparou a próxima versão de <code>GET /pedidos/{id}</code>: renomeou <code>nome</code> para <code>nome_completo</code>, mudou <code>valor</code> de reais (12.5) para centavos (1250), tornou <code>endereco_entrega</code> obrigatório no POST e acrescentou o status <code>em_quarentena</code>. “É só atualizar a documentação e mandar um <span class="sq">e-mail</span>”, ele diz. Há 63 colônias integradas com a versão atual, e três delas usam clientes gerados automaticamente a partir do OpenAPI.</p>
       <h3>A ideia</h3>
       <p>Uma mudança é <strong>incompatível</strong> quando um cliente que funcionava deixa de funcionar sem ter mudado nada: remover ou renomear campo, mudar tipo ou formato, tornar obrigatório um campo de entrada, apertar validação, mudar o significado de um valor, ou mandar um valor novo de enum para quem trata a lista como fechada. Acrescentar campo na resposta ou parâmetro opcional na entrada costuma ser compatível, desde que os clientes ignorem o que não conhecem. Documentação útil é <strong>OpenAPI</strong> com exemplos reais, todos os erros (em problem+json), autenticação, limites de taxa e um <strong>changelog</strong> datado. Para aposentar algo, avise na própria resposta: <strong>Deprecation</strong> (RFC 9745) diz desde quando está obsoleto, <strong>Sunset</strong> (RFC 8594) diz quando vai parar, e um Link aponta o guia de migração.</p>
       <h3>Palavras novas</h3>
@@ -132,9 +132,9 @@
       <p class="kicker">Missão 12.2</p>
       <h2 id="c1">Desligar a versão antiga sem desligar ninguém</h2>
       <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ruth.webp" alt="" width="72" height="72"><p class="quem">Dona Ruth, mentora</p></div>
-      <p class="caso">A versão nova está pronta. O plano do Tico: implantar na sexta às 18h para todo mundo e desligar a antiga em 30 dias, como dizia o e-mail. A Dona Ruth abre o painel: a versão antiga ainda recebe 180 mil chamadas por dia, 71% delas da Colônia Cupim, que não respondeu o e-mail. Na semana passada, uma colônia nova testou com a chave de produção e criou 300 pedidos reais. “Já desliguei uma versão pelo calendário uma vez. Não faço de novo.”</p>
+      <p class="caso">A versão nova está pronta. O plano do Tico: implantar na sexta às 18h para todo mundo e desligar a antiga em 30 dias, como dizia o <span class="sq">e-mail</span>. A Dona Ruth abre o painel: a versão antiga ainda recebe 180 mil chamadas por dia, 71% delas da Colônia Cupim, que não respondeu o <span class="sq">e-mail</span>. Na semana passada, uma colônia nova testou com a chave de produção e criou 300 pedidos reais. “Já desliguei uma versão pelo calendário uma vez. Não faço de novo.”</p>
       <h3>A ideia</h3>
-      <p>Integrar com outras colônias é um processo, não um evento. Antes: <strong>sandbox</strong> com dados falsos e <strong>chaves de teste</strong> separadas das de produção (como as <code>sk_test_</code> e <code>sk_live_</code> do Stripe), e <strong>testes de contrato do consumidor</strong> (por exemplo, com Pact) rodando no CI do provedor, para saber quem quebra antes de publicar. Durante: <strong>rollout gradual</strong> (canário), começando por uma fatia pequena e avançando só se erro e latência do canário ficarem perto da base; se não, volta. Depois: <strong>medir quem ainda usa</strong> a versão antiga por chave de API, avisar cada um diretamente, fazer desligamentos curtos e anunciados (<strong>brownouts</strong>) para encontrar quem ignorou os e-mails, e só desligar quando o uso cair abaixo de um limite combinado.</p>
+      <p>Integrar com outras colônias é um processo, não um evento. Antes: <strong>sandbox</strong> com dados falsos e <strong>chaves de teste</strong> separadas das de produção (como as <code>sk_test_</code> e <code>sk_live_</code> do Stripe), e <strong>testes de contrato do consumidor</strong> (por exemplo, com Pact) rodando no CI do provedor, para saber quem quebra antes de publicar. Durante: <strong>rollout gradual</strong> (canário), começando por uma fatia pequena e avançando só se erro e latência do canário ficarem perto da base; se não, volta. Depois: <strong>medir quem ainda usa</strong> a versão antiga por chave de API, avisar cada um diretamente, fazer desligamentos curtos e anunciados (<strong>brownouts</strong>) para encontrar quem ignorou os <span class="sq">e-mails</span>, e só desligar quando o uso cair abaixo de um limite combinado.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Sandbox</dt><dd>Ambiente isolado com dados falsos e chaves próprias, onde nada afeta produção.</dd></div>
@@ -154,7 +154,7 @@
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Camada de tradução</dt><dd>A função que converte o dado guardado no formato de cada versão, só na saída.</dd></div>
-          <div><dt>Versão padrão</dt><dd>A que vale quando o cliente não pede nenhuma; trocá-la é uma mudança incompatível para todos que não mandam o cabeçalho.</dd></div>
+          <div><dt>Versão padrão</dt><dd>A que vale quando o cliente não pede nenhuma; <span class="sq">trocá-la</span> é uma mudança incompatível para todos que não mandam o cabeçalho.</dd></div>
           <div><dt>410 Gone</dt><dd>O recurso existiu e foi retirado de propósito, sem endereço novo equivalente.</dd></div>
         </dl>
       <p class="regra-aula"><span>Para o diário:</span> Guarde <strong>um</strong> formato, traduza <strong>por versão</strong> na saída, avise <strong>na resposta</strong> e desligue com <strong>410</strong>, nunca trocando o padrão em silêncio.</p>

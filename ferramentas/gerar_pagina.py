@@ -3,6 +3,8 @@ e das 36 missões), JSON-LD de curso e CSP sem script inline. Uso: python3 ferra
 import html, json, sys
 from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ / "ferramentas"))
+from hifen import sem_quebra_hifen  # noqa: E402
 C = json.loads((RAIZ / "conteudo" / "jogo.json").read_text(encoding="utf-8"))
 e = lambda s: html.escape(str(s), quote=False)
 URL = "https://yucavalcante.com/ant-api/"
@@ -44,7 +46,7 @@ pagina = f'''<!doctype html>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <link rel="preload" href="fontes/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fontes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/jogo.css?v=9">
+<link rel="stylesheet" href="css/jogo.css?v=10">
 <link rel="modulepreload" href="js/jogo/app.js">
 <script src="/code-fauna/js/medicao.js" defer></script>
 </head>
@@ -67,6 +69,7 @@ pagina = f'''<!doctype html>
 </body>
 </html>
 '''
+pagina = sem_quebra_hifen(pagina)
 arq = RAIZ / "index.html"
 if "--conferir" in sys.argv:
     if not arq.exists() or arq.read_text(encoding="utf-8") != pagina:

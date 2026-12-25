@@ -16,8 +16,8 @@
 <meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=9">
-<link rel="stylesheet" href="../../css/aula.css?v=6">
+<link rel="stylesheet" href="../../css/jogo.css?v=10">
+<link rel="stylesheet" href="../../css/aula.css?v=7">
 <script type="application/ld+json">
 [
  {
@@ -116,9 +116,9 @@
       <p class="kicker">Missão 3.1</p>
       <h2 id="c0">A peneira na borda</h2>
       <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-tico.webp" alt="" width="72" height="72"><p class="quem">Tico, aprendiz</p></div>
-      <p class="caso">02:14 de domingo. Uma conta criada cinco minutos antes mandou <code>POST /usuarios</code> com <code>&quot;papel&quot;: &quot;admin&quot;</code> no corpo, e virou administradora. Às 02:20, a mesma conta mandou <code>POST /pedidos</code> com <code>&quot;preco_centavos&quot;: 0</code>, e o pedido saiu de graça. Às 02:31, um JSON quebrado gerou um 500 com o stack trace e a consulta SQL inteira no corpo. O Tico jura que &quot;o front-end nem mostra esses campos&quot;.</p>
+      <p class="caso">02:14 de domingo. Uma conta criada cinco minutos antes mandou <code>POST /usuarios</code> com <code>&quot;papel&quot;: &quot;admin&quot;</code> no corpo, e virou administradora. Às 02:20, a mesma conta mandou <code>POST /pedidos</code> com <code>&quot;preco_centavos&quot;: 0</code>, e o pedido saiu de graça. Às 02:31, um JSON quebrado gerou um 500 com o stack trace e a consulta SQL inteira no corpo. O Tico jura que &quot;o <span class="sq">front-end</span> nem mostra esses campos&quot;.</p>
       <h3>A ideia</h3>
-      <p>Tudo que chega pela rede é entrada não confiável, venha do seu front-end ou não. A validação acontece <strong>na borda</strong>, antes de qualquer regra de negócio, com um <strong>esquema</strong> por operação que diz quais campos existem, de que tipo e com quais limites (faixa, tamanho de string, número de itens, profundidade); o que não está na lista <strong>não entra</strong> (allowlist). Isso fecha o <strong>mass assignment</strong>, metade do risco <strong>API3:2023 Broken Object Property Level Authorization</strong> da OWASP (a outra metade é expor propriedades demais na resposta). Quando recusa, a API responde <strong>400</strong> se nem dá para ler o corpo (JSON malformado) e <strong>422</strong> se dá para ler mas as regras não passam, com um corpo <strong>RFC 9457</strong> (<code>application/problem+json</code>) que lista os erros por campo. Nunca stack trace, SQL ou nomes internos.</p>
+      <p>Tudo que chega pela rede é entrada não confiável, venha do seu <span class="sq">front-end</span> ou não. A validação acontece <strong>na borda</strong>, antes de qualquer regra de negócio, com um <strong>esquema</strong> por operação que diz quais campos existem, de que tipo e com quais limites (faixa, tamanho de string, número de itens, profundidade); o que não está na lista <strong>não entra</strong> (allowlist). Isso fecha o <strong>mass assignment</strong>, metade do risco <strong>API3:2023 Broken Object Property Level Authorization</strong> da OWASP (a outra metade é expor propriedades demais na resposta). Quando recusa, a API responde <strong>400</strong> se nem dá para ler o corpo (JSON malformado) e <strong>422</strong> se dá para ler mas as regras não passam, com um corpo <strong>RFC 9457</strong> (<code>application/problem+json</code>) que lista os erros por campo. Nunca stack trace, SQL ou nomes internos.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Mass assignment</dt><dd>Copiar o corpo do pedido direto para o objeto interno, deixando o cliente gravar campos que não deveria.</dd></div>
@@ -144,7 +144,7 @@
           <div><dt>Cabeçalho Link</dt><dd>RFC 8288: links para outras páginas com rel=&quot;next&quot;, &quot;prev&quot;, &quot;last&quot;.</dd></div>
         </dl>
       <p class="regra-aula"><span>Para o diário:</span> Pagine por <strong>cursor opaco</strong> sobre uma <strong>ordenação total</strong>, com <strong>teto de limite</strong> e o link da próxima página pronto; o cliente segue links, nunca monta posições.</p>
-      <p lang="en" class="em-ingles"><span>In English:</span> Pages that don&#x27;t lie. Paginate with an <strong>opaque cursor</strong> over a <strong>total ordering</strong>, with a <strong>limit ceiling</strong> and a ready-made next-page link; the client follows links and never builds positions.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Pages that don&#x27;t lie. Paginate with an <strong>opaque cursor</strong> over a <strong>total ordering</strong>, with a <strong>limit ceiling</strong> and a <span class="sq">ready-made</span> <span class="sq">next-page</span> link; the client follows links and never builds positions.</p>
     </section>
     <section class="pagina capitulo" aria-labelledby="c2">
       <p class="kicker">Missão 3.3</p>

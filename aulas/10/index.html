@@ -16,8 +16,8 @@
 <meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=9">
-<link rel="stylesheet" href="../../css/aula.css?v=6">
+<link rel="stylesheet" href="../../css/jogo.css?v=10">
+<link rel="stylesheet" href="../../css/aula.css?v=7">
 <script type="application/ld+json">
 [
  {
@@ -107,7 +107,7 @@
   <header class="aula-topo com-figura">
     <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../../img/ada.webp" alt="" width="290" height="260"></div>
     <p class="kicker-claro">Aula grátis · Mundo 10 · Alternativas</p>
-    <h1>GraphQL, contratos e trade-offs</h1>
+    <h1>GraphQL, contratos e <span class="sq">trade-offs</span></h1>
     <p class="sub">Escolher o tipo de interface pela necessidade de quem usa. Ao final, você vai saber: comparar REST e GraphQL e defender uma escolha com custos e ganhos.</p>
     <p><a class="btn" href="../../#/mundo/10">Praticar este mundo jogando</a></p>
   </header>
@@ -126,7 +126,7 @@
           <div><dt>Custo de consulta</dt><dd>Estimativa de quantos nós uma consulta vai resolver, calculada antes de executar.</dd></div>
         </dl>
       <p class="regra-aula"><span>Para o diário:</span> GraphQL dá ao cliente o poder de escolher a consulta; o servidor paga com <strong>lote, limites de profundidade e custo, e autorização por campo</strong>.</p>
-      <p lang="en" class="em-ingles"><span>In English:</span> The screen that asked for the whole garden. GraphQL gives the client the power to choose the query; the server pays with <strong>batching, depth and cost limits, and per-field authorisation</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The screen that asked for the whole garden. GraphQL gives the client the power to choose the query; the server pays with <strong>batching, depth and cost limits, and <span class="sq">per-field</span> authorisation</strong>.</p>
     </section>
     <section class="pagina capitulo" aria-labelledby="c1">
       <p class="kicker">Missão 10.2</p>
@@ -134,7 +134,7 @@
       <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-tico.webp" alt="" width="72" height="72"><p class="quem">Tico, aprendiz</p></div>
       <p class="caso">A Colônia Atlas abre quatro frentes no mesmo trimestre: 40 colônias parceiras vão integrar pedidos de folha por conta própria, cada uma com sua linguagem; o app móvel novo tem 14 telas que mudam a cada sprint; estoque e rotas trocam 9.000 chamadas por segundo entre si; e os parceiros querem saber quando um pedido muda de estado sem perguntar a cada 30 segundos. O Tico propõe: “GraphQL para tudo, assim só mantemos uma coisa.”</p>
       <h3>A ideia</h3>
-      <p>Não existe interface melhor em geral, existe a que encaixa em quem consome. <strong>REST</strong> é o mais fácil para parceiros externos: qualquer linguagem e curl servem, há cache HTTP e ferramentas maduras como OpenAPI. <strong>GraphQL</strong>, muitas vezes num <strong>BFF</strong> (backend for frontend) mantido pelo time do app, serve telas variadas que mudam rápido, ao custo de cache e proteção mais trabalhosos. <strong>gRPC</strong> (Protobuf sobre HTTP/2) dá contrato tipado, mensagens compactas, streaming e prazos entre serviços internos, mas não roda direto no navegador e é pior de inspecionar com curl. <strong>Webhooks e eventos</strong> invertem a direção: quem muda avisa. Webhook serve de servidor para servidor; para uma tela aberta no navegador ou no app, a mudança chega por <strong>SSE</strong> (Server-Sent Events, só do servidor para o cliente) ou <strong>WebSocket</strong> (nos dois sentidos), ou por push móvel com o app fechado. Escolha se defende com custos e ganhos: ferramentas, cache, versionamento e a curva da equipe.</p>
+      <p>Não existe interface melhor em geral, existe a que encaixa em quem consome. <strong>REST</strong> é o mais fácil para parceiros externos: qualquer linguagem e curl servem, há cache HTTP e ferramentas maduras como OpenAPI. <strong>GraphQL</strong>, muitas vezes num <strong>BFF</strong> (backend for frontend) mantido pelo time do app, serve telas variadas que mudam rápido, ao custo de cache e proteção mais trabalhosos. <strong>gRPC</strong> (Protobuf sobre HTTP/2) dá contrato tipado, mensagens compactas, streaming e prazos entre serviços internos, mas não roda direto no navegador e é pior de inspecionar com curl. <strong>Webhooks e eventos</strong> invertem a direção: quem muda avisa. Webhook serve de servidor para servidor; para uma tela aberta no navegador ou no app, a mudança chega por <strong>SSE</strong> (<span class="sq">Server-Sent</span> Events, só do servidor para o cliente) ou <strong>WebSocket</strong> (nos dois sentidos), ou por push móvel com o app fechado. Escolha se defende com custos e ganhos: ferramentas, cache, versionamento e a curva da equipe.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>BFF</dt><dd>Backend for frontend: uma camada feita para um cliente específico, como o app, mantida por quem faz o app.</dd></div>

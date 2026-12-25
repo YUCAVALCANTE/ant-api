@@ -14,6 +14,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from hifen import sem_quebra_hifen  # noqa: E402
+
 RAIZ = Path(__file__).resolve().parent.parent
 URL = "https://yucavalcante.com/ant-api/"
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; "
@@ -66,8 +69,8 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=9">
-<link rel="stylesheet" href="{r}css/aula.css?v=6">
+<link rel="stylesheet" href="{r}css/jogo.css?v=10">
+<link rel="stylesheet" href="{r}css/aula.css?v=7">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
 </script>
@@ -181,7 +184,7 @@ def arquivos():
     out = {RAIZ / "aulas/index.html": pagina_indice(C)}
     for m in C["mundos"]:
         out[RAIZ / f'aulas/{m["numero"]:02d}/index.html'] = pagina_mundo(C, m)
-    return out, C
+    return {p: sem_quebra_hifen(t) for p, t in out.items()}, C
 
 
 def main():

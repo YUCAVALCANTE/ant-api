@@ -16,8 +16,8 @@
 <meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=9">
-<link rel="stylesheet" href="../../css/aula.css?v=6">
+<link rel="stylesheet" href="../../css/jogo.css?v=10">
+<link rel="stylesheet" href="../../css/aula.css?v=7">
 <script type="application/ld+json">
 [
  {
@@ -157,7 +157,7 @@
         <dl class="termos">
           <div><dt>Representação</dt><dd>O formato do contrato, montado campo a campo a partir do registro interno.</dd></div>
           <div><dt>Somente leitura</dt><dd>Campo que aparece na resposta, mas que o cliente não pode mudar (readOnly no OpenAPI), como id e credito_centavos.</dd></div>
-          <div><dt>Accept-Patch</dt><dd>Cabeçalho da RFC 5789 que lista os formatos de patch que o recurso aceita.</dd></div>
+          <div><dt><span class="sq">Accept-Patch</span></dt><dd>Cabeçalho da RFC 5789 que lista os formatos de patch que o recurso aceita.</dd></div>
         </dl>
       <p class="regra-aula"><span>Para o diário:</span> Monte a resposta <strong>campo a campo</strong> a partir do registro, com os tipos do contrato, e aplique patch <strong>numa cópia</strong> que só é gravada depois de validada.</p>
       <p lang="en" class="em-ingles"><span>In English:</span> The contract in code. Build the response <strong>field by field</strong> from the record, with the contract&#x27;s types, and apply patches <strong>to a copy</strong> that is only stored once validated.</p>

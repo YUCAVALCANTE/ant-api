@@ -9,8 +9,25 @@ export function h(tag, attrs = {}, ...filhos) {
     else if (k === 'class') el.className = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
-  for (const f of filhos.flat(Infinity)) if (f != null && f !== false) el.append(f instanceof Node ? f : document.createTextNode(String(f)));
+  const codigo = CODIGO.has(tag);
+  for (const f of filhos.flat(Infinity)) if (f != null && f !== false) el.append(...(f instanceof Node ? [f] : codigo ? [String(f)] : semQuebraHifen(String(f))));
+  if (codigo) for (const sq of el.querySelectorAll('span.sq')) sq.replaceWith(sq.textContent);
   return el;
+}
+// Termos com hífen ("trade-offs", "pré-condições") não quebram no hífen: cada palavra com hífen vai num span.sq
+// (white-space: nowrap). O texto não muda; código (pre, code...) fica como está.
+const CODIGO = new Set(['pre', 'code', 'kbd', 'samp', 'textarea', 'option', 'script', 'style', 'title']);
+const HIFEN = /(?<![\p{L}\p{N}_-])[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)+(?![\p{L}\p{N}_-])/gu;
+export function semQuebraHifen(txt) {
+  if (!txt.includes('-')) return [txt];
+  const out = []; let i = 0;
+  for (const m of txt.matchAll(HIFEN)) {
+    if (m.index > i) out.push(txt.slice(i, m.index));
+    const sq = document.createElement('span'); sq.className = 'sq'; sq.textContent = m[0]; out.push(sq);
+    i = m.index + m[0].length;
+  }
+  if (i < txt.length) out.push(txt.slice(i));
+  return out;
 }
 const NS = 'http://www.w3.org/2000/svg';
 export function s(tag, attrs = {}, ...filhos) {

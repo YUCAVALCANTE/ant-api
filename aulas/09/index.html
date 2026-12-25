@@ -16,8 +16,8 @@
 <meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=9">
-<link rel="stylesheet" href="../../css/aula.css?v=6">
+<link rel="stylesheet" href="../../css/jogo.css?v=10">
+<link rel="stylesheet" href="../../css/aula.css?v=7">
 <script type="application/ld+json">
 [
  {
@@ -114,9 +114,9 @@
       <p class="kicker">Missão 9.1</p>
       <h2 id="c0">A assinatura que não confere</h2>
       <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-tico.webp" alt="" width="72" height="72"><p class="quem">Tico, aprendiz</p></div>
-      <p class="caso">A colônia Ribeira manda webhooks <code>pagamento.confirmado</code> para <code>POST /webhooks/ribeira</code>, com o cabeçalho <code>Ribeira-Assinatura: t=1797850800,v1=5f2c…</code>: um HMAC-SHA256 de <code>t.corpo</code> com o segredo que só a Atlas e a Ribeira conhecem. Desde segunda, 18% dos webhooks levam 401. O Tico escreveu o receptor e jura que a conta está certa. E a auditoria achou outra coisa: um evento de três dias atrás foi reenviado por alguém de fora e creditou 40 sementes de novo.</p>
+      <p class="caso">A colônia Ribeira manda webhooks <code>pagamento.confirmado</code> para <code>POST /webhooks/ribeira</code>, com o cabeçalho <code>Ribeira-Assinatura: t=1797850800,v1=5f2c…</code>: um <span class="sq">HMAC-SHA256</span> de <code>t.corpo</code> com o segredo que só a Atlas e a Ribeira conhecem. Desde segunda, 18% dos webhooks levam 401. O Tico escreveu o receptor e jura que a conta está certa. E a auditoria achou outra coisa: um evento de três dias atrás foi reenviado por alguém de fora e creditou 40 sementes de novo.</p>
       <h3>A ideia</h3>
-      <p>Webhook assinado (estilo Stripe e GitHub): o emissor calcula <strong>HMAC-SHA256</strong> com um segredo compartilhado sobre os <strong>bytes crus</strong> do corpo, e o receptor refaz a conta sobre os mesmos bytes, <strong>antes</strong> de interpretar o JSON. Re-serializar o JSON muda espaços, ordem e escapes, e a assinatura deixa de bater. Incluir um <strong>timestamp</strong> na conta assinada e recusar o que estiver fora da tolerância (5 minutos é o padrão da Stripe) barra a <strong>repetição</strong> de um pedido capturado. A comparação tem que ser em <strong>tempo constante</strong> (<code>hmac.compare_digest</code>), para não revelar quantos caracteres acertou. Cada parceiro tem o <strong>seu</strong> segredo, e a troca de segredo aceita o antigo e o novo por um período.</p>
+      <p>Webhook assinado (estilo Stripe e GitHub): o emissor calcula <strong><span class="sq">HMAC-SHA256</span></strong> com um segredo compartilhado sobre os <strong>bytes crus</strong> do corpo, e o receptor refaz a conta sobre os mesmos bytes, <strong>antes</strong> de interpretar o JSON. <span class="sq">Re-serializar</span> o JSON muda espaços, ordem e escapes, e a assinatura deixa de bater. Incluir um <strong>timestamp</strong> na conta assinada e recusar o que estiver fora da tolerância (5 minutos é o padrão da Stripe) barra a <strong>repetição</strong> de um pedido capturado. A comparação tem que ser em <strong>tempo constante</strong> (<code>hmac.compare_digest</code>), para não revelar quantos caracteres acertou. Cada parceiro tem o <strong>seu</strong> segredo, e a troca de segredo aceita o antigo e o novo por um período.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>HMAC</dt><dd>Código de autenticação feito com um segredo compartilhado: prova quem enviou e que o corpo não mudou.</dd></div>

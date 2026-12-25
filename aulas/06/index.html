@@ -16,8 +16,8 @@
 <meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=9">
-<link rel="stylesheet" href="../../css/aula.css?v=6">
+<link rel="stylesheet" href="../../css/jogo.css?v=10">
+<link rel="stylesheet" href="../../css/aula.css?v=7">
 <script type="application/ld+json">
 [
  {
@@ -116,7 +116,7 @@
       <p class="kicker">Missão 6.1</p>
       <h2 id="c0">O handler que sabia demais</h2>
       <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-tico.webp" alt="" width="72" height="72"><p class="quem">Tico, aprendiz</p></div>
-      <p class="caso">O handler de POST /pedidos tem 340 linhas: lê o JSON, confere o estoque, calcula o desconto de parceiro, grava no jardim de fungo, manda e-mail e devolve o objeto do banco inteiro. Agora a fila de reposição precisa criar pedidos sem passar por HTTP, e o Tico copiou 200 dessas linhas para o worker. Na semana passada, GET /pedidos/4512 devolveu custo_interno e o hash de senha da operária responsável, que veio junto pelo relacionamento.</p>
+      <p class="caso">O handler de POST /pedidos tem 340 linhas: lê o JSON, confere o estoque, calcula o desconto de parceiro, grava no jardim de fungo, manda <span class="sq">e-mail</span> e devolve o objeto do banco inteiro. Agora a fila de reposição precisa criar pedidos sem passar por HTTP, e o Tico copiou 200 dessas linhas para o worker. Na semana passada, GET /pedidos/4512 devolveu custo_interno e o hash de senha da operária responsável, que veio junto pelo relacionamento.</p>
       <h3>A ideia</h3>
       <p>Separe três papéis. O <strong>handler</strong> (controller) traduz HTTP: valida o <strong>formato</strong> na borda (tipos, campos obrigatórios), chama o caso de uso e converte o resultado em resposta. O <strong>serviço de domínio</strong> (caso de uso) guarda a <strong>regra de negócio</strong> e não sabe o que é HTTP, então funciona igual chamado por uma rota, um worker ou um script. O <strong>repositório</strong> esconde como os dados são guardados. Erros de domínio (EstoqueInsuficiente, PedidoJaFaturado) viram status HTTP num <strong>único mapa</strong> na borda, em problem details (RFC 9457). E a resposta tem formato próprio (um DTO), nunca a entidade do banco serializada: campo novo na tabela não pode virar campo novo na API sem ninguém decidir (OWASP API3:2023).</p>
       <h3>Palavras novas</h3>
@@ -138,7 +138,7 @@
       <p>Com <strong>injeção de dependência</strong>, o caso de uso recebe pelo construtor o que usa (relógio, repositório, porta de pagamento) em vez de criar ou importar direto. Nos testes entram <strong>dublês</strong>: relógio fixo, repositório em memória, gateway falso que responde aprovado, recusado ou timeout. O serviço externo fica atrás de um <strong>adaptador</strong> que implementa uma porta definida pelo domínio (Pagamentos.cobrar) e traduz os códigos do provedor para erros do domínio. A <strong>transação</strong> abre e fecha no caso de uso, que sabe quais escritas andam juntas; chamadas lentas a terceiros ficam <strong>fora</strong> dela. Cada camada tem seu teste: regra com dublês, adaptador contra um servidor HTTP falso, e poucos testes de ponta a ponta pela rota.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
-          <div><dt>Injeção de dependência</dt><dd>Passar as dependências para o objeto em vez de ele criá-las.</dd></div>
+          <div><dt>Injeção de dependência</dt><dd>Passar as dependências para o objeto em vez de ele <span class="sq">criá-las</span>.</dd></div>
           <div><dt>Dublê de teste</dt><dd>Substituto controlável de uma dependência: relógio fixo, repositório em memória, gateway falso.</dd></div>
           <div><dt>Porta e adaptador</dt><dd>A porta é a interface que o domínio precisa; o adaptador a implementa falando com o serviço real.</dd></div>
           <div><dt>Unidade de trabalho</dt><dd>O escopo de uma transação, aberto e fechado pelo caso de uso.</dd></div>
@@ -152,7 +152,7 @@
       <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ada.webp" alt="" width="72" height="72"><p class="quem">Ada, guia da colônia</p></div>
       <p class="caso">Quarta, 14h. A confirmação de pedido ainda é um handler de 60 linhas que usa Date.now(), lança Error(&quot;EstoqueInsuficiente&quot;) (que vira 500) e devolve o pedido inteiro com custo_interno e o hash da operária. A fila de reposição precisa confirmar pedidos também, e o Tico já abriu o editor para copiar o handler. A Ada fecha o notebook do Tico com cuidado: &quot;Desta vez a regra sai do handler antes de alguém copiar. E o teste vai rodar num relógio parado em março, para ninguém depender da hora de verdade.&quot;</p>
       <h3>A ideia</h3>
-      <p>A <strong>regra de negócio</strong> vira uma função que recebe dados e a hora e devolve o novo estado ou lança um <strong>erro de domínio</strong> (um código, como EstoqueInsuficiente, sem status HTTP). Ela não lê relógio global, não toca no banco e não monta resposta, então dá para testá-la com qualquer relógio e qualquer repositório. Cada <strong>borda</strong> traduz: o handler HTTP tem <strong>um único mapa</strong> de erro para status em problem details (RFC 9457) e devolve um <strong>DTO</strong>; a borda da fila traduz os mesmos erros de outro jeito (erro de domínio não melhora repetindo, então é descartado; falha de infraestrutura pede nova entrega). Erro que não é de domínio vira 500 genérico, com o detalhe só no log. Nesta oficina, o relógio do teste está parado em 12/03/2026: quem usar Date.now() reprova.</p>
+      <p>A <strong>regra de negócio</strong> vira uma função que recebe dados e a hora e devolve o novo estado ou lança um <strong>erro de domínio</strong> (um código, como EstoqueInsuficiente, sem status HTTP). Ela não lê relógio global, não toca no banco e não monta resposta, então dá para <span class="sq">testá-la</span> com qualquer relógio e qualquer repositório. Cada <strong>borda</strong> traduz: o handler HTTP tem <strong>um único mapa</strong> de erro para status em problem details (RFC 9457) e devolve um <strong>DTO</strong>; a borda da fila traduz os mesmos erros de outro jeito (erro de domínio não melhora repetindo, então é descartado; falha de infraestrutura pede nova entrega). Erro que não é de domínio vira 500 genérico, com o detalhe só no log. Nesta oficina, o relógio do teste está parado em 12/03/2026: quem usar Date.now() reprova.</p>
       <h3>Palavras novas</h3>
         <dl class="termos">
           <div><dt>Erro de domínio</dt><dd>Um erro com nome de negócio (EstoqueInsuficiente) que a regra lança sem saber de HTTP.</dd></div>

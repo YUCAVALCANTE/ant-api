@@ -16,6 +16,8 @@ import html, json, re, sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ / "ferramentas"))
+from hifen import sem_quebra_hifen  # noqa: E402  (termos com hífen não quebram no hífen)
 S = json.loads((RAIZ / "conteudo" / "site.json").read_text(encoding="utf-8"))
 J = json.loads((RAIZ / "conteudo" / "jogo.json").read_text(encoding="utf-8"))
 ICONES = dict(re.findall(r"^  ([a-z-]+): '([^']+)'", (RAIZ / "js" / "jogo" / "icones.js").read_text(encoding="utf-8"), re.M))
@@ -61,7 +63,8 @@ nome_ato = lambda k: S["atos"][k - 1]["nome"]
 
 def nome_mundo(m):
     s = SITE_M[m["numero"]]
-    return T(L(s["nome_pt"], m["nome"])) if "nome_pt" in s else f'<span lang="en">{e(m["nome"])}</span>'
+    en = m["nome"]["en"] if isinstance(m["nome"], dict) else m["nome"]
+    return T(L(s["nome_pt"], en)) if "nome_pt" in s else f'<span lang="en">{e(en)}</span>'
 
 
 # ---------- topo ----------
@@ -449,6 +452,7 @@ pagina = f'''<!doctype html>
 </body>
 </html>
 '''
+pagina = sem_quebra_hifen(pagina)
 
 arq = RAIZ / "ementa" / "index.html"
 arq.parent.mkdir(exist_ok=True)

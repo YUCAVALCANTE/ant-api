@@ -6,7 +6,7 @@
  "slogan": "Build APIs. Understand the back end.",
  "num": 8,
  "linha": "Core Learning Games",
- "versao_css": 6,
+ "versao_css": 7,
  "esquema": "light",
  "cores": {
   "fundo": "#4b3221"
@@ -642,7 +642,7 @@
  ],
  "nivel": "Iniciante",
  "slogan_par": {
-  "pt": "Construa APIs. Entenda o back-end.",
+  "pt": "Construa APIs. Entenda o back‑end.",
   "en": "Build APIs. Understand the back end."
  },
  "pergunta": {

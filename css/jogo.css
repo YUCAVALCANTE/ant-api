@@ -263,7 +263,8 @@ main:focus { outline: none; box-shadow: none; }
 .placa { position: relative; padding: 42px 34px 54px 96px; margin-top: -16px; }
 .placa.ato-1 { background: var(--grao), var(--ocre); }
 .placa.ato-2 { background: var(--leve), var(--creme); }
-.placa.ato-3 { background: var(--grao), var(--terra); color: var(--clara); }
+.placa.ato-3 { background: var(--grao), #9c4426; color: var(--clara); } /* terra mais escura no diário: o creme fica perto de 6:1, não no limite de 4,5:1 */
+.placa.ato-3 h2 small, .placa.ato-4 h2 small { opacity: 1; }
 .placa.ato-4 { background: var(--grao), var(--humus); color: var(--creme); }
 .placa-icone { position: absolute; left: 22px; top: 40px; width: 58px; height: 46px; display: grid; place-items: center; color: var(--ouro-claro); background: url(../img/camara-aberta.webp) 0 0 / 100% 100% no-repeat; }
 .placa-icone .ico { width: 22px; height: 22px; }
@@ -550,7 +551,8 @@ body.em-foco .topo { display: none; }
 .tab-papel td { color: var(--clara); }
 .tab-papel td.num { font-family: var(--mono); }
 .tab-papel td.vazio { color: var(--texto-esc-s); }
-.troca { padding: 40px 52px 36px; }
+/* o rótulo e a primeira linha descem e recuam para dentro do vão, longe da curva do topo do oval */
+.troca { padding: 58px 64px 40px 72px; }
 .troca pre { margin: 0; white-space: pre-wrap; overflow-wrap: break-word; font: 400 .92rem/1.6 var(--mono); color: var(--clara); }
 .tr-l { display: block; padding-left: 2ch; text-indent: -2ch; }
 .tr-v { display: inline-block; max-width: 100%; text-indent: 0; vertical-align: top; }
@@ -987,7 +989,7 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .cert-l1 .cert-nome { font-size: 1.5rem; }
   .troca pre { font-size: .72rem; line-height: 1.36; }
   .troca .nota-tit { font-size: .68rem; margin-bottom: 2px; }
-  .troca { padding: 30px 22px 22px 34px !important; margin-bottom: 4px; }
+  .troca { padding: 42px 36px 30px 44px !important; margin-bottom: 4px; }
   .item-cl, .num-linha, .troca, .recibos, .nota-papel, .ficha-cat, .fluxo, .tab-rolagem, .bc-teste, .of-teste, .parecer li, .of-solucao { padding: 32px 26px 28px 32px; background-image: url(../img/camara-cel-b.webp); }
   .bc-troca { grid-template-columns: 1fr; }
   .bc-ops { flex-direction: row; flex-wrap: wrap; }
@@ -997,18 +999,19 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .bc-status, .of-status { font-size: .86rem; }
   /* oito linhas de código e a barra de rolagem: o "Rodar os testes" cabe acima do piso */
   /* a altura do editor acompanha a tela: o "Rodar os testes" fica sempre acima da doca (que tem a fileira de certeza) */
-  .of-editor { font-size: .78rem; line-height: 1.5; padding: 10px 12px; height: clamp(118px, calc(100dvh - 512px), 14.8em); min-height: 118px; }
+  /* com o aviso "Escreva a função e aperte Rodar os testes" inteiro acima da doca ao abrir */
+  .of-editor { font-size: .78rem; line-height: 1.5; padding: 10px 12px; height: clamp(104px, calc(100dvh - 540px), 14.8em); min-height: 104px; }
   .of-vidro { margin-bottom: 10px; }
   .oficina-ex > .of-dica { grid-column: 1 / -1; order: 1; margin: 0 0 12px; }
   /* "Rodar os testes" e "Voltar ao código inicial" lado a lado, logo abaixo do código: nenhum dos dois fica sob a doca */
   .oficina-ex .bc-acoes { gap: 8px; }
-  .oficina-ex .of-rodar, .oficina-ex .of-recomecar { flex: 1 1 0; min-width: 0; min-height: 50px; padding: 0 10px; white-space: normal; line-height: 1.15; text-align: center; }
+  .oficina-ex .of-rodar, .oficina-ex .of-recomecar { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 10px; white-space: normal; line-height: 1.15; text-align: center; }
   .oficina-ex .of-recomecar { font-size: .84rem; }
   .oficina-ex .bc-acoes > .of-status { flex: 1 1 100%; }
   .oficina-ex > .lista-testes, .oficina-ex > .of-testes, .oficina-ex > .of-solucao { order: 2; }
   .certificado { padding: 28px 18px; }
   .cert-validacao { flex-direction: column; text-align: center; }
-  .pagina-cert > .cert-emitir { grid-template-columns: minmax(0, 1fr); padding: 80px 46px 80px; background: url(../img/camara-caso-cel.webp) 0 0 / 100% 100% no-repeat, var(--leve), var(--creme); }
+  .pagina-cert > .cert-emitir { grid-template-columns: minmax(0, 1fr); padding: 80px 62px 104px 50px; background: url(../img/camara-caso-cel.webp) 0 0 / 100% 100% no-repeat, var(--leve), var(--creme); }
   .cert-emitir > .cert-campo, .cert-emitir > .acoes { grid-column: 1; }
   .cert-emitir > .acoes { margin-top: 12px; }
   dialog { padding: 18px 18px; }
@@ -1027,7 +1030,12 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .selos { margin: 0 8px; padding-left: 14px; padding-right: 14px; }
   /* a fileira de certeza cabe com folga na doca estreita (a última pílula não encosta na borda) */
   .piso-dentro { padding-right: 14px; }
-  .pagina-cert > .cert-emitir { padding-left: 38px; padding-right: 38px; }
+  .pagina-cert > .cert-emitir { padding-left: 40px; padding-right: 48px; }
+  /* certificado estreito: selos em três colunas (3+3+2), com os nomes inteiros e longe da moldura; o botão numa linha */
+  .cert-selos { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 0; }
+  .cert-selos > .selo { flex: 0 0 33.33%; min-width: 0; padding: 0 4px; }
+  .cert-selos > .selo small { font-size: .74rem; }
+  .pagina-cert .acoes .btn { padding: 0 18px; font-size: .92rem; white-space: nowrap; }
   .piso-dentro > .certeza { gap: 4px; }
   .piso-dentro > .certeza legend { font-size: .76rem; }
   .piso-dentro > .certeza .cz { padding: 0 6px; font-size: .78rem; }
@@ -1042,7 +1050,7 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .tag-mais { display: none; }
   .foco-corpo > h1 { font-size: 1.06rem; margin-bottom: 18px; }
   .foco-corpo > .kicker { margin-top: 14px; font-size: .66rem; }
-  .troca { padding: 24px 16px 16px 26px !important; }
+  .troca { padding: 36px 36px 26px 34px !important; }
   .troca pre { font-size: .68rem; }
   .troca .tr-longo { display: block; padding-left: 2ch; }
   .ficha { min-height: 56px; padding: 9px 14px 9px 12px; }

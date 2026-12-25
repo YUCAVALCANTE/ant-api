@@ -200,6 +200,9 @@ main { display: block; }
 
 /* ---------- ciclo: bocas de câmara numa faixa de húmus ---------- */
 .ciclo { list-style: none; margin: 0 0 26px; padding: 40px 28px 52px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px 14px; background: var(--grao), var(--humus); color: var(--creme); -webkit-mask: var(--esfarela); mask: var(--esfarela); }
+/* os passos encostam no título: o dente de baixo da placa creme cai direto no húmus, sem faixa vazia nem mancha solta */
+#missao .cabeca { z-index: 1; margin-bottom: -38px; }
+#missao .ciclo { padding-top: 56px; -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 37px) no-repeat, url(../img/borda-baixo.webp) bottom / 1200px 38px repeat-x; mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 37px) no-repeat, url(../img/borda-baixo.webp) bottom / 1200px 38px repeat-x; }
 .ciclo li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
 .c-boca { width: 78px; height: 54px; flex: none; display: grid; place-items: center; background: url(../img/camara-aberta.webp) 0 0 / 100% 100% no-repeat; }
 .c-boca b { font: 800 1.2rem var(--titulo); color: var(--ouro-claro); margin-top: 4px; }
@@ -376,7 +379,9 @@ main { display: block; }
   .camara:nth-child(even) .cm-tx { align-items: flex-end; }
   .cm-tx { align-items: flex-start; }
   .cm-boca, .estrato.ato-4 .cm-boca { width: 124px; height: 86px; }
-  .placa { position: relative; top: auto; margin-top: 14px; }
+  .placa { position: relative; top: auto; margin-top: 14px; margin-bottom: 40px; }
+  /* no celular o painel do mundo fica dentro do estrato do ato, que já tem a placa "Ato N · nome": o rótulo repetido sai da vista (continua para leitores de tela) */
+  .m-ato { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .pg-corpo { grid-template-columns: minmax(0, 1fr); }
   .pg-lado { position: relative; top: auto; order: -1; min-height: 0; flex-direction: row; align-items: flex-end; gap: 6px; padding: 30px 30px 24px; background-image: url(../img/camara-caso.webp); }
   .pg-lado .pg-balao { flex: 1; margin: 0 0 18px; order: 2; }
@@ -411,7 +416,8 @@ main { display: block; }
   .of-rola-dica { display: block; margin: 0 0 12px; text-align: right; font: 600 .74rem var(--mono); color: var(--ouro-claro); }
   .of-codigo .ln { padding-left: 0; text-indent: 0; }
   .of-codigo .ln::before { width: 1.6em; margin-right: .8em; }
-  .rubrica-caixa { padding: 128px 46px 60px; }
+  /* o oval afunila embaixo: a nota final ganha respiro dos dois lados e no pé */
+  .rubrica-caixa { padding: 128px 50px 118px 56px; }
   .ciclo { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 38px 16px 50px; }
   .princ { grid-template-columns: minmax(0, 1fr); padding: 46px 20px 52px; }
   .demo-linha { grid-template-columns: minmax(0, 1fr); }
@@ -444,7 +450,8 @@ main { display: block; }
   .lang button { min-width: 36px; }
   .ajustes { gap: 6px; }
   .ciclo { grid-template-columns: minmax(0, 1fr); }
-  .camara-escura, .placa, .of-editor, .pg-folha, .rubrica-caixa { padding-left: 24px; padding-right: 24px; }
+  .camara-escura, .placa, .of-editor, .pg-folha { padding-left: 24px; padding-right: 24px; }
+  .rubrica-caixa { padding-left: 40px; padding-right: 34px; }
   .pg-ops { padding-left: 0; }
   .pg-ops::before, .pg-op::before { display: none; }
   .pg-escolha > .btn { margin-left: 0; }

@@ -34,6 +34,15 @@ def plano(s):
     return re.sub(r"`([^`]+)`", r"\1", re.sub(r"\*\*([^*]+)\*\*", r"\1", str(s)))
 
 
+ICONE_ATO = ("olho", "pote", "estetoscopio", "pacote")  # os ícones dos selos de ato em js/jogo/conquistas.js
+ICONES = dict(re.findall(r"^  ([a-z-]+): '([^']+)'", (RAIZ / "js" / "jogo" / "icones.js").read_text(encoding="utf-8"), re.M))
+
+
+def icone(nome):
+    return (f'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{ICONES[nome]}" '
+            'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
 QUEM = {"ada": ("Ada, guia da colônia", 290, 260), "tico": ("Tico, aprendiz", 190, 110), "ruth": ("Dona Ruth, mentora", 205, 100)}
 
 
@@ -57,8 +66,8 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=7">
-<link rel="stylesheet" href="{r}css/aula.css?v=5">
+<link rel="stylesheet" href="{r}css/jogo.css?v=8">
+<link rel="stylesheet" href="{r}css/aula.css?v=6">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
 </script>
@@ -76,9 +85,13 @@ def cabeca(titulo, descricao, url, nivel, ld):
 '''
 
 
-RODAPE = '''<footer class="rodape">
-  <p>Ant.api faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. A Colônia Atlas e seus casos são fictícios, feitos para ensinar.</p>
-  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+def rodape(r, indice=False):
+    """O mesmo rodapé do jogo e da ementa: texto, links e licença. r = caminho até a raiz do jogo."""
+    atual = ' aria-current="page"' if indice else ''
+    return f'''<footer class="rodape">
+  <p>Ant.api faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, sem cadastro, e roda no navegador.</p>
+  <p class="links"><a href="{r}">Jogar</a> <a href="{r}ementa/">Ementa</a> <a href="{r}aulas/"{atual}>Aulas para ler</a> <a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a> <a href="https://github.com/YUCAVALCANTE/ant-api">Código no GitHub</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/ant-api.md">Documento de design (GDD)</a></p>
+  <p class="licenca">Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.</p>
 </footer>
 </body>
 </html>
@@ -134,7 +147,7 @@ def pagina_mundo(C, m):
 {chr(10).join(blocos)}
   <nav class="vizinhos" aria-label="Outros mundos">{ant} {prox}</nav>
 </main>
-''' + RODAPE
+''' + rodape('../../')
 
 
 def pagina_indice(C):
@@ -147,9 +160,8 @@ def pagina_indice(C):
     for a, ato in enumerate(C["atos"], 1):
         itens = "\n".join(f'        <li><a href="{m["numero"]:02d}/"><span class="num">{m["numero"]}</span> <span><strong>{e(m["nome"]["pt"])}: {e(m["tema"]["pt"])}</strong><br>{e(m["sabe"]["pt"])}</span></a></li>'
                           for m in C["mundos"] if m["ato"] == a)
-        bicho = ("tico", "ruth", "tico", "ruth")[(a - 1) % 4]
-        _, bw, bh = QUEM[bicho]
-        atos.append(f'    <section class="pagina capitulo" aria-labelledby="a{a}">\n      <img class="ato-bicho ato-{bicho}" src="../img/{bicho}.webp" alt="" width="{bw}" height="{bh}">\n      <h2 id="a{a}">Ato {a} · {e(ato["nome"]["pt"])}</h2>\n      <ol class="indice">\n{itens}\n      </ol>\n    </section>')
+        # o selo de argila do ato, o mesmo que o jogo dá ao fechar o ato (olho, pote, estetoscópio, pacote)
+        atos.append(f'    <section class="pagina capitulo" aria-labelledby="a{a}">\n      <span class="selo ganho ato-selo" aria-hidden="true"><img src="../img/selo-aceso.webp" alt="" width="80" height="80">{icone(ICONE_ATO[a - 1])}</span>\n      <h2 id="a{a}">Ato {a} · {e(ato["nome"]["pt"])}</h2>\n      <ol class="indice">\n{itens}\n      </ol>\n    </section>')
     return cabeca(titulo, desc, url, 1, ld) + f'''<main id="aula" class="aula-in">
   <nav class="trilha" aria-label="Você está em"><a href="../">Ant.api</a> › Aulas</nav>
   <header class="aula-topo com-figura">
@@ -161,7 +173,7 @@ def pagina_indice(C):
   </header>
 {chr(10).join(atos)}
 </main>
-''' + RODAPE
+''' + rodape('../', True)
 
 
 def arquivos():

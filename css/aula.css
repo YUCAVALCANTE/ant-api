@@ -45,15 +45,18 @@
 .caso-quem { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; }
 .caso-quem p { margin: 0; font: 700 .82rem var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--vinho); }
 .retrato-aula { width: 54px; height: 54px; flex: none; }
-.capitulo:has(.ato-bicho) { position: relative; }
-.ato-bicho { position: absolute; right: 30px; top: 22px; width: 120px; height: auto; filter: drop-shadow(0 4px 2px rgba(26, 17, 11, .35)); }
-.ato-ruth { width: 128px; }
+/* cada ato leva o selo de argila que o jogo dá ao fechá-lo (o mesmo ícone do ato no certificado) */
+.capitulo:has(.ato-selo) { position: relative; }
+.ato-selo { position: absolute; right: 30px; top: 22px; width: 72px; height: 72px; filter: drop-shadow(0 4px 2px rgba(26, 17, 11, .35)); }
+.ato-selo .ico { width: 26px; height: 26px; }
 @media (max-width: 760px) {
   .aula-in { padding: 12px 12px 0; } .aula-topo, .capitulo { padding: 38px 18px 48px; }
   .aula-topo.com-figura { padding: 150px 18px 48px; }
   .aula-figura { left: 18px; right: auto; top: 24px; width: 160px; height: 130px; transform: none; }
   .aula-camara { width: 160px; } .aula-ada { width: 112px; left: 26px; bottom: 18px; }
-  .ato-bicho { position: static; display: block; width: 96px; margin: 0 0 6px; }
+  .ato-selo { top: 26px; right: 16px; width: 56px; height: 56px; }
+  .ato-selo .ico { width: 22px; height: 22px; }
+  .capitulo:has(.ato-selo) > h2 { padding-right: 64px; }
   .vizinhos { padding: 28px 16px 36px; }
   .vizinhos .btn { padding: 0 16px; font-size: .95rem; }
   .vizinhos .proxima { min-width: 0; flex: 1; max-width: 220px; padding: 0 20px; font-size: 1.05rem; }

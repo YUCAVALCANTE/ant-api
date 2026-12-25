@@ -84,6 +84,8 @@
       var r = el.getBoundingClientRect();
       return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height * .55, w: r.width, h: r.height };
     });
+    var pl = null;
+    if (placa && palco.contains(placa)) { var pr = placa.getBoundingClientRect(); pl = { top: pr.top - base.top, bottom: pr.bottom - base.top }; }
     for (var i = 0; i + 1 < bocas.length; i++) {
       var a = bocas[i], b = bocas[i + 1], d;
       if (!a.w || !b.w) continue;
@@ -92,8 +94,12 @@
         var sg = b.x > a.x ? 1 : -1, x1 = a.x + sg * a.w * .42, x2 = b.x - sg * b.w * .42, vao = Math.abs(x2 - x1), fundo = Math.min(26, vao * .2);
         d = 'M' + x1 + ',' + a.y + ' C' + (x1 + sg * vao * .3) + ',' + (a.y + fundo) + ' ' + (x2 - sg * vao * .3) + ',' + (b.y + fundo) + ' ' + x2 + ',' + b.y;
       } else {
-        var y1 = a.y + a.h * .36, y2 = b.y - b.h * .5, dy = (y2 - y1) / 2;
-        d = 'M' + a.x + ',' + y1 + ' C' + a.x + ',' + (y1 + dy) + ' ' + b.x + ',' + (y2 - dy) + ' ' + b.x + ',' + y2;
+        var y1 = a.y + a.h * .36, y2 = b.y - b.h * .5;
+        // no celular o painel do mundo aberto fica entre as duas câmaras: o túnel desce reto por trás dele
+        // e sai embaixo do mesmo lado em que entrou, e só então faz a curva até a câmara seguinte
+        if (pl && pl.top > y1 && pl.bottom < y2) { d = 'M' + a.x + ',' + y1 + ' L' + a.x + ',' + pl.bottom; y1 = pl.bottom; } else d = 'M' + a.x + ',' + y1;
+        var dy = (y2 - y1) / 2;
+        d += ' C' + a.x + ',' + (y1 + dy) + ' ' + b.x + ',' + (y2 - dy) + ' ' + b.x + ',' + y2;
       }
       ['tunel-parede', 'tunel-vao', 'tunel-chao'].forEach(function (c) {
         var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', c); svg.appendChild(p);

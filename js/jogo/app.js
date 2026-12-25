@@ -75,7 +75,9 @@ function montarTopo() {
 
 const rodape = () => h('footer', { class: 'rodape' },
   h('p', {}, t('rodape')),
-  h('p', { class: 'links' }, h('a', { href: 'ementa/' }, t('ementa')), h('a', { href: '/code-fauna/privacidade/' }, t('privacidade')), h('a', { href: '/code-fauna/termos/' }, t('termosUso')), h('a', { href: 'https://github.com/YUCAVALCANTE/ant-api' }, t('codigo'))));
+  h('p', { class: 'links' }, h('a', { href: '#/', 'aria-current': 'page' }, t('jogoLink')), h('a', { href: 'ementa/' }, t('ementa')), h('a', { href: 'aulas/' }, t('aulasLink')), h('a', { href: '/code-fauna/' }, t('todosJogos')),
+    h('a', { href: '/code-fauna/privacidade/' }, t('privacidade')), h('a', { href: '/code-fauna/termos/' }, t('termosUso')), h('a', { href: 'https://github.com/YUCAVALCANTE/ant-api' }, t('codigo')), h('a', { href: 'https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/ant-api.md' }, t('gdd'))),
+  h('p', { class: 'licenca' }, t('licenca')));
 
 // ---------- início: o formigueiro vivo, a placa de entrada, o placar, os atalhos e o mapa das câmaras ----------
 function telaInicio() {
@@ -92,7 +94,7 @@ function telaInicio() {
   const entrada = h('section', { class: 'entrada placa-areia', 'aria-labelledby': 'titulo' },
     h('p', { class: 'kicker' }, L('Back-end e APIs, do pedido à entrega', 'Back-end and APIs, from request to delivery')),
     h('h1', { id: 'titulo', tabindex: '-1' }, 'Ant', h('span', {}, '.api')),
-    h('p', { class: 'slogan' }, L('Construa APIs. Entenda o back-end.', 'Build APIs. Understand the back end.')),
+    h('p', { class: 'slogan' }, L('Construa APIs. Entenda o back‑end.', 'Build APIs. Understand the back end.')),
     h('p', { class: 'lead' }, t('lead')),
     proxDef && !novo ? h('p', { class: 'proxima-missao' }, h('span', {}, t('proximaMissao')), ' ', tx(proxDef.titulo)) : null,
     proxDef ? h('a', { class: 'btn ouro grande', href: `#/missao/${prox}` }, novo ? t('comecar') : t('continuar'))
@@ -157,8 +159,8 @@ function mapaFormigueiro() {
         h('h3', { id: `ato-${ai + 1}`, class: 'placa-ato' }, h('span', {}, t('ato', { n: ai + 1 })), ' ', tx(a.nome)),
         h('ul', { class: 'camaras' }, C.mundos.filter(m => m.ato === ai + 1).map(m => camara(m)),
           ai === C.atos.length - 1 && C.projeto ? h('li', { class: `camara final${tudo ? '' : ' travada'}${projetoFeito ? ' completa' : ''}` },
-            tudo ? h('a', { href: '#/projeto' }, conteudoCamara(13, L('Projeto', 'Project'), tx(C.projeto.titulo), projetoFeito ? 'cheia' : 'aberta', 'balanca', null, L('Projeto final', 'Final project')))
-              : h('span', { class: 'camara-in', 'aria-disabled': 'true' }, conteudoCamara(13, L('Projeto', 'Project'), tx(C.projeto.titulo), 'fechada', 'balanca', null, L('Abre quando todas as missões estiverem concluídas', 'Opens when every mission is complete')))) : null)))));
+            tudo ? h('a', { href: '#/projeto' }, conteudoCamara(13, L('Projeto final', 'Final project'), tx(C.projeto.titulo), projetoFeito ? 'cheia' : 'aberta', 'balanca', null, null))
+              : h('span', { class: 'camara-in', 'aria-disabled': 'true' }, conteudoCamara(13, L('Projeto final', 'Final project'), tx(C.projeto.titulo), 'fechada', 'balanca', null, L('Abre quando todas as missões estiverem concluídas', 'Opens when every mission is complete')))) : null)))));
 }
 
 function conteudoCamara(num, nome, tema, estado, ic, folhas, oculto) {

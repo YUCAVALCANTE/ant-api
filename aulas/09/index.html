@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Webhooks, assinatura e deduplicação: aula grátis de back-end e APIs · Ant.api</title>
+<meta name="description" content="Mundo 9 do Ant.api: Conferir a assinatura de um webhook e ignorar o mesmo evento repetido. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/ant-api/aulas/09/">
+<meta name="theme-color" content="#4b3221">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Webhooks, assinatura e deduplicação: aula grátis de back-end e APIs · Ant.api">
+<meta property="og:description" content="Mundo 9 do Ant.api: Conferir a assinatura de um webhook e ignorar o mesmo evento repetido. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/ant-api/aulas/09/">
+<meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=14">
+<link rel="stylesheet" href="../../css/aula.css?v=8">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Webhooks, assinatura e deduplicação",
+  "alternateName": "Mundo 9 · Eventos",
+  "description": "Mundo 9 do Ant.api: Conferir a assinatura de um webhook e ignorar o mesmo evento repetido. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/ant-api/aulas/09/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "HMAC",
+   "Replay",
+   "Comparação em tempo constante",
+   "Deduplicação",
+   "Evento fino",
+   "Versão do recurso",
+   "Rotação de segredo",
+   "Corpo cru",
+   "Queimar um id"
+  ],
+  "image": "https://yucavalcante.com/ant-api/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Ant.api · Curso de back-end e APIs grátis",
+   "url": "https://yucavalcante.com/ant-api/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Ant.api",
+    "item": "https://yucavalcante.com/ant-api/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/ant-api/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Webhooks, assinatura e deduplicação",
+    "item": "https://yucavalcante.com/ant-api/aulas/09/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Ant<b>.api</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 9</nav>
+  <header class="aula-topo com-figura">
+    <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../../img/ada.webp" alt="" width="290" height="260"></div>
+    <p class="kicker-claro">Aula grátis · Mundo 9 · Eventos</p>
+    <h1>Webhooks, assinatura e deduplicação</h1>
+    <p class="sub">Receber eventos de parceiros de forma confiável. Ao final, você vai saber: conferir a assinatura de um webhook e ignorar o mesmo evento repetido.</p>
+    <p><a class="btn" href="../../#/mundo/9">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 9.1</p>
+      <h2 id="c0">A assinatura que não confere</h2>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-tico.webp" alt="" width="72" height="72"><p class="quem">Tico, aprendiz</p></div>
+      <p class="caso">A colônia Ribeira manda webhooks <code>pagamento.confirmado</code> para <code>POST /webhooks/ribeira</code>, com o cabeçalho <code>Ribeira-Assinatura: t=1797850800,v1=5f2c…</code>: um <span class="sq">HMAC-SHA256</span> de <code>t.corpo</code> com o segredo que só a Atlas e a Ribeira conhecem. Desde segunda, 18% dos webhooks levam 401. O Tico escreveu o receptor e jura que a conta está certa. E a auditoria achou outra coisa: um evento de três dias atrás foi reenviado por alguém de fora e creditou 40 sementes de novo.</p>
+      <h3>A ideia</h3>
+      <p>Webhook assinado (estilo Stripe e GitHub): o emissor calcula <strong><span class="sq">HMAC-SHA256</span></strong> com um segredo compartilhado sobre os <strong>bytes crus</strong> do corpo, e o receptor refaz a conta sobre os mesmos bytes, <strong>antes</strong> de interpretar o JSON. <span class="sq">Re-serializar</span> o JSON muda espaços, ordem e escapes, e a assinatura deixa de bater. Incluir um <strong>timestamp</strong> na conta assinada e recusar o que estiver fora da tolerância (5 minutos é o padrão da Stripe) barra a <strong>repetição</strong> de um pedido capturado. A comparação tem que ser em <strong>tempo constante</strong> (<code>hmac.compare_digest</code>), para não revelar quantos caracteres acertou. Cada parceiro tem o <strong>seu</strong> segredo, e a troca de segredo aceita o antigo e o novo por um período.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>HMAC</dt><dd>Código de autenticação feito com um segredo compartilhado: prova quem enviou e que o corpo não mudou.</dd></div>
+          <div><dt>Replay</dt><dd>Reenviar um pedido legítimo capturado, com a assinatura original, para repetir o efeito.</dd></div>
+          <div><dt>Comparação em tempo constante</dt><dd>Comparar sempre todos os bytes, levando o mesmo tempo, acerte ou erre.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Confira o HMAC sobre o <strong>corpo cru</strong>, com <strong>timestamp</strong> na conta, <strong>tempo constante</strong> e um segredo <strong>por parceiro</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The signature that doesn&#x27;t match. Check the HMAC over the <strong>raw body</strong>, with a <strong>timestamp</strong> in it, <strong>constant time</strong> and one secret <strong>per partner</strong>.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 9.2</p>
+      <h2 id="c1">O evento que chegou antes da causa</h2>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ruth.webp" alt="" width="72" height="72"><p class="quem">Dona Ruth, mentora</p></div>
+      <p class="caso">A Ribeira manda <code>pedido.atualizado</code>. Às 16:00:01 sai a versão 2 do pedido ped_4512 (status <code>pago</code>) e às 16:00:02 a versão 3 (status <code>enviado</code>). A Atlas recebe a v3 às 16:00:03, mas a v2 demorou no caminho e chega às 16:00:09. O pedido fica <code>pago</code> no banco, e a colônia cliente vê o pedido &quot;voltar no tempo&quot;. No mesmo dia, o evento evt_9a1 baixou o estoque duas vezes: o receptor levou 12 s para processar, e a Ribeira desiste em 10 s e reentrega.</p>
+      <h3>A ideia</h3>
+      <p>Webhooks são entregues <strong>pelo menos uma vez</strong> e <strong>sem garantia de ordem</strong>. Se o receptor responde 5xx ou passa do timeout do emissor, o emissor reentrega, muitas vezes por dias, com backoff. Por isso: <strong>deduplique pelo id do evento</strong>, guardando os ids processados por mais tempo que a janela de reentregas. Para a ordem, compare a <strong>versão</strong> (ou <code>updated_at</code>) do recurso e ignore o que for mais velho que o que você já tem; ou use <strong>eventos finos</strong>, que só dizem &quot;o pedido X mudou&quot;, e busque o estado atual na API. E responda <strong>2xx rápido</strong>: grave o evento de forma durável (numa fila) e processe depois; só responda 2xx depois de gravar.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Deduplicação</dt><dd>Guardar os ids de evento já processados e ignorar quando um deles aparece de novo.</dd></div>
+          <div><dt>Evento fino</dt><dd>Evento que só traz o tipo e o id do recurso; o receptor busca o estado atual na API.</dd></div>
+          <div><dt>Versão do recurso</dt><dd>Número que cresce a cada mudança do recurso e permite saber qual estado é mais novo.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Webhook chega <strong>repetido e fora de ordem</strong>: deduplique pelo id, compare a versão e responda <strong>2xx só depois de gravar</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The event that arrived before its cause. Webhooks arrive <strong>repeated and out of order</strong>: deduplicate by id, compare the version and reply <strong>2xx only after storing</strong>.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 9.3</p>
+      <h2 id="c2">O receptor inteiro</h2>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ada.webp" alt="" width="72" height="72"><p class="quem">Ada, guia da colônia</p></div>
+      <p class="caso">Segunda, 07:45. A Ribeira avisou: hoje às 09:00 o segredo de assinatura troca de <code>whsec_antigo_19c2</code> para <code>whsec_novo_7f3a</code>, e o antigo vale até sexta às 18:00. Na semana passada, o receptor do Tico recusava 18% dos webhooks e aceitou um evento repetido de três dias atrás; depois, a v2 atrasada do ped_4512 desfez a v3, e o evt_9a1 baixou o estoque duas vezes. A Ada propõe: &quot;Desta vez a gente escreve o receptor inteiro, e a auditoria da Dona Ruth roda contra ele antes das 09:00.&quot;</p>
+      <h3>A ideia</h3>
+      <p>O receptor segue uma ordem que não se troca. <strong>1)</strong> Confere a assinatura sobre <code>t + &quot;.&quot; + corpoCru</code>, com cada segredo válido e comparação em tempo constante, e recusa timestamp a mais de 300 s do relógio, para trás ou para frente. <strong>2)</strong> Só então lê o JSON. <strong>3)</strong> Se o id do evento já foi visto, responde 200 sem efeito. <strong>4)</strong> Se a versão não é mais nova que a guardada, registra o id e responde 200 sem efeito. <strong>5)</strong> Grava o estado novo, põe o trabalho lento na fila e responde 200. Deduplicar <strong>antes</strong> de verificar deixaria qualquer um &quot;queimar&quot; ids de eventos legítimos com pedidos forjados. Na rotação, o receptor aceita os dois segredos por um prazo combinado; a Ribeira assina cada entrega, inclusive as reentregas, com o segredo dela no momento do envio.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Rotação de segredo</dt><dd>Troca do segredo de assinatura com um período em que o antigo e o novo valem, para nenhuma entrega cair no meio.</dd></div>
+          <div><dt>Corpo cru</dt><dd>Os bytes exatos que chegaram (<code>pedido.corpoCru</code>), antes de qualquer leitura de JSON; é sobre eles que a assinatura foi feita.</dd></div>
+          <div><dt>Queimar um id</dt><dd>Gravar como visto um id de evento a partir de um pedido falso, fazendo o evento verdadeiro ser descartado depois como duplicado.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Assinatura sobre o <strong>corpo cru</strong> antes de tudo, com os segredos da rotação; depois <strong>id</strong>, depois <strong>versão</strong>, e 200 rápido com o trabalho na fila.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The whole receiver. Signature over the <strong>raw body</strong> before anything else, with the rotation&#x27;s secrets; then <strong>id</strong>, then <strong>version</strong>, and a fast 200 with the work queued.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a class="btn couro" href="../08/">‹ Mundo 8</a> <a class="btn grande proxima" href="../10/">Mundo 10 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Ant.api faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, sem cadastro, e roda no navegador.</p>
+  <p class="links"><a href="../../">Jogar</a> <a href="../../ementa/">Ementa</a> <a href="../../aulas/">Aulas para ler</a> <a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a> <a href="https://github.com/YUCAVALCANTE/ant-api">Código no GitHub</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/ant-api.md">Documento de design (GDD)</a></p>
+  <p class="licenca">Código sob <span class="sem-quebra">AGPL-3.0</span>, conteúdo e arte sob <span class="sem-quebra">CC BY-NC-SA 4.0</span>.</p>
+</footer>
+</body>
+</html>

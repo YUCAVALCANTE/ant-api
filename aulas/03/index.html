@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Esquemas, erros, paginação e filtros: aula grátis de back-end e APIs · Ant.api</title>
+<meta name="description" content="Mundo 3 do Ant.api: Validar dados na entrada e responder erros úteis, com paginação e filtros. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/ant-api/aulas/03/">
+<meta name="theme-color" content="#4b3221">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Esquemas, erros, paginação e filtros: aula grátis de back-end e APIs · Ant.api">
+<meta property="og:description" content="Mundo 3 do Ant.api: Validar dados na entrada e responder erros úteis, com paginação e filtros. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/ant-api/aulas/03/">
+<meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=14">
+<link rel="stylesheet" href="../../css/aula.css?v=8">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Esquemas, erros, paginação e filtros",
+  "alternateName": "Mundo 3 · Validação",
+  "description": "Mundo 3 do Ant.api: Validar dados na entrada e responder erros úteis, com paginação e filtros. Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/ant-api/aulas/03/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Mass assignment",
+   "Allowlist",
+   "Problem Details",
+   "JSON Pointer",
+   "Paginação por offset",
+   "Paginação por cursor",
+   "Ordenação total",
+   "Cabeçalho Link",
+   "Esquema",
+   "Keyset",
+   "base64url"
+  ],
+  "image": "https://yucavalcante.com/ant-api/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Ant.api · Curso de back-end e APIs grátis",
+   "url": "https://yucavalcante.com/ant-api/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Ant.api",
+    "item": "https://yucavalcante.com/ant-api/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/ant-api/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Esquemas, erros, paginação e filtros",
+    "item": "https://yucavalcante.com/ant-api/aulas/03/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Ant<b>.api</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo 3</nav>
+  <header class="aula-topo com-figura">
+    <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../../img/ada.webp" alt="" width="290" height="260"></div>
+    <p class="kicker-claro">Aula grátis · Mundo 3 · Validação</p>
+    <h1>Esquemas, erros, paginação e filtros</h1>
+    <p class="sub">Rejeitar entrada inválida com um retorno que ajude a corrigir. Ao final, você vai saber: validar dados na entrada e responder erros úteis, com paginação e filtros.</p>
+    <p><a class="btn" href="../../#/mundo/3">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 3.1</p>
+      <h2 id="c0">A peneira na borda</h2>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-tico.webp" alt="" width="72" height="72"><p class="quem">Tico, aprendiz</p></div>
+      <p class="caso">02:14 de domingo. Uma conta criada cinco minutos antes mandou <code>POST /usuarios</code> com <code>&quot;papel&quot;: &quot;admin&quot;</code> no corpo, e virou administradora. Às 02:20, a mesma conta mandou <code>POST /pedidos</code> com <code>&quot;preco_centavos&quot;: 0</code>, e o pedido saiu de graça. Às 02:31, um JSON quebrado gerou um 500 com o stack trace e a consulta SQL inteira no corpo. O Tico jura que &quot;o <span class="sq">front-end</span> nem mostra esses campos&quot;.</p>
+      <h3>A ideia</h3>
+      <p>Tudo que chega pela rede é entrada não confiável, venha do seu <span class="sq">front-end</span> ou não. A validação acontece <strong>na borda</strong>, antes de qualquer regra de negócio, com um <strong>esquema</strong> por operação que diz quais campos existem, de que tipo e com quais limites (faixa, tamanho de string, número de itens, profundidade); o que não está na lista <strong>não entra</strong> (allowlist). Isso fecha o <strong>mass assignment</strong>, metade do risco <strong>API3:2023 Broken Object Property Level Authorization</strong> da OWASP (a outra metade é expor propriedades demais na resposta). Quando recusa, a API responde <strong>400</strong> se nem dá para ler o corpo (JSON malformado) e <strong>422</strong> se dá para ler mas as regras não passam, com um corpo <strong>RFC 9457</strong> (<code>application/problem+json</code>) que lista os erros por campo. Nunca stack trace, SQL ou nomes internos.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Mass assignment</dt><dd>Copiar o corpo do pedido direto para o objeto interno, deixando o cliente gravar campos que não deveria.</dd></div>
+          <div><dt>Allowlist</dt><dd>Lista do que é permitido; todo o resto é recusado ou descartado.</dd></div>
+          <div><dt>Problem Details</dt><dd>RFC 9457: formato JSON padrão de erro, com type, title, status, detail e extensões.</dd></div>
+          <div><dt>JSON Pointer</dt><dd>RFC 6901: caminho até um valor no JSON, como /itens/2/qtd.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Valide <strong>na borda</strong>, com <strong>allowlist</strong> de campos na entrada e na saída, e recuse com <strong>problem+json</strong> que aponta cada campo, sem vazar nada interno.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The sieve at the edge. Validate <strong>at the edge</strong>, with a field <strong>allowlist</strong> on input and output, and reject with <strong>problem+json</strong> pointing at each field, leaking nothing internal.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 3.2</p>
+      <h2 id="c1">Páginas que não mentem</h2>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ruth.webp" alt="" width="72" height="72"><p class="quem">Dona Ruth, mentora</p></div>
+      <p class="caso">A Estação Sul faz a conciliação noturna puxando <code>GET /pedidos?page=N&amp;limit=50</code>, do mais novo para o mais antigo. Às 23:00 chegam 180 pedidos por minuto. Na terça, o relatório trouxe o pedido #4598 duas vezes e não trouxe o #4571. Na quarta, um parceiro pediu <code>limit=50000</code> e o estoque ficou 40 segundos travado. A Dona Ruth conhece esse filme: &quot;paginação parece detalhe até o dia em que o dinheiro não fecha&quot;.</p>
+      <h3>A ideia</h3>
+      <p><strong>Offset</strong> (<code>?page=3&amp;limit=50</code>, ou <code>offset=100</code>) pede &quot;pule N itens&quot;: se entram itens novos no topo enquanto o cliente pagina, a página seguinte <strong>repete</strong> itens; se saem itens, ela <strong>pula</strong> itens. Além disso, pular N fica caro com N grande. <strong>Cursor</strong> (keyset) pede &quot;depois deste item&quot;: o servidor guarda a posição pela chave de ordenação, então inserções e remoções não deslocam a página. A ordenação precisa ser <strong>estável e total</strong>: <code>criado_em</code> sozinho empata, então desempate por <code>id</code>. O <strong>cursor é opaco</strong> (o cliente não monta nem decodifica), o <strong>limite tem teto</strong> e a próxima página vem pronta, no corpo ou no cabeçalho <strong>Link</strong> (RFC 8288), como faz a API do GitHub. Duas consequências práticas: um <code>total</code> exato obriga a contar a tabela inteira a cada página, então em tabelas grandes ele costuma ser omitido ou estimado; e o cursor pode expirar ou deixar de valer se a ordenação mudar, e aí a API responde 400 ou 410 e o cliente recomeça da primeira página.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Paginação por offset</dt><dd>&quot;Pule N itens e traga os próximos&quot;; desloca quando a lista muda.</dd></div>
+          <div><dt>Paginação por cursor</dt><dd>&quot;Traga os itens depois desta posição&quot;, marcada pela chave de ordenação.</dd></div>
+          <div><dt>Ordenação total</dt><dd>Ordem em que dois itens nunca empatam, como (criado_em, id).</dd></div>
+          <div><dt>Cabeçalho Link</dt><dd>RFC 8288: links para outras páginas com rel=&quot;next&quot;, &quot;prev&quot;, &quot;last&quot;.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Pagine por <strong>cursor opaco</strong> sobre uma <strong>ordenação total</strong>, com <strong>teto de limite</strong> e o link da próxima página pronto; o cliente segue links, nunca monta posições.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Pages that don&#x27;t lie. Paginate with an <strong>opaque cursor</strong> over a <strong>total ordering</strong>, with a <strong>limit ceiling</strong> and a <span class="sq">ready-made</span> <span class="sq">next-page</span> link; the client follows links and never builds positions.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 3.3</p>
+      <h2 id="c2">A peneira escrita à mão</h2>
+      <div class="caso-quem"><img class="retrato-aula" src="../../img/retrato-ada.webp" alt="" width="72" height="72"><p class="quem">Ada, guia da colônia</p></div>
+      <p class="caso">Terça, 14:00. A Ada junta os dois incidentes da semana numa tarefa só: a borda do <code>POST /pedidos</code> ainda copia o corpo inteiro (o domingo das 02:14), e a listagem ainda pagina por offset (a conciliação que repetiu o #4598 e perdeu o #4571). &quot;Vocês já sabem escolher a configuração certa&quot;, diz ela. &quot;Agora escrevam a peneira e o cursor. O Tico vai tentar quebrar com <code>qtd: 12.5</code>, data de 30 de fevereiro e cursor inventado.&quot;</p>
+      <h3>A ideia</h3>
+      <p>Validar é percorrer o esquema e <strong>juntar todos os erros</strong> antes de responder: cada campo conhecido é conferido (presença, tipo, faixa, formato), e cada campo do corpo <strong>fora da allowlist</strong> também vira erro. A resposta é <strong>422</strong> em <code>application/problem+json</code> (RFC 9457) com uma lista <code>errors</code> de <code>{pointer, detail}</code>; corpo ilegível é <strong>400</strong>. Cuidado com o que a linguagem aceita por conta própria: <code>typeof 12.5 === &quot;number&quot;</code>, e o <code>Date</code> do V8 transforma 30 de fevereiro em 2 de março. Na listagem, o cursor guarda a <strong>posição</strong> na ordem total (<code>criado_em</code> desc, <code>id</code> desc), a página traz &quot;os itens depois dessa posição&quot;, o <code>limit</code> tem teto, e só existe próxima página se sobrou item (pedir <code>limit + 1</code> resolve).</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Esquema</dt><dd>A descrição do que um corpo pode ter: campos, tipos, faixas e formatos.</dd></div>
+          <div><dt>Keyset</dt><dd>Paginação pela chave de ordenação: &quot;depois de (criado_em, id)&quot;, e não &quot;pule N&quot;.</dd></div>
+          <div><dt>base64url</dt><dd>Base64 com - e _ no lugar de + e /, seguro para pôr numa URL.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Junte <strong>todos</strong> os erros contra uma <strong>allowlist</strong> antes de responder, e pagine por <strong>posição na ordem total</strong>, com teto e <code>proximo</code> só quando sobrar item.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The sieve written by hand. Collect <strong>every</strong> error against an <strong>allowlist</strong> before replying, and paginate by <strong>position in the total ordering</strong>, with a ceiling and <code>proximo</code> only when items are left over.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a class="btn couro" href="../02/">‹ Mundo 2</a> <a class="btn grande proxima" href="../04/">Mundo 4 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Ant.api faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, sem cadastro, e roda no navegador.</p>
+  <p class="links"><a href="../../">Jogar</a> <a href="../../ementa/">Ementa</a> <a href="../../aulas/">Aulas para ler</a> <a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a> <a href="https://github.com/YUCAVALCANTE/ant-api">Código no GitHub</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/ant-api.md">Documento de design (GDD)</a></p>
+  <p class="licenca">Código sob <span class="sem-quebra">AGPL-3.0</span>, conteúdo e arte sob <span class="sem-quebra">CC BY-NC-SA 4.0</span>.</p>
+</footer>
+</body>
+</html>

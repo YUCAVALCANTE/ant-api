@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<!-- Gerado por scripts/gerar.py a partir de conteudo/site.json e conteudo/jogo.json. Não edite à mão. -->
+<title>Curso de back-end e APIs grátis, do zero · Ant.api</title>
+<meta name="description" content="Curso grátis de back-end e APIs, jogando: 12 mundos e 36 missões de HTTP, REST, validação, banco de dados, autenticação, filas, webhooks e resiliência, com oficinas em que você escreve o código e um projeto final. Em português e inglês.">
+<meta name="theme-color" content="#4b3221">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/ant-api/ementa/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/ant-api/ementa/">
+<link rel="alternate" hreflang="en" href="https://yucavalcante.com/ant-api/ementa/?lang=en">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Curso de back-end e APIs grátis, do zero · Ant.api">
+<meta property="og:description" content="Curso grátis de back-end e APIs, jogando: 12 mundos e 36 missões de HTTP, REST, validação, banco de dados, autenticação, filas, webhooks e resiliência, com oficinas em que você escreve o código e um projeto final. Em português e inglês.">
+<meta property="og:url" content="https://yucavalcante.com/ant-api/ementa/">
+<meta property="og:image" content="https://yucavalcante.com/ant-api/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preload" href="../fontes/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fontes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/ementa.css?v=9">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Course",
+ "name": "Curso de back-end e APIs grátis, do zero · Ant.api",
+ "description": "Curso grátis de back-end e APIs, jogando: 12 mundos e 36 missões de HTTP, REST, validação, banco de dados, autenticação, filas, webhooks e resiliência, com oficinas em que você escreve o código e um projeto final. Em português e inglês.",
+ "url": "https://yucavalcante.com/ant-api/ementa/",
+ "inLanguage": [
+  "pt-BR",
+  "en"
+ ],
+ "isAccessibleForFree": true,
+ "educationalLevel": "Iniciante",
+ "teaches": [
+  "APIs REST",
+  "HTTP",
+  "validação de dados",
+  "persistência e transações",
+  "autenticação e autorização",
+  "filas e jobs",
+  "webhooks",
+  "resiliência de serviços"
+ ],
+ "image": "https://yucavalcante.com/ant-api/img/og.jpg",
+ "provider": {
+  "@type": "Organization",
+  "name": "Code Fauna",
+  "url": "https://yucavalcante.com/code-fauna/"
+ },
+ "author": {
+  "@type": "Person",
+  "name": "Yury Cavalcante",
+  "url": "https://yucavalcante.com/"
+ },
+ "offers": {
+  "@type": "Offer",
+  "price": 0,
+  "priceCurrency": "BRL",
+  "category": "Free"
+ },
+ "hasCourseInstance": {
+  "@type": "CourseInstance",
+  "courseMode": "online",
+  "url": "https://yucavalcante.com/ant-api/"
+ },
+ "syllabusSections": [
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 1: Pedidos",
+   "description": "Cliente, servidor, HTTP, métodos e status"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 2: Contratos",
+   "description": "Recursos, REST, JSON e contratos"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 3: Validação",
+   "description": "Esquemas, erros, paginação e filtros"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 4: Armazém",
+   "description": "Persistência, transações e idempotência"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 5: Identidade",
+   "description": "Autenticação, autorização e escopos"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 6: Arquitetura",
+   "description": "Camadas, domínio e dependências"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 7: Desempenho",
+   "description": "Cache, limites e invalidação"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 8: Filas",
+   "description": "Filas, jobs, novas tentativas e dead letter"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 9: Eventos",
+   "description": "Webhooks, assinatura e deduplicação"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 10: Alternativas",
+   "description": "GraphQL, contratos e trade-offs"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 11: Resiliência",
+   "description": "Timeouts, observabilidade e testes"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 12: Publicação",
+   "description": "Documentação, versionamento e integração"
+  }
+ ]
+}
+</script>
+</head>
+<body data-titulo-pt="Curso de back-end e APIs grátis, do zero · Ant.api" data-titulo-en="Free back-end and API course, from scratch · Ant.api">
+<a class="skip" href="#principal"><span data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</span></a>
+
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna" data-aria-pt="Voltar para a Code Fauna" data-aria-en="Back to Code Fauna"><span aria-hidden="true">‹</span><span class="voltar-tx" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="#inicio">Ant<b>.api</b></a>
+    <nav aria-label="Seções" data-aria-pt="Seções" data-aria-en="Sections"><a href="#jornada"><span data-pt="Jornada" data-en="Journey">Jornada</span></a><a href="#missao"><span data-pt="Missão" data-en="Mission">Missão</span></a><a href="#personagens"><span data-pt="Personagens" data-en="Characters">Personagens</span></a><a href="#projeto"><span data-pt="Projeto" data-en="Project">Projeto</span></a></nav>
+    <div class="ajustes">
+      <button type="button" class="botao-icone" data-ajuste="movimento" aria-pressed="false" aria-label="Pausar animações" data-aria-pt="Pausar animações" data-aria-en="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-set-lang="pt" aria-pressed="true">PT</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
+      <a class="btn mini jogar-topo" href="../"><span data-pt="Jogar" data-en="Play">Jogar</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="principal">
+  <section class="abertura" id="inicio" aria-labelledby="titulo">
+    <figure class="cena">
+      <div class="cena-in">
+        <picture class="cena-quadro"><source media="(max-width: 760px)" srcset="../img/cena-fundo-cel.webp" width="860" height="1000"><img class="cena-fundo" src="../img/cena-fundo.webp" width="1440" height="860" alt="O formigueiro da Colônia Atlas em corte, entre dois vidros, feito de camadas de areia colorida: túneis ligam o portão, o jardim de fungo, a fila, as tarefas, o estoque e a fila morta; o Tico, uma joaninha, explora o gramado; a Dona Ruth, um tatuzinho, descansa no estoque; e a Ada, uma saúva, segura um pedaço de folha no seu ninho." data-aria-pt="O formigueiro da Colônia Atlas em corte, entre dois vidros, feito de camadas de areia colorida: túneis ligam o portão, o jardim de fungo, a fila, as tarefas, o estoque e a fila morta; o Tico, uma joaninha, explora o gramado; a Dona Ruth, um tatuzinho, descansa no estoque; e a Ada, uma saúva, segura um pedaço de folha no seu ninho." data-aria-en="The Atlas Colony anthill in cross-section, between two panes of glass, made of layers of coloured sand: tunnels link the gate, the fungus garden, the queue, the jobs, the store and the dead-letter chamber; Tico, a ladybird, explores the lawn; Dona Ruth, a woodlouse, rests in the store; and Ada, a leafcutter ant, holds a piece of leaf in her nest." fetchpriority="high"></picture>
+        <img class="cena-ada" src="../img/ada.webp" width="580" height="520" alt="">
+      </div>
+    </figure>
+    <div class="casa-faixa">
+      <div class="entrada placa-areia">
+        <p class="kicker" data-pt="Back-end e APIs, do pedido à entrega" data-en="Back-end and APIs, from request to delivery"><span class="sq">Back-end</span> e APIs, do pedido à entrega</p>
+        <h1 id="titulo">Ant<span>.api</span></h1>
+        <p class="slogan" data-pt="Construa APIs. Entenda o back‑end." data-en="Build APIs. Understand the back end.">Construa APIs. Entenda o back‑end.</p>
+        <p class="lead" data-pt="Na Colônia Atlas, cada câmara do formigueiro é um serviço e cada túnel, uma chamada. Com a Ada, você atende os pedidos das estações vizinhas: lê o HTTP, escreve o contrato, valida, guarda sem duplicar, protege, coloca na fila, assina os avisos e entrega sem quebrar quem já usa." data-en="In the Atlas Colony, every chamber of the anthill is a service and every tunnel is a call. With Ada, you serve the requests from the neighbouring stations: read HTTP, write the contract, validate, store without duplicates, protect, queue, sign the notices and ship without breaking anyone who already depends on you.">Na Colônia Atlas, cada câmara do formigueiro é um serviço e cada túnel, uma chamada. Com a Ada, você atende os pedidos das estações vizinhas: lê o HTTP, escreve o contrato, valida, guarda sem duplicar, protege, coloca na fila, assina os avisos e entrega sem quebrar quem já usa.</p>
+        <div class="acoes">
+          <a class="btn grande" href="../"><span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a>
+          <a class="btn couro grande" href="#jornada"><span data-pt="Ver a ementa" data-en="See the syllabus">Ver a ementa</span></a>
+        </div>
+        <p class="status"><span data-pt="Grátis, sem conta e sem instalar nada. Roda no navegador." data-en="Free, no account and nothing to install. Runs in the browser.">Grátis, sem conta e sem instalar nada. Roda no navegador.</span></p>
+      </div>
+      <figure class="painel camara-escura" aria-label="Túnel de pedidos · simulado" data-aria-pt="Túnel de pedidos · simulado" data-aria-en="Request tunnel · simulated">
+          <figcaption><span data-pt="Túnel de pedidos · simulado" data-en="Request tunnel · simulated">Túnel de pedidos · simulado</span></figcaption>
+          <ol class="w-linhas"><li class="w-info"><time data-pt="08:01" data-en="08:01">08:01</time><b data-pt="POST" data-en="POST">POST</b><span data-pt="/pedidos · 12 sementes para o setor B" data-en="/orders · 12 seeds for sector B">/pedidos · 12 sementes para o setor B</span></li><li class="w-ok"><time data-pt="08:01" data-en="08:01">08:01</time><b data-pt="201" data-en="201">201</b><span data-pt="pedido #4512 criado" data-en="order #4512 created">pedido #4512 criado</span></li><li class="w-info"><time data-pt="08:02" data-en="08:02">08:02</time><b data-pt="POST" data-en="POST">POST</b><span data-pt="/pedidos · mesma chave, repetido" data-en="/orders · same key, retried">/pedidos · mesma chave, repetido</span></li><li class="w-ok"><time data-pt="08:02" data-en="08:02">08:02</time><b data-pt="200" data-en="200">200</b><span data-pt="devolve o #4512, sem duplicar" data-en="returns #4512, no duplicate">devolve o #4512, sem duplicar</span></li><li class="w-info"><time data-pt="08:03" data-en="08:03">08:03</time><b data-pt="GET" data-en="GET">GET</b><span data-pt="/estoque?setor=B&amp;pagina=2" data-en="/stock?sector=B&amp;page=2">/estoque?setor=B&amp;pagina=2</span></li><li class="w-alerta"><time data-pt="08:04" data-en="08:04">08:04</time><b data-pt="422" data-en="422">422</b><span data-pt="quantidade negativa recusada" data-en="negative quantity rejected">quantidade negativa recusada</span></li><li class="w-alerta"><time data-pt="08:05" data-en="08:05">08:05</time><b data-pt="401" data-en="401">401</b><span data-pt="token ausente no túnel C" data-en="missing token in tunnel C">token ausente no túnel C</span></li><li class="w-info"><time data-pt="08:06" data-en="08:06">08:06</time><b data-pt="QUEUE" data-en="QUEUE">QUEUE</b><span data-pt="entrega agendada · nova tentativa em 30 s" data-en="delivery queued · retry in 30 s">entrega agendada · nova tentativa em 30 s</span></li></ol>
+        </figure>
+    </div>
+    <ul class="stats"><li><b>12</b><span data-pt="mundos" data-en="worlds">mundos</span></li><li><b>36</b><span data-pt="missões" data-en="missions">missões</span></li><li><b>12</b><span data-pt="oficinas de código" data-en="code workshops">oficinas de código</span></li><li><b>1</b><span data-pt="projeto final" data-en="final project">projeto final</span></li></ul>
+  </section>
+
+  <section id="sobre" class="faixa">
+    <div class="wrap sobre placa-areia">
+      <div class="revela"><p class="kicker" data-pt="Sobre o curso" data-en="About the course">Sobre o curso</p><p class="sobre-txt" data-pt="Silk.web cuida do que roda no navegador; Tern.net, da rede. Ant.api ensina o que acontece no servidor: contratos, regras de negócio e serviços que conversam entre si sem perder pedidos." data-en="Silk.web takes care of what runs in the browser; Tern.net, of the network. Ant.api teaches what happens on the server: contracts, business rules and services that talk to each other without losing requests.">Silk.web cuida do que roda no navegador; Tern.net, da rede. Ant.api ensina o que acontece no servidor: contratos, regras de negócio e serviços que conversam entre si sem perder pedidos.</p></div>
+      <dl class="revela">
+        <div><dt data-pt="Para quem é" data-en="Who it is for">Para quem é</dt><dd data-pt="Quem já tem noções de programação e quer entrar no back-end. O HTTP básico é ensinado no próprio jogo." data-en="People with some programming basics who want to get into back-end. Basic HTTP is taught inside the game.">Quem já tem noções de programação e quer entrar no <span class="sq">back-end</span>. O HTTP básico é ensinado no próprio jogo.</dd></div>
+        <div><dt data-pt="Lugar na coleção" data-en="Place in the collection">Lugar na coleção</dt><dd data-pt="Trilha de Programação, depois do Hermit.rs e antes do Koala.app. O Silk.web já prepara bem para ele." data-en="Programming track, after Hermit.rs and before Koala.app. Silk.web is good preparation for it.">Trilha de Programação, depois do Hermit.rs e antes do Koala.app. O Silk.web já prepara bem para ele.</dd></div>
+        <div><dt data-pt="No jogo" data-en="In the game">No jogo</dt><dd data-pt="12 mundos, 36 missões (12 delas oficinas de código), um projeto final e certificado. Nº 08 da coleção, Core Learning Games." data-en="12 worlds, 36 missions (12 of them code workshops), a final project and a certificate. No. 08 in the collection, Core Learning Games.">12 mundos, 36 missões (12 delas oficinas de código), um projeto final e certificado. Nº 08 da coleção, Core Learning Games.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="jornada" class="faixa">
+    <div class="wrap">
+      <div class="cabeca placa-areia">
+        <h2><small><span data-pt="A jornada · ementa" data-en="The journey · syllabus">A jornada · ementa</span></small><span data-pt="Quatro galerias, do primeiro pedido à colônia inteira" data-en="Four galleries, from the first request to the whole colony">Quatro galerias, do primeiro pedido à colônia inteira</span></h2>
+        <p class="intro" data-pt="Quanto mais fundo, mais difícil o problema, nunca mais corrido. Cada câmara tem três missões: duas de bancada, em que você mexe num servidor simulado, e uma oficina, em que você escreve o código em JavaScript e o jogo confere pelo comportamento. No fundo do formigueiro fica o projeto final." data-en="The deeper you go, the harder the problem, never the faster. Each chamber has three missions: two at the workbench, where you work on a simulated server, and a workshop, where you write the code in JavaScript and the game checks it by its behaviour. The final project sits at the bottom of the anthill.">Quanto mais fundo, mais difícil o problema, nunca mais corrido. Cada câmara tem três missões: duas de bancada, em que você mexe num servidor simulado, e uma oficina, em que você escreve o código em JavaScript e o jogo confere pelo comportamento. No fundo do formigueiro fica o projeto final.</p>
+        <p class="intro dica" data-pt="São 12 câmaras em 4 camadas de areia. Toque numa câmara do formigueiro para ver a missão, as três missões e o que você sai sabendo." data-en="12 chambers in 4 layers of sand. Tap a chamber of the anthill to see its mission, its three missions and what you leave able to do.">São 12 câmaras em 4 camadas de areia. Toque numa câmara do formigueiro para ver a missão, as três missões e o que você sai sabendo.</p>
+      </div>
+
+      <div class="mapa" data-mapa>
+        <div class="corte-mapa">
+          <svg class="tuneis" aria-hidden="true" focusable="false"></svg>
+        <section class="estrato ato-1" aria-labelledby="ato-1">
+          <h3 class="placa-ato" id="ato-1"><span data-pt="Ato 1" data-en="Act 1">Ato 1</span> <span data-pt="Reconhecer" data-en="Recognise">Reconhecer</span></h3>
+          <ul class="camaras">
+            <li class="camara" data-n="1">
+              <button type="button" class="no" data-mundo="1" aria-controls="placa" aria-pressed="true">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-aberta.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h14M13 7l5 5-5 5M3 6v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">01</span></span>
+                <span class="cm-tx"><span class="sr"><span data-pt="Mundo 1: " data-en="World 1: ">Mundo 1: </span></span><span class="cm-nome"><span data-pt="Pedidos" data-en="Requests">Pedidos</span></span><span class="cm-tema" data-pt="Cliente, servidor, HTTP, métodos e status" data-en="Client, server, HTTP, methods and status codes">Cliente, servidor, HTTP, métodos e status</span><span class="cm-folhas" aria-hidden="true"><i class=""></i><i class=""></i><i class="oficina"></i></span></span>
+              </button>
+            </li>
+            <li class="camara" data-n="2">
+              <button type="button" class="no" data-mundo="2" aria-controls="placa" aria-pressed="false">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-aberta.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 15h7M9 18h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">02</span></span>
+                <span class="cm-tx"><span class="sr"><span data-pt="Mundo 2: " data-en="World 2: ">Mundo 2: </span></span><span class="cm-nome"><span data-pt="Contratos" data-en="Contracts">Contratos</span></span><span class="cm-tema" data-pt="Recursos, REST, JSON e contratos" data-en="Resources, REST, JSON and contracts">Recursos, REST, JSON e contratos</span><span class="cm-folhas" aria-hidden="true"><i class=""></i><i class=""></i><i class="oficina"></i></span></span>
+              </button>
+            </li>
+            <li class="camara" data-n="3">
+              <button type="button" class="no" data-mundo="3" aria-controls="placa" aria-pressed="false">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-aberta.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18l-3 7H6zM7 10h.01M11 10h.01M15 10h.01M9 12h.01M13 12h.01M12 14v3M10 20h4M12 17l-2 3M12 17l2 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">03</span></span>
+                <span class="cm-tx"><span class="sr"><span data-pt="Mundo 3: " data-en="World 3: ">Mundo 3: </span></span><span class="cm-nome"><span data-pt="Validação" data-en="Validation">Validação</span></span><span class="cm-tema" data-pt="Esquemas, erros, paginação e filtros" data-en="Schemas, errors, pagination and filters">Esquemas, erros, paginação e filtros</span><span class="cm-folhas" aria-hidden="true"><i class=""></i><i class=""></i><i class="oficina"></i></span></span>
+              </button>
+            </li>
+          </ul>
+        </section>
+        <section class="estrato ato-2 volta" aria-labelledby="ato-2">
+          <h3 class="placa-ato" id="ato-2"><span data-pt="Ato 2" data-en="Act 2">Ato 2</span> <span data-pt="Construir" data-en="Build">Construir</span></h3>
+          <ul class="camaras">
+            <li class="camara" data-n="4">
+              <button type="button" class="no" data-mundo="4" aria-controls="placa" aria-pressed="false">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-aberta.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h10M8 4v3c-2 1-3 3-3 6 0 4 3 7 7 7s7-3 7-7c0-3-1-5-3-6V4M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">04</span></span>
+                <span class="cm-tx"><span class="sr"><span data-pt="Mundo 4: " data-en="World 4: ">Mundo 4: </span></span><span class="cm-nome"><span data-pt="Armazém" data-en="Storage">Armazém</span></span><span class="cm-tema" data-pt="Persistência, transações e idempotência" data-en="Persistence, transactions and idempotency">Persistência, transações e idempotência</span><span class="cm-folhas" aria-hidden="true"><i class=""></i><i class=""></i><i class="oficina"></i></span></span>
+              </button>
+            </li>
+            <li class="camara" data-n="5">
+              <button type="button" class="no" data-mundo="5" aria-controls="placa" aria-pressed="false">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-aberta.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10M10.5 12.5L4 19M7 16l2 2M5 18l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">05</span></span>
+                <span class="cm-tx"><span class="sr"><span data-pt="Mundo 5: " data-en="World 5: ">Mundo 5: </span></span><span class="cm-nome"><span data-pt="Identidade" data-en="Identity">Identidade</span></span><span class="cm-tema" data-pt="Autenticação, autorização e escopos" data-en="Authentication, authorisation and scopes">Autenticação, autorização e escopos</span><span class="cm-folhas" aria-hidden="true"><i class=""></i><i class=""></i><i class="oficina"></i></span></span>
+              </button>
+            </li>
+            <li class="camara" data-n="6">
+              <button type="button" class="no" data-mundo="6" aria-controls="placa" aria-pressed="false">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-aberta.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h2v14H5zM11 3h2v18h-2zM17 7h2v10h-2zM7 9l4-3M7 15l4 3M13 6l4 3M13 18l4-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">06</span></span>
+                <span class="cm-tx"><span class="sr"><span data-pt="Mundo 6: " data-en="World 6: ">Mundo 6: </span></span><span class="cm-nome"><span data-pt="Arquitetura" data-en="Architecture">Arquitetura</span></span><span class="cm-tema" data-pt="Camadas, domínio e dependências" data-en="Layers, domain and dependencies">Camadas, domínio e dependências</span><span class="cm-folhas" aria-hidden="true"><i class=""></i><i class=""></i><i class="oficina"></i></span></span>
+              </button>
+            </li>
+          </ul>
+        </section>
+        <section class="estrato ato-3" aria-labelledby="ato-3">
+          <h3 class="placa-ato" id="ato-3"><span data-pt="Ato 3" data-en="Act 3">Ato 3</span> <span data-pt="Diagnosticar" data-en="Diagnose">Diagnosticar</span></h3>
+          <ul class="camaras">
+            <li class="camara" data-n="7">
+              <button type="button" class="no" data-mundo="7" aria-controls="placa" aria-pressed="false">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-aberta.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">07</span></span>
+                <span class="cm-tx"><span class="sr"><span data-pt="Mundo 7: " data-en="World 7: ">Mundo 7: </span></span><span class="cm-nome"><span data-pt="Desempenho" data-en="Performance">Desempenho</span></span><span class="cm-tema" data-pt="Cache, limites e invalidação" data-en="Caching, limits and invalidation">Cache, limites e invalidação</span><span class="cm-folhas" aria-hidden="true"><i class=""></i><i class=""></i><i class="oficina"></i></span></span>
+              </button>
+            </li>
+            <li class="camara" data-n="8">
+              <button type="button" class="no" data-mundo="8" aria-controls="placa" aria-pressed="false">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-aberta.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h4v8H3zM10 8h4v8h-4zM17 8h4v8h-4zM7 12h3M14 12h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">08</span></span>
+                <span class="cm-tx"><span class="sr"><span data-pt="Mundo 8: " data-en="World 8: ">Mundo 8: </span></span><span class="cm-nome"><span data-pt="Filas" data-en="Async">Filas</span></span><span class="cm-tema" data-pt="Filas, jobs, novas tentativas e dead letter" data-en="Queues, jobs, retries and dead letters">Filas, jobs, novas tentativas e dead letter</span><span class="cm-folhas" aria-hidden="true"><i class=""></i><i class=""></i><i class="oficina"></i></span></span>
+              </button>
+            </li>
+            <li class="camara" data-n="9">
+              <button type="button" class="no" data-mundo="9" aria-controls="placa" aria-pressed="false">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-aberta.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0M12 3v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">09</span></span>
+                <span class="cm-tx"><span class="sr"><span data-pt="Mundo 9: " data-en="World 9: ">Mundo 9: </span></span><span class="cm-nome"><span data-pt="Eventos" data-en="Events">Eventos</span></span><span class="cm-tema" data-pt="Webhooks, assinatura e deduplicação" data-en="Webhooks, signatures and deduplication">Webhooks, assinatura e deduplicação</span><span class="cm-folhas" aria-hidden="true"><i class=""></i><i class=""></i><i class="oficina"></i></span></span>
+              </button>
+            </li>
+          </ul>
+        </section>
+        <section class="estrato ato-4 volta" aria-labelledby="ato-4">
+          <h3 class="placa-ato" id="ato-4"><span data-pt="Ato 4" data-en="Act 4">Ato 4</span> <span data-pt="Integrar" data-en="Integrate">Integrar</span></h3>
+          <ul class="camaras">
+            <li class="camara" data-n="10">
+              <button type="button" class="no" data-mundo="10" aria-controls="placa" aria-pressed="false">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-aberta.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6a2 2 0 1 0 0 .01M18 6a2 2 0 1 0 0 .01M12 18a2 2 0 1 0 0 .01M6 8l5 8M18 8l-5 8M8 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">10</span></span>
+                <span class="cm-tx"><span class="sr"><span data-pt="Mundo 10: " data-en="World 10: ">Mundo 10: </span></span><span class="cm-nome"><span data-pt="Alternativas" data-en="Alternatives">Alternativas</span></span><span class="cm-tema" data-pt="GraphQL, contratos e trade-offs" data-en="GraphQL, contracts and trade-offs">GraphQL, contratos e <span class="sq">trade-offs</span></span><span class="cm-folhas" aria-hidden="true"><i class=""></i><i class=""></i><i class="oficina"></i></span></span>
+              </button>
+            </li>
+            <li class="camara" data-n="11">
+              <button type="button" class="no" data-mundo="11" aria-controls="placa" aria-pressed="false">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-aberta.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M14.5 14.5L20 20M7 10h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">11</span></span>
+                <span class="cm-tx"><span class="sr"><span data-pt="Mundo 11: " data-en="World 11: ">Mundo 11: </span></span><span class="cm-nome"><span data-pt="Resiliência" data-en="Resilience">Resiliência</span></span><span class="cm-tema" data-pt="Timeouts, observabilidade e testes" data-en="Timeouts, observability and testing">Timeouts, observabilidade e testes</span><span class="cm-folhas" aria-hidden="true"><i class=""></i><i class=""></i><i class="oficina"></i></span></span>
+              </button>
+            </li>
+            <li class="camara" data-n="12">
+              <button type="button" class="no" data-mundo="12" aria-controls="placa" aria-pressed="false">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-aberta.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8M8 6l8 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">12</span></span>
+                <span class="cm-tx"><span class="sr"><span data-pt="Mundo 12: " data-en="World 12: ">Mundo 12: </span></span><span class="cm-nome"><span data-pt="Publicação" data-en="Delivery">Publicação</span></span><span class="cm-tema" data-pt="Documentação, versionamento e integração" data-en="Documentation, versioning and integration">Documentação, versionamento e integração</span><span class="cm-folhas" aria-hidden="true"><i class=""></i><i class=""></i><i class="oficina"></i></span></span>
+              </button>
+            </li>
+            <li class="camara final">
+              <a class="no-final" href="#projeto">
+                <span class="cm-boca" aria-hidden="true"><img src="../img/camara-cheia.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M7 20h10M5 7h14M5 7l-3 6h6zM19 7l-3 6h6zM12 4l-1-1h2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cm-num">13</span></span>
+                <span class="cm-tx"><span class="cm-nome" data-pt="Projeto final" data-en="Final project">Projeto final</span><span class="cm-tema" data-pt="A API de abastecimento da Colônia Atlas" data-en="The Atlas Colony supply API">A API de abastecimento da Colônia Atlas</span></span>
+              </a>
+            </li>
+          </ul>
+        </section>
+        </div>
+        <div class="placa camara-escura" id="placa" aria-live="polite">
+          <div class="placa-guia" aria-hidden="true"><img src="../img/ada.webp" alt="" width="580" height="520" loading="lazy"><p class="balao"><span data-balao>01</span> / 12</p></div>
+          
+          <article class="m-det" id="mundo-01" data-mundo="1" aria-labelledby="mt-1">
+            <p class="m-ato"><span data-pt="Ato 1 · Reconhecer" data-en="Act 1 · Recognise">Ato 1 · Reconhecer</span></p>
+            <h3 id="mt-1"><span class="m-num"><span data-pt="Mundo 01" data-en="World 01">Mundo 01</span></span> <span data-pt="Pedidos" data-en="Requests">Pedidos</span></h3>
+            <p class="m-comp" data-pt="Cliente, servidor, HTTP, métodos e status" data-en="Client, server, HTTP, methods and status codes">Cliente, servidor, HTTP, métodos e status</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Interpretar pedidos e respostas que chegam à colônia." data-en="Read the requests and responses reaching the colony.">Interpretar pedidos e respostas que chegam à colônia.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Dizer o que um pedido HTTP pede e o que o código de status responde." data-en="Say what an HTTP request asks for and what its status code answers.">Dizer o que um pedido HTTP pede e o que o código de status responde.</span></p>
+            <div class="m-bloco"><b><span data-pt="As três missões" data-en="The three missions">As três missões</span></b><ol class="m-missoes"><li><span class="mi-n" aria-hidden="true">1</span><span><span data-pt="A folha que chega ao portão" data-en="The leaf that reaches the gate">A folha que chega ao portão</span></span></li><li><span class="mi-n" aria-hidden="true">2</span><span><span data-pt="Status que dizem a verdade" data-en="Status codes that tell the truth">Status que dizem a verdade</span></span></li><li><span class="mi-n" aria-hidden="true">3</span><span><span data-pt="O portão escrito à mão" data-en="The gate written by hand">O portão escrito à mão</span><span class="tag" data-pt="oficina" data-en="workshop">oficina</span></span></li></ol></div>
+          </article>
+          <article class="m-det" id="mundo-02" data-mundo="2" aria-labelledby="mt-2">
+            <p class="m-ato"><span data-pt="Ato 1 · Reconhecer" data-en="Act 1 · Recognise">Ato 1 · Reconhecer</span></p>
+            <h3 id="mt-2"><span class="m-num"><span data-pt="Mundo 02" data-en="World 02">Mundo 02</span></span> <span data-pt="Contratos" data-en="Contracts">Contratos</span></h3>
+            <p class="m-comp" data-pt="Recursos, REST, JSON e contratos" data-en="Resources, REST, JSON and contracts">Recursos, REST, JSON e contratos</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Definir rotas e representações para o estoque da colônia." data-en="Define routes and representations for the colony&#x27;s stock.">Definir rotas e representações para o estoque da colônia.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Desenhar rotas e respostas JSON que outra pessoa entende sem perguntar." data-en="Design routes and JSON responses someone else understands without asking.">Desenhar rotas e respostas JSON que outra pessoa entende sem perguntar.</span></p>
+            <div class="m-bloco"><b><span data-pt="As três missões" data-en="The three missions">As três missões</span></b><ol class="m-missoes"><li><span class="mi-n" aria-hidden="true">1</span><span><span data-pt="Rotas que são substantivos" data-en="Routes that are nouns">Rotas que são substantivos</span></span></li><li><span class="mi-n" aria-hidden="true">2</span><span><span data-pt="O contrato é um acordo" data-en="The contract is an agreement">O contrato é um acordo</span></span></li><li><span class="mi-n" aria-hidden="true">3</span><span><span data-pt="O contrato em código" data-en="The contract in code">O contrato em código</span><span class="tag" data-pt="oficina" data-en="workshop">oficina</span></span></li></ol></div>
+          </article>
+          <article class="m-det" id="mundo-03" data-mundo="3" aria-labelledby="mt-3">
+            <p class="m-ato"><span data-pt="Ato 1 · Reconhecer" data-en="Act 1 · Recognise">Ato 1 · Reconhecer</span></p>
+            <h3 id="mt-3"><span class="m-num"><span data-pt="Mundo 03" data-en="World 03">Mundo 03</span></span> <span data-pt="Validação" data-en="Validation">Validação</span></h3>
+            <p class="m-comp" data-pt="Esquemas, erros, paginação e filtros" data-en="Schemas, errors, pagination and filters">Esquemas, erros, paginação e filtros</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Rejeitar entrada inválida com um retorno que ajude a corrigir." data-en="Reject invalid input with feedback that helps fix it.">Rejeitar entrada inválida com um retorno que ajude a corrigir.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Validar dados na entrada e responder erros úteis, com paginação e filtros." data-en="Validate data on the way in and return useful errors, with pagination and filters.">Validar dados na entrada e responder erros úteis, com paginação e filtros.</span></p>
+            <div class="m-bloco"><b><span data-pt="As três missões" data-en="The three missions">As três missões</span></b><ol class="m-missoes"><li><span class="mi-n" aria-hidden="true">1</span><span><span data-pt="A peneira na borda" data-en="The sieve at the edge">A peneira na borda</span></span></li><li><span class="mi-n" aria-hidden="true">2</span><span><span data-pt="Páginas que não mentem" data-en="Pages that don&#x27;t lie">Páginas que não mentem</span></span></li><li><span class="mi-n" aria-hidden="true">3</span><span><span data-pt="A peneira escrita à mão" data-en="The sieve written by hand">A peneira escrita à mão</span><span class="tag" data-pt="oficina" data-en="workshop">oficina</span></span></li></ol></div>
+          </article>
+          <article class="m-det" id="mundo-04" data-mundo="4" aria-labelledby="mt-4">
+            <p class="m-ato"><span data-pt="Ato 2 · Construir" data-en="Act 2 · Build">Ato 2 · Construir</span></p>
+            <h3 id="mt-4"><span class="m-num"><span data-pt="Mundo 04" data-en="World 04">Mundo 04</span></span> <span data-pt="Armazém" data-en="Storage">Armazém</span></h3>
+            <p class="m-comp" data-pt="Persistência, transações e idempotência" data-en="Persistence, transactions and idempotency">Persistência, transações e idempotência</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Evitar pedidos duplicados quando o cliente repete a chamada." data-en="Avoid duplicate orders when the client retries the call.">Evitar pedidos duplicados quando o cliente repete a chamada.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Guardar dados com transações e tornar uma operação segura para repetir." data-en="Store data with transactions and make an operation safe to retry.">Guardar dados com transações e tornar uma operação segura para repetir.</span></p>
+            <div class="m-bloco"><b><span data-pt="As três missões" data-en="The three missions">As três missões</span></b><ol class="m-missoes"><li><span class="mi-n" aria-hidden="true">1</span><span><span data-pt="O estoque que contava errado" data-en="The stock that counted wrong">O estoque que contava errado</span></span></li><li><span class="mi-n" aria-hidden="true">2</span><span><span data-pt="O pedido que chegou duas vezes" data-en="The order that arrived twice">O pedido que chegou duas vezes</span></span></li><li><span class="mi-n" aria-hidden="true">3</span><span><span data-pt="O portão que não duplica" data-en="The gate that doesn&#x27;t duplicate">O portão que não duplica</span><span class="tag" data-pt="oficina" data-en="workshop">oficina</span></span></li></ol></div>
+          </article>
+          <article class="m-det" id="mundo-05" data-mundo="5" aria-labelledby="mt-5">
+            <p class="m-ato"><span data-pt="Ato 2 · Construir" data-en="Act 2 · Build">Ato 2 · Construir</span></p>
+            <h3 id="mt-5"><span class="m-num"><span data-pt="Mundo 05" data-en="World 05">Mundo 05</span></span> <span data-pt="Identidade" data-en="Identity">Identidade</span></h3>
+            <p class="m-comp" data-pt="Autenticação, autorização e escopos" data-en="Authentication, authorisation and scopes">Autenticação, autorização e escopos</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Restringir o acesso a recursos de cada setor." data-en="Restrict access to each sector&#x27;s resources.">Restringir o acesso a recursos de cada setor.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Separar quem você é do que você pode fazer, e conferir isso no servidor." data-en="Separate who you are from what you may do, and check it on the server.">Separar quem você é do que você pode fazer, e conferir isso no servidor.</span></p>
+            <div class="m-bloco"><b><span data-pt="As três missões" data-en="The three missions">As três missões</span></b><ol class="m-missoes"><li><span class="mi-n" aria-hidden="true">1</span><span><span data-pt="Crachá na portaria" data-en="A badge at the gate">Crachá na portaria</span></span></li><li><span class="mi-n" aria-hidden="true">2</span><span><span data-pt="A colônia vizinha lendo nossos pedidos" data-en="The neighbouring colony reading our orders">A colônia vizinha lendo nossos pedidos</span></span></li><li><span class="mi-n" aria-hidden="true">3</span><span><span data-pt="A portaria escrita à mão" data-en="The gate written by hand">A portaria escrita à mão</span><span class="tag" data-pt="oficina" data-en="workshop">oficina</span></span></li></ol></div>
+          </article>
+          <article class="m-det" id="mundo-06" data-mundo="6" aria-labelledby="mt-6">
+            <p class="m-ato"><span data-pt="Ato 2 · Construir" data-en="Act 2 · Build">Ato 2 · Construir</span></p>
+            <h3 id="mt-6"><span class="m-num"><span data-pt="Mundo 06" data-en="World 06">Mundo 06</span></span> <span data-pt="Arquitetura" data-en="Architecture">Arquitetura</span></h3>
+            <p class="m-comp" data-pt="Camadas, domínio e dependências" data-en="Layers, domain and dependencies">Camadas, domínio e dependências</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Separar a regra de negócio do transporte HTTP." data-en="Separate business rules from HTTP transport.">Separar a regra de negócio do transporte HTTP.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Organizar um serviço em camadas que dá para testar e trocar por partes." data-en="Organise a service into layers you can test and swap piece by piece.">Organizar um serviço em camadas que dá para testar e trocar por partes.</span></p>
+            <div class="m-bloco"><b><span data-pt="As três missões" data-en="The three missions">As três missões</span></b><ol class="m-missoes"><li><span class="mi-n" aria-hidden="true">1</span><span><span data-pt="O handler que sabia demais" data-en="The handler that knew too much">O handler que sabia demais</span></span></li><li><span class="mi-n" aria-hidden="true">2</span><span><span data-pt="Testar sem a Estação Banco" data-en="Testing without Estação Banco">Testar sem a Estação Banco</span></span></li><li><span class="mi-n" aria-hidden="true">3</span><span><span data-pt="A regra que não sabe o que é HTTP" data-en="The rule that doesn&#x27;t know what HTTP is">A regra que não sabe o que é HTTP</span><span class="tag" data-pt="oficina" data-en="workshop">oficina</span></span></li></ol></div>
+          </article>
+          <article class="m-det" id="mundo-07" data-mundo="7" aria-labelledby="mt-7">
+            <p class="m-ato"><span data-pt="Ato 3 · Diagnosticar" data-en="Act 3 · Diagnose">Ato 3 · Diagnosticar</span></p>
+            <h3 id="mt-7"><span class="m-num"><span data-pt="Mundo 07" data-en="World 07">Mundo 07</span></span> <span data-pt="Desempenho" data-en="Performance">Desempenho</span></h3>
+            <p class="m-comp" data-pt="Cache, limites e invalidação" data-en="Caching, limits and invalidation">Cache, limites e invalidação</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Reduzir chamadas sem servir dado desatualizado." data-en="Cut calls without serving stale data.">Reduzir chamadas sem servir dado desatualizado.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Usar cache e limites de uso sabendo quando o dado guardado deixa de valer." data-en="Use caching and rate limits knowing when stored data stops being valid.">Usar cache e limites de uso sabendo quando o dado guardado deixa de valer.</span></p>
+            <div class="m-bloco"><b><span data-pt="As três missões" data-en="The three missions">As três missões</span></b><ol class="m-missoes"><li><span class="mi-n" aria-hidden="true">1</span><span><span data-pt="A conta de outra formiga" data-en="Someone else&#x27;s account">A conta de outra formiga</span></span></li><li><span class="mi-n" aria-hidden="true">2</span><span><span data-pt="A chave que expirou e o balde que transbordou" data-en="The key that expired and the bucket that overflowed">A chave que expirou e o balde que transbordou</span></span></li><li><span class="mi-n" aria-hidden="true">3</span><span><span data-pt="A oficina do portão" data-en="The gate workshop">A oficina do portão</span><span class="tag" data-pt="oficina" data-en="workshop">oficina</span></span></li></ol></div>
+          </article>
+          <article class="m-det" id="mundo-08" data-mundo="8" aria-labelledby="mt-8">
+            <p class="m-ato"><span data-pt="Ato 3 · Diagnosticar" data-en="Act 3 · Diagnose">Ato 3 · Diagnosticar</span></p>
+            <h3 id="mt-8"><span class="m-num"><span data-pt="Mundo 08" data-en="World 08">Mundo 08</span></span> <span data-pt="Filas" data-en="Async">Filas</span></h3>
+            <p class="m-comp" data-pt="Filas, jobs, novas tentativas e dead letter" data-en="Queues, jobs, retries and dead letters">Filas, jobs, novas tentativas e dead letter</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Processar solicitações em segundo plano sem perder nenhuma." data-en="Process requests in the background without losing any.">Processar solicitações em segundo plano sem perder nenhuma.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez." data-en="Build async work with retries and a place for what failed for good.">Montar trabalho assíncrono com novas tentativas e um lugar para o que falhou de vez.</span></p>
+            <div class="m-bloco"><b><span data-pt="As três missões" data-en="The three missions">As três missões</span></b><ol class="m-missoes"><li><span class="mi-n" aria-hidden="true">1</span><span><span data-pt="O relatório que chegou três vezes" data-en="The report that arrived three times">O relatório que chegou três vezes</span></span></li><li><span class="mi-n" aria-hidden="true">2</span><span><span data-pt="A fila que não esvazia" data-en="The queue that won&#x27;t drain">A fila que não esvazia</span></span></li><li><span class="mi-n" aria-hidden="true">3</span><span><span data-pt="O pull request do Tico" data-en="Tico&#x27;s pull request">O pull request do Tico</span><span class="tag" data-pt="oficina" data-en="workshop">oficina</span></span></li></ol></div>
+          </article>
+          <article class="m-det" id="mundo-09" data-mundo="9" aria-labelledby="mt-9">
+            <p class="m-ato"><span data-pt="Ato 3 · Diagnosticar" data-en="Act 3 · Diagnose">Ato 3 · Diagnosticar</span></p>
+            <h3 id="mt-9"><span class="m-num"><span data-pt="Mundo 09" data-en="World 09">Mundo 09</span></span> <span data-pt="Eventos" data-en="Events">Eventos</span></h3>
+            <p class="m-comp" data-pt="Webhooks, assinatura e deduplicação" data-en="Webhooks, signatures and deduplication">Webhooks, assinatura e deduplicação</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Receber eventos de parceiros de forma confiável." data-en="Receive partner events reliably.">Receber eventos de parceiros de forma confiável.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Conferir a assinatura de um webhook e ignorar o mesmo evento repetido." data-en="Check a webhook&#x27;s signature and ignore the same event delivered twice.">Conferir a assinatura de um webhook e ignorar o mesmo evento repetido.</span></p>
+            <div class="m-bloco"><b><span data-pt="As três missões" data-en="The three missions">As três missões</span></b><ol class="m-missoes"><li><span class="mi-n" aria-hidden="true">1</span><span><span data-pt="A assinatura que não confere" data-en="The signature that doesn&#x27;t match">A assinatura que não confere</span></span></li><li><span class="mi-n" aria-hidden="true">2</span><span><span data-pt="O evento que chegou antes da causa" data-en="The event that arrived before its cause">O evento que chegou antes da causa</span></span></li><li><span class="mi-n" aria-hidden="true">3</span><span><span data-pt="O receptor inteiro" data-en="The whole receiver">O receptor inteiro</span><span class="tag" data-pt="oficina" data-en="workshop">oficina</span></span></li></ol></div>
+          </article>
+          <article class="m-det" id="mundo-10" data-mundo="10" aria-labelledby="mt-10">
+            <p class="m-ato"><span data-pt="Ato 4 · Integrar" data-en="Act 4 · Integrate">Ato 4 · Integrar</span></p>
+            <h3 id="mt-10"><span class="m-num"><span data-pt="Mundo 10" data-en="World 10">Mundo 10</span></span> <span data-pt="Alternativas" data-en="Alternatives">Alternativas</span></h3>
+            <p class="m-comp" data-pt="GraphQL, contratos e trade-offs" data-en="GraphQL, contracts and trade-offs">GraphQL, contratos e <span class="sq">trade-offs</span></p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Escolher o tipo de interface pela necessidade de quem usa." data-en="Choose the kind of interface by what its users need.">Escolher o tipo de interface pela necessidade de quem usa.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Comparar REST e GraphQL e defender uma escolha com custos e ganhos." data-en="Compare REST and GraphQL and defend a choice with its costs and gains.">Comparar REST e GraphQL e defender uma escolha com custos e ganhos.</span></p>
+            <div class="m-bloco"><b><span data-pt="As três missões" data-en="The three missions">As três missões</span></b><ol class="m-missoes"><li><span class="mi-n" aria-hidden="true">1</span><span><span data-pt="A tela que pedia o jardim inteiro" data-en="The screen that asked for the whole garden">A tela que pedia o jardim inteiro</span></span></li><li><span class="mi-n" aria-hidden="true">2</span><span><span data-pt="Quatro clientes, quatro interfaces" data-en="Four clients, four interfaces">Quatro clientes, quatro interfaces</span></span></li><li><span class="mi-n" aria-hidden="true">3</span><span><span data-pt="O resolvedor que você escreve" data-en="The resolver you write">O resolvedor que você escreve</span><span class="tag" data-pt="oficina" data-en="workshop">oficina</span></span></li></ol></div>
+          </article>
+          <article class="m-det" id="mundo-11" data-mundo="11" aria-labelledby="mt-11">
+            <p class="m-ato"><span data-pt="Ato 4 · Integrar" data-en="Act 4 · Integrate">Ato 4 · Integrar</span></p>
+            <h3 id="mt-11"><span class="m-num"><span data-pt="Mundo 11" data-en="World 11">Mundo 11</span></span> <span data-pt="Resiliência" data-en="Resilience">Resiliência</span></h3>
+            <p class="m-comp" data-pt="Timeouts, observabilidade e testes" data-en="Timeouts, observability and testing">Timeouts, observabilidade e testes</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Diagnosticar uma falha que passa por vários serviços." data-en="Diagnose a failure that crosses several services.">Diagnosticar uma falha que passa por vários serviços.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Seguir um pedido por logs e métricas e proteger o serviço com timeouts." data-en="Follow a request through logs and metrics and protect the service with timeouts.">Seguir um pedido por logs e métricas e proteger o serviço com timeouts.</span></p>
+            <div class="m-bloco"><b><span data-pt="As três missões" data-en="The three missions">As três missões</span></b><ol class="m-missoes"><li><span class="mi-n" aria-hidden="true">1</span><span><span data-pt="A noite em que o estoque ficou lento" data-en="The night inventory went slow">A noite em que o estoque ficou lento</span></span></li><li><span class="mi-n" aria-hidden="true">2</span><span><span data-pt="Achar a agulha às 3 da manhã" data-en="Finding the needle at 3 a.m.">Achar a agulha às 3 da manhã</span></span></li><li><span class="mi-n" aria-hidden="true">3</span><span><span data-pt="O disjuntor que o Tico escreveu" data-en="The breaker Tico wrote">O disjuntor que o Tico escreveu</span><span class="tag" data-pt="oficina" data-en="workshop">oficina</span></span></li></ol></div>
+          </article>
+          <article class="m-det" id="mundo-12" data-mundo="12" aria-labelledby="mt-12">
+            <p class="m-ato"><span data-pt="Ato 4 · Integrar" data-en="Act 4 · Integrate">Ato 4 · Integrar</span></p>
+            <h3 id="mt-12"><span class="m-num"><span data-pt="Mundo 12" data-en="World 12">Mundo 12</span></span> <span data-pt="Publicação" data-en="Delivery">Publicação</span></h3>
+            <p class="m-comp" data-pt="Documentação, versionamento e integração" data-en="Documentation, versioning and integration">Documentação, versionamento e integração</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Publicar um contrato simulado para outras colônias." data-en="Publish a simulated contract for other colonies.">Publicar um contrato simulado para outras colônias.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Documentar e versionar uma API sem quebrar quem já depende dela." data-en="Document and version an API without breaking anyone who already relies on it.">Documentar e versionar uma API sem quebrar quem já depende dela.</span></p>
+            <div class="m-bloco"><b><span data-pt="As três missões" data-en="The three missions">As três missões</span></b><ol class="m-missoes"><li><span class="mi-n" aria-hidden="true">1</span><span><span data-pt="Mudar sem quebrar quem já integrou" data-en="Changing without breaking who&#x27;s integrated">Mudar sem quebrar quem já integrou</span></span></li><li><span class="mi-n" aria-hidden="true">2</span><span><span data-pt="Desligar a versão antiga sem desligar ninguém" data-en="Switching off the old version without switching off anyone">Desligar a versão antiga sem desligar ninguém</span></span></li><li><span class="mi-n" aria-hidden="true">3</span><span><span data-pt="Duas versões no mesmo balcão" data-en="Two versions at the same counter">Duas versões no mesmo balcão</span><span class="tag" data-pt="oficina" data-en="workshop">oficina</span></span></li></ol></div>
+          </article>
+          <div class="placa-nav">
+            <button type="button" class="btn couro" data-passo="-1"><span data-pt="← Anterior" data-en="← Previous">← Anterior</span></button>
+            <button type="button" class="btn" data-passo="1"><span data-pt="Próximo →" data-en="Next →">Próximo →</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="missao" class="faixa">
+    <div class="wrap">
+      <div class="cabeca placa-areia">
+        <h2><small><span data-pt="Ciclo de jogo" data-en="Game loop">Ciclo de jogo</span></small><span data-pt="Como funciona uma missão" data-en="How a mission works">Como funciona uma missão</span></h2>
+      </div>
+      <ol class="ciclo"><li class="revela"><span class="c-boca" aria-hidden="true"><b>1</b></span><b class="c-nome" data-pt="Observar" data-en="Observe">Observar</b><span class="c-desc" data-pt="Receber o contexto e achar o problema." data-en="Get the context and spot the problem.">Receber o contexto e achar o problema.</span></li><li class="revela"><span class="c-boca" aria-hidden="true"><b>2</b></span><b class="c-nome" data-pt="Prever" data-en="Predict">Prever</b><span class="c-desc" data-pt="Registrar a hipótese ou o resultado esperado." data-en="Write down the hypothesis or expected result.">Registrar a hipótese ou o resultado esperado.</span></li><li class="revela"><span class="c-boca" aria-hidden="true"><b>3</b></span><b class="c-nome" data-pt="Construir" data-en="Build">Construir</b><span class="c-desc" data-pt="Mexer no contrato, nos dados ou nas regras." data-en="Change the contract, the data or the rules.">Mexer no contrato, nos dados ou nas regras.</span></li><li class="revela"><span class="c-boca" aria-hidden="true"><b>4</b></span><b class="c-nome" data-pt="Testar" data-en="Test">Testar</b><span class="c-desc" data-pt="Comparar o que aconteceu com os critérios." data-en="Compare what happened with the criteria.">Comparar o que aconteceu com os critérios.</span></li><li class="revela"><span class="c-boca" aria-hidden="true"><b>5</b></span><b class="c-nome" data-pt="Refletir" data-en="Reflect">Refletir</b><span class="c-desc" data-pt="Explicar o erro, a alternativa e o limite." data-en="Explain the mistake, the alternative and the limit.">Explicar o erro, a alternativa e o limite.</span></li><li class="revela"><span class="c-boca" aria-hidden="true"><b>6</b></span><b class="c-nome" data-pt="Transferir" data-en="Transfer">Transferir</b><span class="c-desc" data-pt="Resolver um caso novo com menos ajuda." data-en="Solve a new case with less help.">Resolver um caso novo com menos ajuda.</span></li></ol>
+
+      <div class="oficina revela">
+        <div class="of-txt placa-areia">
+          <p class="kicker" data-pt="Missão 3 de cada mundo" data-en="Mission 3 of every world">Missão 3 de cada mundo</p>
+          <h3 data-pt="A oficina: você escreve, o jogo confere" data-en="The workshop: you write, the game checks">A oficina: você escreve, o jogo confere</h3>
+          <p data-pt="Na terceira missão de cada mundo, a bancada vira editor. Você escreve a função que atende o pedido, e o jogo roda os casos que já deram problema na colônia: repetição, chave trocada, dois pedidos ao mesmo tempo. Não importa se o código é igual ao de alguém, importa se ele se comporta certo." data-en="In the third mission of each world, the workbench becomes an editor. You write the function that handles the request, and the game runs the cases that have already gone wrong in the colony: retries, swapped keys, two requests at once. It does not matter whether your code matches anyone else&#x27;s, only whether it behaves correctly.">Na terceira missão de cada mundo, a bancada vira editor. Você escreve a função que atende o pedido, e o jogo roda os casos que já deram problema na colônia: repetição, chave trocada, dois pedidos ao mesmo tempo. Não importa se o código é igual ao de alguém, importa se ele se comporta certo.</p>
+        </div>
+        <figure class="of-editor camara-escura" aria-label="Exemplo de oficina: o código e o resultado dos testes" data-aria-pt="Exemplo de oficina: o código e o resultado dos testes" data-aria-en="Workshop example: the code and the test results">
+          <figcaption><span class="of-arq">portao.js</span><span class="of-ex" data-pt="exemplo" data-en="example">exemplo</span></figcaption>
+          <pre class="of-codigo" tabindex="0" role="region" aria-label="Código de portao.js" data-aria-pt="Código de portao.js" data-aria-en="Code of portao.js"><code><span class="ln">function tratar(pedido, ctx) {</span><span class="ln">  const chave = pedido.cabecalhos['idempotency-key'];</span><span class="ln">  const visto = ctx.registro.get(chave);</span><span class="ln">  if (visto) return visto.resposta;</span><span class="ln"> </span><span class="ln">  const novo = ctx.estoque.criar(pedido.corpo);</span><span class="ln">  const resposta = { status: 201, corpo: novo };</span><span class="ln">  ctx.registro.set(chave, { resposta });</span><span class="ln">  return resposta;</span><span class="ln">}</span></code></pre>
+          <p class="of-rola-dica" aria-hidden="true" data-pt="arraste o código para o lado →" data-en="drag the code sideways →">arraste o código para o lado →</p>
+          <ul class="of-testes"><li class="ok"><span class="t-marca"><span data-pt="passou" data-en="passed">passou</span></span><span data-pt="repetir a chamada devolve o mesmo pedido #4512" data-en="retrying the call returns the same order #4512">repetir a chamada devolve o mesmo pedido #4512</span></li><li class="ok"><span class="t-marca"><span data-pt="passou" data-en="passed">passou</span></span><span data-pt="o estoque do setor B conta 12 sementes, não 24" data-en="sector B&#x27;s stock counts 12 seeds, not 24">o estoque do setor B conta 12 sementes, não 24</span></li><li class="falha"><span class="t-marca"><span data-pt="falhou" data-en="failed">falhou</span></span><span data-pt="mesma chave com 30 sementes: esperava 422, veio 201" data-en="same key with 30 seeds: expected 422, got 201">mesma chave com 30 sementes: esperava 422, veio 201</span></li></ul>
+          <div class="of-fala"><img src="../img/retrato-ruth.webp" alt="" width="144" height="144" loading="lazy"><p class="balao"><b class="balao-tit" data-pt="Dona Ruth" data-en="Dona Ruth">Dona Ruth</b> <span data-pt="Quase. Falta comparar o corpo com o que ficou guardado." data-en="Almost. You still need to compare the body with what was stored.">Quase. Falta comparar o corpo com o que ficou guardado.</span></p></div>
+        </figure>
+      </div>
+
+      <div class="pg" id="jogar" data-pergunta="rodadas">
+        <div class="pg-topo placa-areia">
+          <p class="kicker" data-pt="Experimente uma missão" data-en="Try a mission">Experimente uma missão</p>
+          <h3 data-pt="Pedido duplicado" data-en="Duplicate order">Pedido duplicado</h3>
+          <p class="pg-convite" data-pt="A joaninha Tico atende o balcão e recebe três folhas com a mesma chave. Decida o que o serviço responde a cada uma." data-en="Tico the ladybug runs the counter and gets three slips with the same key. Decide what the service answers to each one.">A joaninha Tico atende o balcão e recebe três folhas com a mesma chave. Decida o que o serviço responde a cada uma.</p>
+        </div>
+        <div class="pg-corpo">
+          <div class="pg-jogo">
+        <div class="pg-rodada" data-rodada="1">
+          <div class="pg-folha camara-escura">
+            <p class="pg-aviso"><span data-pt="Balcão do setor B, simulado" data-en="Sector B counter, simulated">Balcão do setor B, simulado</span></p>
+            <div class="pg-situacao"><p class="pg-antes" data-pt="Chega a primeira folha com a chave folha-77: 12 sementes para o setor B. Ninguém usou essa chave antes." data-en="The first slip with key leaf-77 arrives: 12 seeds for sector B. Nobody has used this key before.">Chega a primeira folha com a chave <span class="sq">folha-77</span>: 12 sementes para o setor B. Ninguém usou essa chave antes.</p><p class="pg-depois" data-pt="As 12 sementes entraram na caixa do setor B, e a chave folha-77 ficou guardada." data-en="The 12 seeds went into sector B&#x27;s box, and the key leaf-77 is stored.">As 12 sementes entraram na caixa do setor B, e a chave <span class="sq">folha-77</span> ficou guardada.</p></div>
+          </div>
+          <div class="pg-escolha">
+            <h4 tabindex="-1"><span class="pg-conta"><span data-pt="Pedido 1 de 3" data-en="Order 1 of 3">Pedido 1 de 3</span></span> <span data-pt="O que o serviço faz?" data-en="What does the service do?">O que o serviço faz?</span></h4>
+            <ul class="pg-ops">
+              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="O pedido chegou inteiro. Pedir de novo só cria fila. Tente outra saída." data-diz-en="The order arrived complete. Asking again only makes a queue. Try another way."><span class="l" aria-hidden="true">A</span><span class="pg-op-tx"><span data-pt="Pedir que mandem de novo, para ter certeza" data-en="Ask them to send it again, to be sure">Pedir que mandem de novo, para ter certeza</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="O pedido chegou inteiro. Pedir de novo só cria fila." data-en="The order arrived complete. Asking again only makes a queue.">O pedido chegou inteiro. Pedir de novo só cria fila.</span></span></span></button></li>
+              <li><button type="button" class="pg-op" data-certa="1" data-diz-pt="Isso. 201 quer dizer criado, e a chave guardada vai ser útil já já." data-diz-en="That&#x27;s it. 201 means created, and the stored key is about to be useful."><span class="l" aria-hidden="true">B</span><span class="pg-op-tx"><span data-pt="Registrar o pedido, guardar a chave e responder 201" data-en="Record the order, store the key and answer 201">Registrar o pedido, guardar a chave e responder 201</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Isso. 201 quer dizer criado, e a chave guardada vai ser útil já já." data-en="That&#x27;s it. 201 means created, and the stored key is about to be useful.">Isso. 201 quer dizer criado, e a chave guardada vai ser útil já já.</span></span></span></button></li>
+              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="O setor B acharia que está tudo certo, e as sementes não existiriam. Tente outra saída." data-diz-en="Sector B would think all is well, and the seeds would not exist. Try another way."><span class="l" aria-hidden="true">C</span><span class="pg-op-tx"><span data-pt="Responder 200 sem anotar nada" data-en="Answer 200 and write nothing down">Responder 200 sem anotar nada</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="O setor B acharia que está tudo certo, e as sementes não existiriam." data-en="Sector B would think all is well, and the seeds would not exist.">O setor B acharia que está tudo certo, e as sementes não existiriam.</span></span></span></button></li>
+            </ul>
+            <button type="button" class="btn" data-segue hidden><span data-pt="Continuar" data-en="Continue">Continuar</span></button>
+          </div>
+        </div>
+        <div class="pg-rodada" data-rodada="2" hidden>
+          <div class="pg-folha camara-escura">
+            <p class="pg-aviso"><span data-pt="Balcão do setor B, simulado" data-en="Sector B counter, simulated">Balcão do setor B, simulado</span></p>
+            <p class="pg-situacao" data-pt="A resposta se perdeu no túnel. Sem saber se deu certo, o setor B manda a mesma folha outra vez: mesma chave, mesmas 12 sementes." data-en="The answer got lost in the tunnel. Not knowing if it worked, sector B sends the same slip again: same key, same 12 seeds.">A resposta se perdeu no túnel. Sem saber se deu certo, o setor B manda a mesma folha outra vez: mesma chave, mesmas 12 sementes.</p>
+          </div>
+          <div class="pg-escolha">
+            <h4 tabindex="-1"><span class="pg-conta"><span data-pt="Pedido 2 de 3" data-en="Order 2 of 3">Pedido 2 de 3</span></span> <span data-pt="E agora?" data-en="And now?">E agora?</span></h4>
+            <ul class="pg-ops">
+              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="O setor B queria 12 e ficaria com 24. Tente outra saída." data-diz-en="Sector B wanted 12 and would end up with 24. Try another way."><span class="l" aria-hidden="true">A</span><span class="pg-op-tx"><span data-pt="Registrar mais 12 sementes" data-en="Record 12 more seeds">Registrar mais 12 sementes</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="O setor B queria 12 e ficaria com 24." data-en="Sector B wanted 12 and would end up with 24.">O setor B queria 12 e ficaria com 24.</span></span></span></button></li>
+              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Sem resposta, ele vai tentar de novo, e de novo. Tente outra saída." data-diz-en="With no answer, they will try again and again. Try another way."><span class="l" aria-hidden="true">B</span><span class="pg-op-tx"><span data-pt="Não responder, porque é repetido" data-en="Do not answer, because it is a repeat">Não responder, porque é repetido</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Sem resposta, ele vai tentar de novo, e de novo." data-en="With no answer, they will try again and again.">Sem resposta, ele vai tentar de novo, e de novo.</span></span></span></button></li>
+              <li><button type="button" class="pg-op" data-certa="1" data-diz-pt="Isso. Repetir ficou seguro: a resposta chega e o estoque não muda. O nome disso é idempotência." data-diz-en="That&#x27;s it. Retrying became safe: the answer arrives and the stock does not change. This is called idempotency."><span class="l" aria-hidden="true">C</span><span class="pg-op-tx"><span data-pt="Devolver a resposta do pedido já registrado" data-en="Return the answer of the order already recorded">Devolver a resposta do pedido já registrado</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Isso. Repetir ficou seguro: a resposta chega e o estoque não muda. O nome disso é idempotência." data-en="That&#x27;s it. Retrying became safe: the answer arrives and the stock does not change. This is called idempotency.">Isso. Repetir ficou seguro: a resposta chega e o estoque não muda. O nome disso é idempotência.</span></span></span></button></li>
+            </ul>
+            <button type="button" class="btn" data-segue hidden><span data-pt="Continuar" data-en="Continue">Continuar</span></button>
+          </div>
+        </div>
+        <div class="pg-rodada" data-rodada="3" hidden>
+          <div class="pg-folha camara-escura">
+            <p class="pg-aviso"><span data-pt="Balcão do setor B, simulado" data-en="Sector B counter, simulated">Balcão do setor B, simulado</span></p>
+            <p class="pg-situacao" data-pt="Chega mais uma folha com a chave folha-77, só que agora pede 30 sementes." data-en="One more slip with key leaf-77 arrives, but now it asks for 30 seeds.">Chega mais uma folha com a chave <span class="sq">folha-77</span>, só que agora pede 30 sementes.</p>
+          </div>
+          <div class="pg-escolha">
+            <h4 tabindex="-1"><span class="pg-conta"><span data-pt="Pedido 3 de 3" data-en="Order 3 of 3">Pedido 3 de 3</span></span> <span data-pt="Qual é a resposta certa?" data-en="What is the right answer?">Qual é a resposta certa?</span></h4>
+            <ul class="pg-ops">
+              <li><button type="button" class="pg-op" data-certa="1" data-diz-pt="Isso. Mesma chave com outro conteúdo é engano de quem enviou. Um erro claro, como o 422, ajuda a corrigir." data-diz-en="That&#x27;s it. Same key with different content is the sender&#x27;s mistake. A clear error, such as 422, helps fix it."><span class="l" aria-hidden="true">A</span><span class="pg-op-tx"><span data-pt="Recusar com um erro que explica: chave já usada em outro pedido" data-en="Refuse with an error that explains: key already used by another order">Recusar com um erro que explica: chave já usada em outro pedido</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Isso. Mesma chave com outro conteúdo é engano de quem enviou. Um erro claro, como o 422, ajuda a corrigir." data-en="That&#x27;s it. Same key with different content is the sender&#x27;s mistake. A clear error, such as 422, helps fix it.">Isso. Mesma chave com outro conteúdo é engano de quem enviou. Um erro claro, como o 422, ajuda a corrigir.</span></span></span></button></li>
+              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="O pedido antigo sumiria sem ninguém saber. Tente outra saída." data-diz-en="The old order would vanish without anyone knowing. Try another way."><span class="l" aria-hidden="true">B</span><span class="pg-op-tx"><span data-pt="Trocar 12 por 30 sem avisar" data-en="Swap 12 for 30 without telling anyone">Trocar 12 por 30 sem avisar</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="O pedido antigo sumiria sem ninguém saber." data-en="The old order would vanish without anyone knowing.">O pedido antigo sumiria sem ninguém saber.</span></span></span></button></li>
+              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Ele leria sucesso e esperaria 30 sementes que não vêm. Tente outra saída." data-diz-en="They would read success and wait for 30 seeds that never come. Try another way."><span class="l" aria-hidden="true">C</span><span class="pg-op-tx"><span data-pt="Devolver o pedido de 12, como antes" data-en="Return the 12-seed order, as before">Devolver o pedido de 12, como antes</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Ele leria sucesso e esperaria 30 sementes que não vêm." data-en="They would read success and wait for 30 seeds that never come.">Ele leria sucesso e esperaria 30 sementes que não vêm.</span></span></span></button></li>
+            </ul>
+            <button type="button" class="btn" data-segue hidden><span data-pt="Continuar" data-en="Continue">Continuar</span></button>
+          </div>
+        </div>
+            <div class="pg-fim placa-areia" data-fim hidden>
+              <img src="../img/retrato-tico.webp" alt="" width="144" height="144" loading="lazy">
+              <div>
+                <h4 data-pt="Doze sementes, uma vez só" data-en="Twelve seeds, only once">Doze sementes, uma vez só</h4>
+                <p data-pt="Três folhas com a mesma chave, três respostas: criar, repetir a resposta e recusar explicando. O Tico pendurou a regra no balcão." data-en="Three slips with the same key, three answers: create, repeat the answer, and refuse with an explanation. Tico pinned the rule on the counter.">Três folhas com a mesma chave, três respostas: criar, repetir a resposta e recusar explicando. O Tico pendurou a regra no balcão.</p>
+                <p class="pg-onde" data-pt="No jogo, este caso é a missão 2 do Mundo 4, Armazém." data-en="In the game, this case is mission 2 of World 4, Storage.">No jogo, este caso é a missão 2 do Mundo 4, Armazém.</p>
+                <div class="pg-fim-acoes"><a class="btn" href="../"><span data-pt="Jogar o jogo completo" data-en="Play the full game">Jogar o jogo completo</span></a><button type="button" class="btn couro" data-denovo><span data-pt="Jogar de novo" data-en="Play again">Jogar de novo</span></button></div>
+              </div>
+            </div>
+            <noscript><p class="pg-sem-js"><span data-pt="Para jogar aqui, ligue o JavaScript do navegador." data-en="To play here, turn on JavaScript in your browser.">Para jogar aqui, ligue o JavaScript do navegador.</span></p></noscript>
+          </div>
+          <div class="pg-lado camara-escura">
+            <div class="pg-balao balao"><div role="status" data-certo-pt="É essa. Leia o porquê na resposta." data-certo-en="That is the one. Read why on the answer." data-errado-pt="Ainda não. Leia o motivo na resposta e tente outra." data-errado-en="Not yet. Read why on the answer and try another." data-acabou-pt="Missão cumprida!" data-acabou-en="Mission done!"><p class="balao-tit" data-pt="Tico, aprendiz" data-en="Tico, apprentice">Tico, aprendiz</p><p data-fala><span data-pt="A chave é o nome do pedido. Se ela voltar, é pedido novo ou é o mesmo de antes?" data-en="The key is the name of the order. If it comes back, is it a new order or the same one as before?">A chave é o nome do pedido. Se ela voltar, é pedido novo ou é o mesmo de antes?</span></p><p class="sr" data-fala-motivo><span data-pt="" data-en=""></span></p></div></div>
+            <img class="pg-tico" src="../img/tico.webp" alt="" width="380" height="220" loading="lazy">
+          </div>
+        </div>
+      </div>
+      <details class="pg-mais placa-areia"><summary><span data-pt="Como essa missão funciona no jogo" data-en="How this mission works in the game">Como essa missão funciona no jogo</span><span class="pg-mais-abre" aria-hidden="true"></span></summary>
+          <ol class="demo-linha">
+            <li><h4 data-pt="A situação" data-en="The situation">A situação</h4><p data-pt="Uma estação envia POST /pedidos com a chave de idempotência X. O servidor registra o pedido, mas a resposta se perde no túnel, e o cliente repete a chamada." data-en="A station sends POST /orders with idempotency key X. The server records the order, but the response gets lost in the tunnel, and the client retries the call.">Uma estação envia POST /pedidos com a chave de idempotência X. O servidor registra o pedido, mas a resposta se perde no túnel, e o cliente repete a chamada.</p></li>
+            <li><h4 data-pt="O que você faz" data-en="What you do">O que você faz</h4><p data-pt="Você monta o contrato e compara o estoque nos dois cenários: quando a repetição cria um pedido novo e quando devolve o resultado já registrado." data-en="You build the contract and compare the stock in both scenarios: when the retry creates a new order and when it returns the result already recorded.">Você monta o contrato e compara o estoque nos dois cenários: quando a repetição cria um pedido novo e quando devolve o resultado já registrado.</p></li>
+            <li class="ok"><h4 data-pt="Como sabe que acertou" data-en="How you know you got it">Como sabe que acertou</h4><p data-pt="Com a mesma chave e o mesmo conteúdo, existe um único pedido efetivo. Mesma chave com conteúdo diferente é um conflito tratado de forma explícita." data-en="With the same key and the same body, there is a single effective order. Same key with a different body is a conflict handled explicitly.">Com a mesma chave e o mesmo conteúdo, existe um único pedido efetivo. Mesma chave com conteúdo diferente é um conflito tratado de forma explícita.</p></li>
+            <li><h4 data-pt="E se mudar?" data-en="What if it changes?">E se mudar?</h4><p data-pt="Agora a falha acontece no meio da gravação, e dois reenvios chegam ao mesmo tempo. O estoque precisa continuar consistente." data-en="Now the failure happens halfway through the write, and two retries arrive at the same time. The stock has to stay consistent.">Agora a falha acontece no meio da gravação, e dois reenvios chegam ao mesmo tempo. O estoque precisa continuar consistente.</p></li>
+          </ol>
+      </details>
+    </div>
+  </section>
+
+  <section id="personagens" class="faixa">
+    <div class="wrap">
+      <div class="cabeca placa-areia">
+        <h2><small><span data-pt="Personagens" data-en="Characters">Personagens</span></small><span data-pt="Quem está com você na colônia" data-en="Who is with you in the colony">Quem está com você na colônia</span></h2>
+      </div>
+      <ul class="pers">
+        <li class="revela p-ada">
+          <div class="p-camara" aria-hidden="true"><img src="../img/ada.webp" alt="" width="580" height="520" loading="lazy"></div>
+          <div class="p-placa placa-areia"><h3>Ada</h3><p class="p-papel"><span data-pt="Guia" data-en="Guide">Guia</span> · <span class="sem-quebra" data-pt="formiga engenheira" data-en="engineer ant">formiga engenheira</span></p><p class="p-desc" data-pt="Conhece cada túnel da colônia Atlas. Orienta, faz boas perguntas e mostra o mapa dos serviços, mas nunca resolve o desafio por você." data-en="Knows every tunnel of the Atlas colony. She guides, asks good questions and shows the service map, but never solves the challenge for you.">Conhece cada túnel da colônia Atlas. Orienta, faz boas perguntas e mostra o mapa dos serviços, mas nunca resolve o desafio por você.</p></div>
+        </li>
+        <li class="revela p-tico">
+          <div class="p-camara" aria-hidden="true"><img src="../img/tico.webp" alt="" width="380" height="220" loading="lazy"></div>
+          <div class="p-placa placa-areia"><h3>Tico</h3><p class="p-papel"><span data-pt="Aprendiz" data-en="Apprentice">Aprendiz</span> · <span class="sem-quebra" data-pt="joaninha, operário novo" data-en="ladybug, new worker">joaninha, operário novo</span></p><p class="p-desc" data-pt="Chega com hipóteses pela metade e muita vontade. Os erros dele viram ponto de partida para você explicar o que faltou." data-en="Shows up with half-formed hypotheses and lots of energy. His mistakes become the starting point for you to explain what was missing.">Chega com hipóteses pela metade e muita vontade. Os erros dele viram ponto de partida para você explicar o que faltou.</p></div>
+        </li>
+        <li class="revela p-ruth">
+          <div class="p-camara" aria-hidden="true"><img src="../img/ruth.webp" alt="" width="410" height="200" loading="lazy"></div>
+          <div class="p-placa placa-areia"><h3>Dona Ruth</h3><p class="p-papel"><span data-pt="Mentora de campo" data-en="Field mentor">Mentora de campo</span> · <span class="sem-quebra" data-pt="tatuzinho-de-jardim" data-en="pill bug">tatuzinho-de-jardim</span></p><p class="p-desc" data-pt="Cuida da operação da colônia há anos e questiona todo resultado: funciona com dois pedidos ao mesmo tempo? E se o túnel cair?" data-en="Has run the colony&#x27;s operations for years and questions every result: does it work with two requests at once? What if the tunnel goes down?">Cuida da operação da colônia há anos e questiona todo resultado: funciona com dois pedidos ao mesmo tempo? E se o túnel cair?</p></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="projeto" class="faixa">
+    <div class="wrap projeto-final">
+      <div class="final-txt placa-areia revela">
+        <span class="final-boca" aria-hidden="true"><img src="../img/camara-cheia.webp" alt="" width="150" height="104" loading="lazy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M7 20h10M5 7h14M5 7l-3 6h6zM19 7l-3 6h6zM12 4l-1-1h2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h2><small><span data-pt="Projeto final" data-en="Final project">Projeto final</span></small><span data-pt="A API de abastecimento da Colônia Atlas" data-en="The Atlas Colony supply API">A API de abastecimento da Colônia Atlas</span></h2>
+        <p data-pt="Três colônias vizinhas vão pedir sementes e folhas à Atlas por uma API nova. Você desenha tudo antes de abrir: contrato, validação, permissões, gravação segura, o que acontece quando algo falha e como a API muda sem quebrar ninguém. São oito decisões, sem dicas, e a Dona Ruth revisa o seu desenho como se fosse um incidente." data-en="Three neighbouring colonies will order seeds and leaves from Atlas through a new API. You design all of it before it opens: contract, validation, permissions, safe writes, what happens when something fails and how the API changes without breaking anyone. Eight decisions, no hints, and Dona Ruth reviews your design as if it were an incident.">Três colônias vizinhas vão pedir sementes e folhas à Atlas por uma API nova. Você desenha tudo antes de abrir: contrato, validação, permissões, gravação segura, o que acontece quando algo falha e como a API muda sem quebrar ninguém. São oito decisões, sem dicas, e a Dona Ruth revisa o seu desenho como se fosse um incidente.</p>
+      </div>
+      <div class="rubrica-caixa camara-escura revela">
+        <p class="kicker" data-pt="Como o domínio é medido" data-en="How mastery is measured">Como o domínio é medido</p>
+        <ul class="rubrica"><li class="revela rb-20"><b data-pt="Compreensão" data-en="Understanding">Compreensão</b><span class="r-pote" aria-hidden="true"><i></i></span><span class="r-peso">20%</span><span class="r-ev" data-pt="Explica conceitos e pré-condições." data-en="Explains concepts and preconditions.">Explica conceitos e <span class="sq">pré-condições</span>.</span></li><li class="revela rb-30"><b data-pt="Aplicação" data-en="Application">Aplicação</b><span class="r-pote" aria-hidden="true"><i></i></span><span class="r-peso">30%</span><span class="r-ev" data-pt="Resolve a tarefa e valida o resultado." data-en="Solves the task and validates the result.">Resolve a tarefa e valida o resultado.</span></li><li class="revela rb-30"><b data-pt="Transferência" data-en="Transfer">Transferência</b><span class="r-pote" aria-hidden="true"><i></i></span><span class="r-peso">30%</span><span class="r-ev" data-pt="Adapta o método a um problema que não viu." data-en="Adapts the method to a problem it has not seen.">Adapta o método a um problema que não viu.</span></li><li class="revela rb-20"><b data-pt="Justificativa" data-en="Justification">Justificativa</b><span class="r-pote" aria-hidden="true"><i></i></span><span class="r-peso">20%</span><span class="r-ev" data-pt="Comunica limites, escolhas e riscos." data-en="Communicates limits, choices and risks.">Comunica limites, escolhas e riscos.</span></li></ul>
+        <p class="nota" data-pt="O projeto final dá uma nota de 0 a 100, com o comentário de cada escolha. A aprovação vem a partir de 80; dá para refazer, e vale a melhor nota. XP não compensa erro crítico. Quem conclui as 36 missões e o projeto recebe certificado de curso livre." data-en="The final project gives a score from 0 to 100, with feedback on each choice. You pass from 80; you can redo it, and your best score counts. XP never makes up for a critical mistake. Finishing the 36 missions and the project earns a free-course certificate.">O projeto final dá uma nota de 0 a 100, com o comentário de cada escolha. A aprovação vem a partir de 80; dá para refazer, e vale a melhor nota. XP não compensa erro crítico. Quem conclui as 36 missões e o projeto recebe certificado de curso livre.</p>
+      </div>
+    </div>
+    <div class="wrap no-jogo">
+      <h2 class="nj-tit"><span data-pt="O que tem no jogo" data-en="What is in the game">O que tem no jogo</span></h2>
+      <ul class="nj"><li class="revela"><b class="nj-n">36</b><span class="nj-t" data-pt="missões" data-en="missions">missões</span><span class="nj-d" data-pt="Três por mundo, cada uma com um caso da colônia, perguntas e um desafio de transferência." data-en="Three per world, each with a colony case, questions and a transfer challenge.">Três por mundo, cada uma com um caso da colônia, perguntas e um desafio de transferência.</span></li><li class="revela"><b class="nj-n">12</b><span class="nj-t" data-pt="oficinas de código" data-en="code workshops">oficinas de código</span><span class="nj-d" data-pt="A terceira missão de cada mundo: você escreve a rota em JavaScript e o jogo confere pelo comportamento." data-en="The third mission of each world: you write the route in JavaScript and the game checks it by its behaviour.">A terceira missão de cada mundo: você escreve a rota em JavaScript e o jogo confere pelo comportamento.</span></li><li class="revela"><b class="nj-n">1</b><span class="nj-t" data-pt="projeto final" data-en="final project">projeto final</span><span class="nj-d" data-pt="Oito decisões para desenhar a API de abastecimento, com nota e comentário de cada escolha." data-en="Eight decisions to design the supply API, with a score and feedback on each choice.">Oito decisões para desenhar a API de abastecimento, com nota e comentário de cada escolha.</span></li><li class="revela"><b class="nj-n">PT/EN</b><span class="nj-t" data-pt="bilíngue" data-en="bilingual">bilíngue</span><span class="nj-d" data-pt="Revisão espaçada, diário de regras, conquistas e certificado, sem conta e sem instalar nada." data-en="Spaced review, a rule journal, achievements and a certificate, no account and nothing to install.">Revisão espaçada, diário de regras, conquistas e certificado, sem conta e sem instalar nada.</span></li></ul>
+      <p class="nj-acao"><a class="btn grande" href="../"><span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+    </div>
+  </section>
+
+  <section id="principios" class="faixa">
+    <div class="wrap principios">
+      <h2><small><span data-pt="Princípios" data-en="Principles">Princípios</span></small><span data-pt="Simulado, acessível e sem pressa" data-en="Simulated, accessible and unhurried">Simulado, acessível e sem pressa</span></h2>
+      <ul class="princ"><li class="revela"><span class="c-boca" aria-hidden="true"><b>1</b></span><span class="pr-tx"><b data-pt="Tudo simulado" data-en="Everything simulated">Tudo simulado</b><span data-pt="Nenhum segredo real, nenhuma chave de verdade. Os serviços rodam num ambiente de mentira, feito para errar sem medo." data-en="No real secrets, no real keys. Services run in a pretend environment, built for making mistakes without fear.">Nenhum segredo real, nenhuma chave de verdade. Os serviços rodam num ambiente de mentira, feito para errar sem medo.</span></span></li><li class="revela"><span class="c-boca" aria-hidden="true"><b>2</b></span><span class="pr-tx"><b data-pt="Autorização no servidor" data-en="Authorisation on the server">Autorização no servidor</b><span data-pt="O jogo ensina a conferir permissões onde elas importam, e não só na tela." data-en="The game teaches you to check permissions where they matter, not just on screen.">O jogo ensina a conferir permissões onde elas importam, e não só na tela.</span></span></li><li class="revela"><span class="c-boca" aria-hidden="true"><b>3</b></span><span class="pr-tx"><b data-pt="Sem pressa artificial" data-en="No artificial rush">Sem pressa artificial</b><span data-pt="Sem cronômetro, sem ranking obrigatório, sem perder progresso por ficar dias fora." data-en="No timer, no mandatory ranking, no lost progress for being away for days.">Sem cronômetro, sem ranking obrigatório, sem perder progresso por ficar dias fora.</span></span></li><li class="revela"><span class="c-boca" aria-hidden="true"><b>4</b></span><span class="pr-tx"><b data-pt="Acessível" data-en="Accessible">Acessível</b><span data-pt="Teclado e foco visível, texto ampliável, mapas com alternativa em texto e feedback que não depende só de cor ou som." data-en="Keyboard and visible focus, scalable text, maps with a text alternative and feedback that never relies on colour or sound alone.">Teclado e foco visível, texto ampliável, mapas com alternativa em texto e feedback que não depende só de cor ou som.</span></span></li></ul>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="wrap rodape-in">
+    <img class="rodape-ruth" src="../img/ruth.webp" alt="" width="410" height="200" loading="lazy">
+    <div>
+    <p><a class="marca" href="../">Ant<b>.api</b></a></p>
+    <p data-pt="Ant.api faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, sem cadastro, e roda no navegador." data-en="Ant.api is part of Code Fauna, a free and open source collection of games to learn technology. The game is free, needs no sign-up and runs in the browser.">Ant.api faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, sem cadastro, e roda no navegador.</p>
+    <p class="links"><a href="../"><span data-pt="Jogar" data-en="Play">Jogar</span></a><a href="./" aria-current="page"><span data-pt="Ementa" data-en="Syllabus">Ementa</span></a><a href="../aulas/"><span data-pt="Aulas para ler" data-en="Lessons to read">Aulas para ler</span></a><a href="/code-fauna/"><span data-pt="Todos os jogos da Code Fauna" data-en="All Code Fauna games">Todos os jogos da Code Fauna</span></a><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a><a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a><a href="https://github.com/YUCAVALCANTE/ant-api"><span data-pt="Código no GitHub" data-en="Code on GitHub">Código no GitHub</span></a><a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/ant-api.md"><span data-pt="Documento de design (GDD)" data-en="Design document (GDD)">Documento de design (GDD)</span></a></p>
+    <p class="licenca"><span data-pt="Código sob" data-en="Code under">Código sob</span> <span class="sem-quebra">AGPL-3.0</span><span data-pt=", conteúdo e arte sob" data-en=", content and art under">, conteúdo e arte sob</span> <span class="sem-quebra">CC BY-NC-SA 4.0</span>.</p>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js?v=9"></script>
+</body>
+</html>

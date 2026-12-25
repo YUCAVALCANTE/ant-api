@@ -1,5 +1,5 @@
-// Site da ementa · idioma PT/EN, pausa das animações, mapa dos mundos, painel animado e revelação ao rolar.
-// Mesmo código em todos os sites de ementa da Code Fauna; a identidade de cada jogo fica em css/tema.css.
+// Site da ementa · idioma PT/EN, pausa das animações, mapa do formigueiro (um mundo aberto por vez e os túneis entre as
+// câmaras, como no jogo), missão de amostra, painel animado e revelação ao rolar. O estilo fica em css/ementa.css.
 (function () {
   'use strict';
   var raiz = document.documentElement;
@@ -10,6 +10,29 @@
   var sistema = window.matchMedia('(prefers-reduced-motion: reduce)');
   function parado() { return sistema.matches || raiz.dataset.movimento === 'parado'; }
 
+  /* ---------- Termos com hífen não quebram no hífen (o texto não muda; código fica de fora) ---------- */
+  var HIFEN = /(^|[^\w\u00C0-\u024F-])([\w\u00C0-\u024F]+(?:-[\w\u00C0-\u024F]+)+)(?![\w\u00C0-\u024F-])/g;
+  var FORA = 'code,pre,kbd,samp,textarea,option,script,style,svg,title,.sq,.sem-quebra';
+  function semQuebraHifen(raizEl) {
+    var w = document.createTreeWalker(raizEl, NodeFilter.SHOW_TEXT), nos = [], n;
+    while ((n = w.nextNode())) if (n.nodeValue.indexOf('-') >= 0 && !(n.parentElement && n.parentElement.closest(FORA))) nos.push(n);
+    nos.forEach(function (no) {
+      var txt = no.nodeValue, partes = [], i = 0, m;
+      HIFEN.lastIndex = 0;
+      while ((m = HIFEN.exec(txt))) {
+        var ini = m.index + m[1].length;
+        if (ini > i) partes.push(document.createTextNode(txt.slice(i, ini)));
+        var sq = document.createElement('span'); sq.className = 'sq'; sq.textContent = m[2]; partes.push(sq);
+        i = ini + m[2].length;
+      }
+      if (!partes.length) return;
+      if (i < txt.length) partes.push(document.createTextNode(txt.slice(i)));
+      var pai = no.parentNode;
+      partes.forEach(function (p) { pai.insertBefore(p, no); });
+      pai.removeChild(no);
+    });
+  }
+
   /* ---------- Idioma ---------- */
   var idioma = 'pt';
   function definirIdioma(l) {
@@ -18,6 +41,7 @@
     document.querySelectorAll('[data-pt]').forEach(function (el) { el.textContent = el.getAttribute('data-' + idioma); });
     document.querySelectorAll('[data-aria-pt]').forEach(function (el) { el.setAttribute('aria-label', el.getAttribute('data-aria-' + idioma)); });
     document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === idioma)); });
+    semQuebraHifen(document.body);
     var t = document.body.getAttribute('data-titulo-' + idioma); if (t) document.title = t;
     gravar(CHAVE_IDIOMA, idioma);
   }
@@ -57,6 +81,7 @@
     if (balao) balao.textContent = (n < 10 ? '0' : '') + n;
     if (placa && !parado()) { placa.classList.remove('troca'); void placa.offsetWidth; placa.classList.add('troca'); }
     posicionar();
+    cavarTuneis();
     if (foco && estreito.matches && placa) placa.scrollIntoView({ block: 'nearest', behavior: parado() ? 'auto' : 'smooth' });
   }
   function posicionar() {
@@ -70,7 +95,45 @@
   document.querySelectorAll('[data-passo]').forEach(function (b) {
     b.addEventListener('click', function () { abrir(atual + (+b.dataset.passo)); var bt = botoes[atual - 1]; if (bt) bt.focus({ preventScroll: estreito.matches }); });
   });
-  if (estreito.addEventListener) estreito.addEventListener('change', posicionar);
+  if (estreito.addEventListener) estreito.addEventListener('change', function () { posicionar(); cavarTuneis(); });
+
+  /* ---------- Túneis do formigueiro: um caminho cavado de uma câmara à seguinte, na ordem do curso (como no jogo) ---------- */
+  function cavarTuneis() {
+    var palco = document.querySelector('.corte-mapa'), svg = palco && palco.querySelector('.tuneis');
+    if (!svg) return;
+    var NS = 'http://www.w3.org/2000/svg', base = palco.getBoundingClientRect();
+    svg.setAttribute('viewBox', '0 0 ' + base.width + ' ' + base.height);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var bocas = Array.prototype.map.call(palco.querySelectorAll('.cm-boca'), function (el) {
+      var r = el.getBoundingClientRect();
+      return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height * .55, w: r.width, h: r.height };
+    });
+    var pl = null;
+    if (placa && palco.contains(placa)) { var pr = placa.getBoundingClientRect(); pl = { top: pr.top - base.top, bottom: pr.bottom - base.top }; }
+    for (var i = 0; i + 1 < bocas.length; i++) {
+      var a = bocas[i], b = bocas[i + 1], d;
+      if (!a.w || !b.w) continue;
+      if (Math.abs(a.y - b.y) < a.h * .6) {
+        // a barriga acompanha o vão: num vão curto (o ato 4, com quatro câmaras) desce menos e abre mais, sem dobra em V
+        var sg = b.x > a.x ? 1 : -1, x1 = a.x + sg * a.w * .42, x2 = b.x - sg * b.w * .42, vao = Math.abs(x2 - x1), fundo = Math.min(26, vao * .2);
+        d = 'M' + x1 + ',' + a.y + ' C' + (x1 + sg * vao * .3) + ',' + (a.y + fundo) + ' ' + (x2 - sg * vao * .3) + ',' + (b.y + fundo) + ' ' + x2 + ',' + b.y;
+      } else {
+        var y1 = a.y + a.h * .36, y2 = b.y - b.h * .5;
+        // no celular o painel do mundo aberto fica entre as duas câmaras: o túnel desce reto por trás dele
+        // e sai embaixo do mesmo lado em que entrou, e só então faz a curva até a câmara seguinte
+        if (pl && pl.top > y1 && pl.bottom < y2) { d = 'M' + a.x + ',' + y1 + ' L' + a.x + ',' + pl.bottom; y1 = pl.bottom; } else d = 'M' + a.x + ',' + y1;
+        var dy = (y2 - y1) / 2;
+        d += ' C' + a.x + ',' + (y1 + dy) + ' ' + b.x + ',' + (y2 - dy) + ' ' + b.x + ',' + y2;
+      }
+      ['tunel-parede', 'tunel-vao', 'tunel-chao'].forEach(function (c) {
+        var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', c); svg.appendChild(p);
+      });
+    }
+  }
+  var tempoTunel = null;
+  window.addEventListener('resize', function () { clearTimeout(tempoTunel); tempoTunel = setTimeout(cavarTuneis, 120); });
+  window.addEventListener('load', cavarTuneis);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(cavarTuneis);
   if (dets.length) abrir(1);
 
   /* ---------- Pergunta para jogar: achar os sinais, depois decidir ---------- */
@@ -82,7 +145,7 @@
     var decide = pg.querySelector('[data-decide]'), fim = pg.querySelector('[data-fim]');
     var comeco = { pt: fala.dataset.pt, en: fala.dataset.en };
     // guarda os dois idiomas na fala, para a troca PT/EN continuar funcionando
-    function dizer(pt, en) { fala.setAttribute('data-pt', pt); fala.setAttribute('data-en', en); fala.textContent = idioma === 'en' ? en : pt; }
+    function dizer(pt, en) { fala.setAttribute('data-pt', pt); fala.setAttribute('data-en', en); fala.textContent = idioma === 'en' ? en : pt; semQuebraHifen(fala); }
     function achados() { return partes.filter(function (b) { return b.dataset.sinal === '1' && b.getAttribute('aria-pressed') === 'true'; }).length; }
     partes.forEach(function (b) {
       b.addEventListener('click', function () {
@@ -115,7 +178,7 @@
     var fala = pg.querySelector('[data-fala] span'), fim = pg.querySelector('[data-fim]');
     var comeco = { pt: fala.dataset.pt, en: fala.dataset.en };
     var motivo = pg.querySelector('[data-fala-motivo] span'), reacao = pg.querySelector('[data-certo-pt]').dataset;
-    function escrever(el, pt, en) { el.setAttribute('data-pt', pt); el.setAttribute('data-en', en); el.textContent = idioma === 'en' ? en : pt; }
+    function escrever(el, pt, en) { el.setAttribute('data-pt', pt); el.setAttribute('data-en', en); el.textContent = idioma === 'en' ? en : pt; semQuebraHifen(el); }
     function dizer(pt, en, motivoPt, motivoEn) { escrever(motivo, motivoPt || '', motivoEn || ''); escrever(fala, pt, en); }
     function mostrar(k, foco) {
       rodadas.forEach(function (r, i) { r.hidden = i !== k; });
@@ -148,23 +211,26 @@
     });
   });
 
-  /* ---------- Painel animado do topo: as linhas aparecem uma a uma ---------- */
+  /* ---------- Painel animado do topo: as linhas chegam uma a uma, em ordem de horário; com o túnel cheio, recomeça ---------- */
   var linhas = Array.prototype.slice.call(document.querySelectorAll('.w-linhas li'));
-  var timer = null, passo = 0, MAX = 4;
+  var timer = null, passo = 0;
   function painel() {
     clearTimeout(timer);
     if (!linhas.length) return;
-    if (parado()) { linhas.forEach(function (li, i) { li.hidden = i >= MAX; li.classList.remove('entrando'); }); return; }
+    // parado: o registro inteiro à vista, em ordem
+    if (parado()) { linhas.forEach(function (li) { li.hidden = false; li.classList.remove('entrando'); }); return; }
     linhas.forEach(function (li) { li.hidden = true; });
     passo = 0;
     (function proximo() {
-      var visiveis = linhas.filter(function (li) { return !li.hidden; });
-      if (visiveis.length >= MAX) visiveis[0].hidden = true;
-      var li = linhas[passo % linhas.length];
+      if (passo >= linhas.length) {
+        // o registro fica cheio um tempo e depois o dia recomeça do primeiro pedido (os horários nunca saem de ordem)
+        timer = setTimeout(function () { linhas.forEach(function (li) { li.hidden = true; }); passo = 0; proximo(); }, 6000);
+        return;
+      }
+      var li = linhas[passo];
       li.hidden = false; li.classList.remove('entrando'); void li.offsetWidth; li.classList.add('entrando');
-      li.parentNode.appendChild(li);
       passo++;
-      timer = setTimeout(proximo, passo < 3 ? 450 : 2100);
+      timer = setTimeout(proximo, passo < 3 ? 450 : 1400);
     })();
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else painel(); });

@@ -3,16 +3,13 @@
  "nome": "Ant.api",
  "base": "Ant",
  "sufixo": ".api",
- "slogan": "Small requests. Powerful systems.",
+ "slogan": "Build APIs. Understand the back end.",
  "num": 8,
  "linha": "Core Learning Games",
- "versao_css": 3,
- "esquema": "dark",
+ "versao_css": 9,
+ "esquema": "light",
  "cores": {
-  "fundo": "#1f1b12"
- },
- "fontes": {
-  "google": "family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600"
+  "fundo": "#4b3221"
  },
  "seo": {
   "titulo": {
@@ -20,8 +17,8 @@
    "en": "Free back-end and API course, from scratch · Ant.api"
   },
   "desc": {
-   "pt": "Curso grátis de back-end e APIs, jogando: 12 mundos de HTTP, REST, validação, banco de dados, autenticação, filas, webhooks e resiliência. Em breve, em português e inglês.",
-   "en": "Free back-end and API course, played as a game: 12 worlds of HTTP, REST, validation, databases, authentication, queues, webhooks and resilience. Coming soon, in Portuguese and English."
+   "pt": "Curso grátis de back-end e APIs, jogando: 12 mundos e 36 missões de HTTP, REST, validação, banco de dados, autenticação, filas, webhooks e resiliência, com oficinas em que você escreve o código e um projeto final. Em português e inglês.",
+   "en": "Free back-end and API course, played as a game: 12 worlds and 36 missions on HTTP, REST, validation, databases, authentication, queues, webhooks and resilience, with workshops where you write the code and a final project. In Portuguese and English."
   },
   "ensina": [
    "APIs REST",
@@ -36,12 +33,12 @@
  },
  "hero": {
   "kicker": {
-   "pt": "Back-end e APIs",
-   "en": "Back-end and APIs"
+   "pt": "Back-end e APIs, do pedido à entrega",
+   "en": "Back-end and APIs, from request to delivery"
   },
   "lead": {
-   "pt": "A colônia Atlas recebe pedidos de abastecimento o dia inteiro, e cada um precisa chegar a uma resposta confiável. Com a formiga Ada, você desenha contratos, valida dados, guarda o que importa e mantém os serviços de pé quando algo falha.",
-   "en": "The Atlas colony gets supply requests all day long, and every one of them has to reach a reliable response. With Ada the ant, you design contracts, validate data, store what matters and keep services running when something fails."
+   "pt": "Na Colônia Atlas, cada câmara do formigueiro é um serviço e cada túnel, uma chamada. Com a Ada, você atende os pedidos das estações vizinhas: lê o HTTP, escreve o contrato, valida, guarda sem duplicar, protege, coloca na fila, assina os avisos e entrega sem quebrar quem já usa.",
+   "en": "In the Atlas Colony, every chamber of the anthill is a service and every tunnel is a call. With Ada, you serve the requests from the neighbouring stations: read HTTP, write the contract, validate, store without duplicates, protect, queue, sign the notices and ship without breaking anyone who already depends on you."
   }
  },
  "widget": {
@@ -129,8 +126,8 @@
    "en": "Four galleries, from the first request to the whole colony"
   },
   "texto": {
-   "pt": "Quanto mais fundo, mais difícil o problema, nunca mais corrido. Cada galeria termina com um desafio em que você explica o seu raciocínio.",
-   "en": "The deeper you go, the harder the problem, never the faster. Each gallery ends with a challenge where you explain your reasoning."
+   "pt": "Quanto mais fundo, mais difícil o problema, nunca mais corrido. Cada câmara tem três missões: duas de bancada, em que você mexe num servidor simulado, e uma oficina, em que você escreve o código em JavaScript e o jogo confere pelo comportamento. No fundo do formigueiro fica o projeto final.",
+   "en": "The deeper you go, the harder the problem, never the faster. Each chamber has three missions: two at the workbench, where you work on a simulated server, and a workshop, where you write the code in JavaScript and the game checks it by its behaviour. The final project sits at the bottom of the anthill."
   },
   "toque": {
    "pt": "Toque numa câmara do formigueiro",
@@ -170,8 +167,8 @@
   },
   {
    "nome": {
-    "pt": "Entregar",
-    "en": "Deliver"
+    "pt": "Integrar",
+    "en": "Integrate"
    },
    "desc": {
     "pt": "Escolher a interface certa, investigar falhas entre serviços e publicar um contrato que outras pessoas consigam usar.",
@@ -509,7 +506,8 @@
    "desc": {
     "pt": "Conhece cada túnel da colônia Atlas. Orienta, faz boas perguntas e mostra o mapa dos serviços, mas nunca resolve o desafio por você.",
     "en": "Knows every tunnel of the Atlas colony. She guides, asks good questions and shows the service map, but never solves the challenge for you."
-   }
+   },
+   "img": "ada"
   },
   {
    "nome": "Tico",
@@ -522,7 +520,8 @@
    "desc": {
     "pt": "Chega com hipóteses pela metade e muita vontade. Os erros dele viram ponto de partida para você explicar o que faltou.",
     "en": "Shows up with half-formed hypotheses and lots of energy. His mistakes become the starting point for you to explain what was missing."
-   }
+   },
+   "img": "tico"
   },
   {
    "nome": "Dona Ruth",
@@ -535,17 +534,18 @@
    "desc": {
     "pt": "Cuida da operação da colônia há anos e questiona todo resultado: funciona com dois pedidos ao mesmo tempo? E se o túnel cair?",
     "en": "Has run the colony's operations for years and questions every result: does it work with two requests at once? What if the tunnel goes down?"
-   }
+   },
+   "img": "ruth"
   }
  ],
  "projeto": {
   "titulo": {
-   "pt": "Uma API completa para a colônia",
-   "en": "A complete API for the colony"
+   "pt": "A API de abastecimento da Colônia Atlas",
+   "en": "The Atlas Colony supply API"
   },
   "texto": {
-   "pt": "Desenhar a API de uma biblioteca ou de um centro de abastecimento, com contrato, testes de permissão, persistência simulada e recuperação de falhas.",
-   "en": "Design the API for a library or a supply centre, with a contract, permission tests, simulated persistence and failure recovery."
+   "pt": "Três colônias vizinhas vão pedir sementes e folhas à Atlas por uma API nova. Você desenha tudo antes de abrir: contrato, validação, permissões, gravação segura, o que acontece quando algo falha e como a API muda sem quebrar ninguém. São oito decisões, sem dicas, e a Dona Ruth revisa o seu desenho como se fosse um incidente.",
+   "en": "Three neighbouring colonies will order seeds and leaves from Atlas through a new API. You design all of it before it opens: contract, validation, permissions, safe writes, what happens when something fails and how the API changes without breaking anyone. Eight decisions, no hints, and Dona Ruth reviews your design as if it were an incident."
   }
  },
  "rubrica": [
@@ -594,18 +594,6 @@
    }
   }
  ],
- "mvp": {
-  "texto": {
-   "pt": "O primeiro recorte traz os quatro mundos de base, com diagnóstico inicial, um desafio de transferência, revisão espaçada e feedback em português e inglês.",
-   "en": "The first slice brings the four foundation worlds, with an initial diagnostic, a transfer challenge, spaced review and feedback in Portuguese and English."
-  },
-  "mundos": [
-   "Requests",
-   "Contracts",
-   "Validation",
-   "Storage"
-  ]
- },
  "principios_titulo": {
   "pt": "Simulado, acessível e sem pressa",
   "en": "Simulated, accessible and unhurried"
@@ -652,22 +640,13 @@
    }
   }
  ],
- "enquanto": {
-  "slug": "silk-web",
-  "nome": "Silk.web",
-  "texto": {
-   "pt": "O Silk.web já está no ar e é gratuito: HTML, CSS e JavaScript, direto no navegador.",
-   "en": "Silk.web is already live and free: HTML, CSS and JavaScript, right in the browser."
-  }
- },
  "nivel": "Iniciante",
  "slogan_par": {
-  "pt": "Pedidos pequenos. Sistemas fortes.",
-  "en": "Small requests. Powerful systems."
+  "pt": "Construa APIs. Entenda o back‑end.",
+  "en": "Build APIs. Understand the back end."
  },
  "pergunta": {
   "tipo": "rodadas",
-  "amigo": "p-aprendiz",
   "nome_rodada": {
    "pt": "Pedido",
    "en": "Order"
@@ -686,8 +665,6 @@
   },
   "rodadas": [
    {
-    "arte": "leitura-1",
-    "arte_fim": "leitura-1b",
     "situacao_fim": {
      "pt": "As 12 sementes entraram na caixa do setor B, e a chave folha-77 ficou guardada.",
      "en": "The 12 seeds went into sector B's box, and the key leaf-77 is stored."
@@ -737,7 +714,6 @@
     ]
    },
    {
-    "arte": "leitura-2",
     "situacao": {
      "pt": "A resposta se perdeu no túnel. Sem saber se deu certo, o setor B manda a mesma folha outra vez: mesma chave, mesmas 12 sementes.",
      "en": "The answer got lost in the tunnel. Not knowing if it worked, sector B sends the same slip again: same key, same 12 seeds."
@@ -783,7 +759,6 @@
     ]
    },
    {
-    "arte": "leitura-3",
     "situacao": {
      "pt": "Chega mais uma folha com a chave folha-77, só que agora pede 30 sementes.",
      "en": "One more slip with key leaf-77 arrives, but now it asks for 30 seeds."
@@ -838,6 +813,105 @@
     "pt": "Três folhas com a mesma chave, três respostas: criar, repetir a resposta e recusar explicando. O Tico pendurou a regra no balcão.",
     "en": "Three slips with the same key, three answers: create, repeat the answer, and refuse with an explanation. Tico pinned the rule on the counter."
    }
+  },
+  "onde": {
+   "pt": "No jogo, este caso é a missão 2 do Mundo 4, Armazém.",
+   "en": "In the game, this case is mission 2 of World 4, Storage."
+  }
+ },
+ "rubrica_nota": {
+  "pt": "O projeto final dá uma nota de 0 a 100, com o comentário de cada escolha. A aprovação vem a partir de 80; dá para refazer, e vale a melhor nota. XP não compensa erro crítico. Quem conclui as 36 missões e o projeto recebe certificado de curso livre.",
+  "en": "The final project gives a score from 0 to 100, with feedback on each choice. You pass from 80; you can redo it, and your best score counts. XP never makes up for a critical mistake. Finishing the 36 missions and the project earns a free-course certificate."
+ },
+ "no_jogo": {
+  "titulo": {
+   "pt": "O que tem no jogo",
+   "en": "What is in the game"
+  },
+  "itens": [
+   {
+    "n": "36",
+    "t": {
+     "pt": "missões",
+     "en": "missions"
+    },
+    "d": {
+     "pt": "Três por mundo, cada uma com um caso da colônia, perguntas e um desafio de transferência.",
+     "en": "Three per world, each with a colony case, questions and a transfer challenge."
+    }
+   },
+   {
+    "n": "12",
+    "t": {
+     "pt": "oficinas de código",
+     "en": "code workshops"
+    },
+    "d": {
+     "pt": "A terceira missão de cada mundo: você escreve a rota em JavaScript e o jogo confere pelo comportamento.",
+     "en": "The third mission of each world: you write the route in JavaScript and the game checks it by its behaviour."
+    }
+   },
+   {
+    "n": "1",
+    "t": {
+     "pt": "projeto final",
+     "en": "final project"
+    },
+    "d": {
+     "pt": "Oito decisões para desenhar a API de abastecimento, com nota e comentário de cada escolha.",
+     "en": "Eight decisions to design the supply API, with a score and feedback on each choice."
+    }
+   },
+   {
+    "n": "PT/EN",
+    "t": {
+     "pt": "bilíngue",
+     "en": "bilingual"
+    },
+    "d": {
+     "pt": "Revisão espaçada, diário de regras, conquistas e certificado, sem conta e sem instalar nada.",
+     "en": "Spaced review, a rule journal, achievements and a certificate, no account and nothing to install."
+    }
+   }
+  ]
+ },
+ "oficina": {
+  "titulo": {
+   "pt": "A oficina: você escreve, o jogo confere",
+   "en": "The workshop: you write, the game checks"
+  },
+  "texto": {
+   "pt": "Na terceira missão de cada mundo, a bancada vira editor. Você escreve a função que atende o pedido, e o jogo roda os casos que já deram problema na colônia: repetição, chave trocada, dois pedidos ao mesmo tempo. Não importa se o código é igual ao de alguém, importa se ele se comporta certo.",
+   "en": "In the third mission of each world, the workbench becomes an editor. You write the function that handles the request, and the game runs the cases that have already gone wrong in the colony: retries, swapped keys, two requests at once. It does not matter whether your code matches anyone else's, only whether it behaves correctly."
+  },
+  "arquivo": "portao.js",
+  "codigo": "function tratar(pedido, ctx) {\n  const chave = pedido.cabecalhos['idempotency-key'];\n  const visto = ctx.registro.get(chave);\n  if (visto) return visto.resposta;\n\n  const novo = ctx.estoque.criar(pedido.corpo);\n  const resposta = { status: 201, corpo: novo };\n  ctx.registro.set(chave, { resposta });\n  return resposta;\n}",
+  "testes": [
+   {
+    "ok": true,
+    "t": {
+     "pt": "repetir a chamada devolve o mesmo pedido #4512",
+     "en": "retrying the call returns the same order #4512"
+    }
+   },
+   {
+    "ok": true,
+    "t": {
+     "pt": "o estoque do setor B conta 12 sementes, não 24",
+     "en": "sector B's stock counts 12 seeds, not 24"
+    }
+   },
+   {
+    "ok": false,
+    "t": {
+     "pt": "mesma chave com 30 sementes: esperava 422, veio 201",
+     "en": "same key with 30 seeds: expected 422, got 201"
+    }
+   }
+  ],
+  "fala": {
+   "pt": "Quase. Falta comparar o corpo com o que ficou guardado.",
+   "en": "Almost. You still need to compare the body with what was stored."
   }
  }
 }

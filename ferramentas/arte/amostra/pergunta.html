@@ -1,0 +1,89 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Bricolage;font-weight:800;src:url(fontes/bricolage-grotesque-latin-800-normal.woff2)}
+@font-face{font-family:Bricolage;font-weight:700;src:url(fontes/bricolage-grotesque-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:400;src:url(fontes/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(fontes/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(fontes/inter-latin-700-normal.woff2)}
+@font-face{font-family:Mono;font-weight:400;src:url(fontes/jetbrains-mono-latin-400-normal.woff2)}
+@font-face{font-family:Mono;font-weight:600;src:url(fontes/jetbrains-mono-latin-600-normal.woff2)}
+:root{--creme:#efe0bd;--ocre:#d9a441;--terra:#b4532f;--humus:#4b3221;--folha:#6e8c3a;--anil:#86a9c2;--tunel:#3a2719;--tinta:#2a1c12;--grao:url(img/grao.png);--leve:url(img/grao-leve.png);
+--onda:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0,0 H120 V4 C110,10 100,2 90,6 C80,11 70,3 60,7 C50,11 40,2 30,6 C20,10 10,3 0,6Z'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:17px/1.55 Inter,sans-serif;color:var(--tinta);background:#4b3221 url(img/fundo.png) center top/cover fixed;min-height:100dvh}
+.topo{display:flex;align-items:center;gap:14px;padding:10px 22px;background:var(--grao),var(--humus);color:var(--creme);position:relative;z-index:2}
+.topo::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:16px;background:var(--humus);-webkit-mask:var(--onda) 0 0/240px 16px repeat-x;mask:var(--onda) 0 0/240px 16px repeat-x}
+.voltar{display:inline-flex;align-items:center;gap:8px;color:var(--creme);font-weight:600;text-decoration:none;border:2px solid #efe0bd80;border-radius:999px;padding:8px 14px;font-size:15px;white-space:nowrap}
+.marca{font:800 22px Bricolage;letter-spacing:-.02em;white-space:nowrap}.marca b{color:var(--ocre)}
+/* progresso: uma camada de areia sendo cavada; a parte cavada vira túnel, com a formiga na ponta */
+.prog{flex:1;height:22px;position:relative;margin:0 10px;background:var(--grao),#6b4a30;border-radius:8px 14px 10px 12px;box-shadow:inset 0 -3px 0 #a87a2a}
+.prog i{position:absolute;left:3px;top:4px;bottom:4px;width:calc(42% - 6px);border-radius:10px;background:var(--grao),#f2c75c;box-shadow:inset 0 -2px 0 #b5852c}
+.prog img{position:absolute;left:calc(42% - 34px);top:-10px;width:46px}
+.sair{width:44px;height:42px;border-radius:46% 54% 50% 44%/52% 46% 54% 48%;border:0;background:var(--grao),#6b4a30;display:grid;place-items:center}.sair svg,.voltar svg{display:block}
+.estrato{margin-top:8px;padding:28px 0 34px;background:var(--leve),var(--creme);-webkit-mask:url(img/borda-cima.png) top/100% 30px no-repeat,linear-gradient(#000,#000) 0 29px/100% calc(100% - 72px) no-repeat,url(img/borda-baixo.png) bottom/100% 45px no-repeat;mask:url(img/borda-cima.png) top/100% 30px no-repeat,linear-gradient(#000,#000) 0 29px/100% calc(100% - 72px) no-repeat,url(img/borda-baixo.png) bottom/100% 45px no-repeat}
+.cab{max-width:1140px;margin:0 auto;padding:0 28px}
+.kicker{font:600 14px Mono;letter-spacing:.05em;text-transform:uppercase;color:#4a1d0b;margin:0}
+h1{font:800 34px/1.12 Bricolage;margin:8px 0 0;letter-spacing:-.015em;max-width:1060px}
+/* o resto da tela é o corte do formigueiro: a câmara com o caso e as galerias com as respostas */
+.corte{max-width:1140px;margin:0 auto 0;padding:0 28px 140px;display:grid;grid-template-columns:330px 1fr;gap:0 34px}
+.camara{position:relative;color:#f3e6c8}.caso{background:url(img/camara-caso.png) 0 0/100% 100% no-repeat}.op{background:url(img/boca.png) 0 0/100% 100% no-repeat}
+.caso{grid-column:1/-1;display:grid;grid-template-columns:280px 1fr;grid-template-rows:auto 1fr;align-items:end;column-gap:18px;padding:50px 60px 18px 40px;min-height:230px}.cena-caso{display:contents}.ada{grid-row:1/3;grid-column:1;padding:0 0 10px 20px;position:relative}.ada::after{content:"";position:absolute;left:40px;right:30px;bottom:8px;height:10px;border-radius:50%;background:#1a110b;opacity:.45;z-index:-1}.fala{grid-row:1;grid-column:2;margin-top:26px!important}.fala::after{bottom:10px!important}.troca{grid-row:2;grid-column:2;align-self:start}
+.ada{position:relative;align-self:end}
+.ada img{width:246px;display:block;margin-bottom:-4px}
+.fala{position:relative;width:auto;margin:0 0 12px;background:var(--leve),#f2d18a;color:var(--tinta);padding:12px 16px;border-radius:22px 26px 24px 20px;font-size:15.5px;box-shadow:0 4px 0 #0003;z-index:1}
+.fala::after{content:"";position:absolute;left:-15px;bottom:18px;border:9px solid transparent;border-right:16px solid #f2d18a;border-left:0}
+.fala b{display:block;font:700 14px Mono;letter-spacing:.04em;color:#5a2410}
+.dir{align-self:center}.troca{font:400 15px/1.6 Mono;display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:6px 0 0}
+.troca h2{font:600 13px Mono;letter-spacing:.06em;text-transform:uppercase;color:#f2c75c;margin:0 0 4px}
+.troca .m{color:#c3dc92;font-weight:600}.troca .s{color:#2a1c12;font-weight:700;background:#efe0bd;padding:0 5px;border-radius:4px}.troca .s.q{background:#f2c75c}
+/* galerias: cada resposta é uma câmara no fim de um túnel que desce da câmara do caso */
+.galerias{grid-column:1/-1;position:relative;z-index:0;display:grid;grid-template-columns:1fr;gap:10px;padding:12px 0 0 150px;max-width:1120px}
+.galerias::after{display:none}
+.galerias::before{content:"";position:absolute;z-index:1;left:60px;top:-58px;bottom:30px;-webkit-mask:linear-gradient(#0000,#000 44px);mask:linear-gradient(#0000,#000 44px);width:90px;background:url(img/poco.png) 0 0/90px 100% no-repeat}
+.op{position:relative;display:flex;gap:14px;align-items:center;min-height:66px;padding:12px 30px 12px 24px;font-weight:600;font-size:17.5px;cursor:pointer}
+.op::before{content:"";position:absolute;left:-58px;top:50%;width:76px;height:30px;margin-top:-15px;background:url(img/ramo.png) 0 0/100% 100% no-repeat;z-index:-1}.op{isolation:auto}
+.op .l{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 17px Bricolage;background:var(--grao),var(--ocre);color:var(--tinta)}
+.op.sel{background-image:url(img/boca-sel.png)}.op.sel .l{background:var(--grao),#f2c75c;box-shadow:0 0 0 3px #3a2719,0 0 0 6px #fff3d6}.op.sel{color:#fff3d6}
+.op .folha{margin-left:auto;width:30px;opacity:0}.op.sel .folha{opacity:1}
+.coluna-esq{grid-column:1;grid-row:2}
+.piso{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:flex-end;gap:14px;padding:14px 28px calc(14px + env(safe-area-inset-bottom));background:var(--grao),var(--humus);z-index:3}
+
+.piso::after{content:"";position:absolute;left:0;right:0;top:-44px;height:46px;background:var(--grao),var(--humus);-webkit-mask:url(img/borda-cima.png) 0 0/1200px 46px repeat-x;mask:url(img/borda-cima.png) 0 0/1200px 46px repeat-x}
+.btn{font:700 17px Inter;border:0;padding:13px 26px;min-height:50px;border-radius:26px 30px 24px 28px/28px 24px 30px 26px}
+.curto{display:none}.btn.dica{background:var(--leve),#7a5638;color:#fff3d6;box-shadow:inset 0 0 0 2px #efe0bdb0}
+.btn.ver{background:var(--grao),var(--ocre);color:var(--tinta);box-shadow:inset 0 -6px 0 #b5852c,inset 0 2px 0 #f0c66a,0 0 0 3px #8a5a14}
+.topo{position:sticky;top:0;z-index:4;box-shadow:0 12px 14px -4px #2a1c1299}
+.piso::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% + 20px);height:26px;background:linear-gradient(#0000,#2a1c1266);pointer-events:none}
+@media(max-width:760px){
+ .topo{padding:8px 14px;gap:10px}.voltar{padding:9px 12px}.voltar span{display:none}.marca{font-size:18px}.prog{margin:0 4px 0 6px}.prog{height:26px}.prog img{width:32px;top:-4px;left:calc(42% - 22px)}
+ .estrato{margin-top:4px;padding:18px 0 30px}.cab{padding:0 20px}h1{font-size:20px}.kicker{font-size:12.5px}
+ .corte{grid-template-columns:1fr;padding:0 20px 110px;margin-top:4px}
+ .caso{display:block;background:none;padding:0;min-height:0}
+ .cena-caso{display:flex;align-items:flex-end;gap:2px;background:url(img/camara-cel-a.png) 0 0/100% 100% no-repeat;padding:24px 40px 24px 16px;margin:0 -12px}
+ .ada{flex:none;padding:0}.ada img{width:88px;margin:0 0 -2px}
+ .fala{flex:1;margin:0 0 14px;font-size:13px;padding:7px 10px;line-height:1.4}.fala::after{left:-14px;bottom:14px}
+ .troca{position:relative;z-index:0;grid-template-columns:1fr;gap:8px;font-size:13px;line-height:1.42;background:url(img/camara-cel-b.png) 0 0/100% 100% no-repeat;padding:24px 30px 24px 36px;margin:16px -8px 0}.troca h2{font-size:12px}
+ .troca::before{content:"";position:absolute;left:50%;top:-40px;width:46px;height:60px;margin-left:-23px;background:url(img/ramo-v.png) 0 0/100% 100% no-repeat;-webkit-mask:linear-gradient(#0000,#000 12px,#000 48px,#0000);mask:linear-gradient(#0000,#000 12px,#000 48px,#0000);z-index:1}
+ .galerias{grid-column:1;padding:18px 0 0 44px;gap:12px}.galerias{z-index:auto}.galerias::before{left:6px;top:-70px;bottom:40px;width:44px;background-size:44px 100%;-webkit-mask:none;mask:none;z-index:-1}.troca{z-index:1}
+ .op{background-image:url(img/boca-cel.png);font-size:15.5px;min-height:76px;padding:16px 26px 16px 16px}.op.sel{background-image:url(img/boca-cel-sel.png)}.op::before{left:-24px;width:36px;height:24px;margin-top:-12px}.op .l{width:34px;height:34px}
+ .btn{min-height:48px;font-size:16px}.btn.dica{flex:0 0 36%}.btn.ver{flex:1}.longo{display:none}.curto{display:inline}.piso{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){.op{font-size:14.6px;gap:10px;padding:14px 14px 14px 12px}.troca{font-size:13px;padding:40px 14px 30px 34px;margin:16px -14px 0}}
+</style></head><body>
+<header class="topo"><a class="voltar" href="#" aria-label="Voltar para a Code Fauna"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Code Fauna</span></a><span class="marca">Ant<b>.api</b></span><div class="prog" aria-hidden="true"><i></i><img src="img/ada.png" alt=""></div><button class="sair" aria-label="Sair da missão"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="#efe0bd" stroke-width="2.6" stroke-linecap="round"/></svg></button></header>
+<div class="estrato"><div class="cab"><p class="kicker">Mundo 04 · Armazenamento · passo 2 de 5</p>
+<h1>O mesmo pedido chegou duas vezes. O que o servidor responde na segunda?</h1></div></div>
+<div class="corte">
+<div class="camara caso">
+ <div class="cena-caso"><div class="ada"><img src="img/ada.png" alt=""></div>
+ <div class="fala"><b>Ada · saúva</b>A resposta se perdeu e o cliente repetiu. Olhe a chave antes de decidir.</div></div>
+ <div class="troca"><div><h2>1ª chamada · 08:01:12</h2><span class="m">POST</span> /pedidos<br>Idempotency-Key: folha-77<br>{"item":"semente","qtd":12}<br><span class="s">201</span> Created · pedido #4512</div>
+ <div><h2>2ª chamada · 08:01:19</h2><span class="m">POST</span> /pedidos<br>Idempotency-Key: folha-77<br>{"item":"semente","qtd":12}<br><span class="s q">???</span></div></div>
+</div>
+<div class="galerias">
+<div class="camara op"><span class="l">A</span>Cria o pedido #4513: cada POST é uma ordem nova</div>
+<div class="camara op sel"><span class="l">B</span>Devolve a resposta guardada do #4512, sem gravar de novo</div>
+<div class="camara op"><span class="l">C</span>Responde 409 Conflict, porque a chave já foi usada</div>
+</div></div>
+<div class="piso"><button class="btn dica"><span class="longo">Pedir uma dica</span><span class="curto">Dica</span></button><button class="btn ver">Verificar</button></div>
+</body></html>

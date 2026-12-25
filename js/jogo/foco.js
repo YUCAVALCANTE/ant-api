@@ -28,9 +28,12 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
     if (!piso.isConnected) return;
     foco.style.setProperty('--piso-alto', `${Math.ceil(piso.getBoundingClientRect().height)}px`);
     const resta = document.documentElement.scrollHeight - scrollY - innerHeight;
+    // o túnel de baixo só aparece inteiro: se a câmara do lado desce até ele, ele some
+    const trilha = foco.querySelector('.palco-trilha');
+    if (trilha) { const tt = trilha.getBoundingClientRect(), lb = lado.getBoundingClientRect(); trilha.classList.toggle('sem-trilha', lb.height > 0 && lb.bottom > tt.top + tt.height * 0.6); }
     mais.hidden = resta < 40;
   };
-  if ('ResizeObserver' in window) { const ro = new ResizeObserver(medir); ro.observe(piso); ro.observe(corpo); }
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(medir); ro.observe(piso); ro.observe(corpo); ro.observe(lado); }
   const aoRolar = () => { if (!piso.isConnected) { removeEventListener('scroll', aoRolar); removeEventListener('resize', aoRolar); return; } medir(); };
   addEventListener('scroll', aoRolar, { passive: true });
   addEventListener('resize', aoRolar, { passive: true });

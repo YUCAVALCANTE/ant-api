@@ -373,7 +373,12 @@ body.em-foco .topo { display: none; }
 .palco-trilha { grid-row: -2 / -1; grid-column: 1 / -1; position: relative; min-height: 0; margin: 0 calc(50% - 50vw); container-type: size; pointer-events: none; }
 .palco-trilha::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: min(170px, 100%); transform: translateY(-50%); background: url(../img/trilha.webp) 50% 50% / auto 100% repeat-x; }
 .palco:has(.fim) .palco-trilha::before { height: min(210px, 100%); background: url(../img/trilha-fim.webp) 50% 50% / auto 100% no-repeat, url(../img/trilha.webp) 50% 50% / auto 80% repeat-x; }
+@container (max-height: 110px) { .palco:not(:has(.bc-campos)) .palco-trilha::before { display: none; } }
 @container (max-height: 80px) { .palco-trilha::before { display: none; } }
+.palco-trilha.sem-trilha::before { display: none; }
+/* na bancada, o túnel desce um pouco para não encostar na câmara da Ada */
+.palco:has(.bc-campos) .palco-trilha::before { top: calc(50% + 12px); }
+@media (min-width: 761px) { .palco:has(.bc-campos) .foco-lado:has(.figura) { padding-bottom: 12px; } }
 .foco-corpo > * { grid-column: main; min-width: 0; }
 .foco-corpo > .kicker { grid-row: 1; grid-column: 1 / -1; margin: 34px 0 6px; }
 .foco-corpo > h1 { grid-row: 2; grid-column: 1 / -1; font-size: clamp(1.4rem, 2.6vw, 2.05rem); line-height: 1.16; max-width: 46ch; margin: 0 0 58px; }
@@ -897,8 +902,8 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .palco { grid-template-columns: [main] minmax(0, 1fr); grid-template-rows: none; padding: 0 14px calc(var(--piso-alto, var(--piso)) + 44px); }
   .palco::before { margin-top: 2px; }
   .foco-corpo > .kicker { margin: 18px 0 3px; font-size: .72rem; }
-  .foco-corpo > h1 { font-size: 1.2rem; line-height: 1.2; margin: 0 0 22px; }
-  .foco-corpo > h1.enunciado-longo { font-size: .95rem; line-height: 1.55; margin-bottom: 30px; }
+  .foco-corpo > h1 { font-size: 1.2rem; line-height: 1.2; margin: 0 0 40px; }
+  .foco-corpo > h1.enunciado-longo { font-size: .95rem; line-height: 1.55; margin-bottom: 40px; }
   /* recolhido em três linhas inteiras (a terceira só esmaece, não é cortada no meio) */
   .foco-corpo > h1.enunciado-longo:not(.aberto) { max-height: 4.65em; overflow: hidden; -webkit-mask: linear-gradient(#000 64%, rgba(0, 0, 0, .3)); mask: linear-gradient(#000 64%, rgba(0, 0, 0, .3)); margin-bottom: 8px; }
   .foco-corpo > h1.enunciado-longo code { padding-block: 0; }
@@ -1056,7 +1061,7 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .cm-boca, .camara.final .cm-boca { width: 104px; height: 72px; }
   .num-campo { flex-basis: 8rem; width: 8rem; }
   .tag-mais { display: none; }
-  .foco-corpo > h1 { font-size: 1.06rem; margin-bottom: 18px; }
+  .foco-corpo > h1 { font-size: 1.06rem; margin-bottom: 38px; }
   .foco-corpo > .kicker { margin-top: 14px; font-size: .66rem; }
   /* o oval afunila nos cantos de baixo: a última linha do código fica bem dentro da toca */
   .troca { padding: 40px 34px 50px 36px !important; }

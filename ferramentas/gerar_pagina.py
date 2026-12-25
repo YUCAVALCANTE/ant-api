@@ -14,9 +14,9 @@ ld = {"@context": "https://schema.org", "@type": "Course", "name": "Ant.api · C
       "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"},
       "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT14H"},
       "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL", "category": "Free"},
-      "syllabusSections": [{"@type": "Syllabus", "name": f"Mundo {m['numero']} · {m['nome']}", "description": m["tema"]["pt"]} for m in C["mundos"]]}
+      "syllabusSections": [{"@type": "Syllabus", "name": f"Mundo {m['numero']} · {m['nome']['pt']}", "description": m["tema"]["pt"]} for m in C["mundos"]]}
 lista = "\n".join(
-    f'      <li><a href="aulas/{m["numero"]:02d}/">Mundo {m["numero"]} · <span lang="en">{e(m["nome"])}</span> · {e(m["tema"]["pt"])}</a>: '
+    f'      <li><a href="aulas/{m["numero"]:02d}/">Mundo {m["numero"]} · {e(m["nome"]["pt"])} · {e(m["tema"]["pt"])}</a>: '
     + "; ".join(e(C["missoes"][i]["titulo"]["pt"]) for i in m["missoes"]) + "</li>" for m in C["mundos"])
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; "
        "connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'")

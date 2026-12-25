@@ -96,7 +96,7 @@ def pagina_mundo(C, m):
     titulo = f'{m["tema"]["pt"]}: aula grátis de back-end e APIs · Ant.api'
     desc = f'Mundo {n} do Ant.api: {m["sabe"]["pt"]} Três casos da Colônia Atlas, com a ideia, as palavras novas e a regra de cada um.'
     termos = [plano(t["t"]["pt"]) for mid in m["missoes"] for t in C["missoes"][mid].get("termos", [])]
-    ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": plano(m["tema"]["pt"]), "description": desc, "url": url,
+    ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": plano(m["tema"]["pt"]), "alternateName": f'Mundo {n} · {m["nome"]["pt"]}', "description": desc, "url": url,
            "inLanguage": "pt-BR", "isAccessibleForFree": True, "learningResourceType": ["Lesson", "Game"], "educationalLevel": "Iniciante",
            "teaches": termos, "image": URL + "img/og.jpg", "isPartOf": curso(), "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -126,7 +126,7 @@ def pagina_mundo(C, m):
   <nav class="trilha" aria-label="Você está em"><a href="../../">Ant.api</a> › <a href="../">Aulas</a> › Mundo {n}</nav>
   <header class="aula-topo com-figura">
     <div class="aula-figura" aria-hidden="true"><img class="aula-camara" src="../../img/camara-cheia.webp" alt="" width="150" height="104"><img class="aula-ada" src="../../img/ada.webp" alt="" width="290" height="260"></div>
-    <p class="kicker-claro">Aula grátis · Mundo {n} · <span lang="en">{e(m["nome"])}</span></p>
+    <p class="kicker-claro">Aula grátis · Mundo {n} · {e(m["nome"]["pt"])}</p>
     <h1>{e(m["tema"]["pt"])}</h1>
     <p class="sub">{e(m["missao"]["pt"])} Ao final, você vai saber: {e(m["sabe"]["pt"])[0].lower()}{e(m["sabe"]["pt"])[1:]}</p>
     <p><a class="btn" href="../../#/mundo/{n}">Praticar este mundo jogando</a></p>
@@ -142,10 +142,10 @@ def pagina_indice(C):
     titulo = "Aulas grátis de back-end e APIs · Ant.api"
     desc = "As 12 aulas do Ant.api para ler sem instalar nada: HTTP, contratos, validação, persistência e idempotência, identidade, arquitetura, desempenho, trabalhos assíncronos, eventos e webhooks, GraphQL e gRPC, resiliência e entrega."
     ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": titulo, "url": url, "itemListElement": [
-        {"@type": "ListItem", "position": m["numero"], "url": f'{URL}aulas/{m["numero"]:02d}/', "name": plano(m["tema"]["pt"])} for m in C["mundos"]]}]
+        {"@type": "ListItem", "position": m["numero"], "url": f'{URL}aulas/{m["numero"]:02d}/', "name": f'Mundo {m["numero"]} · {m["nome"]["pt"]}: {plano(m["tema"]["pt"])}'} for m in C["mundos"]]}]
     atos = []
     for a, ato in enumerate(C["atos"], 1):
-        itens = "\n".join(f'        <li><a href="{m["numero"]:02d}/"><span class="num">{m["numero"]}</span> <span><strong>{e(m["tema"]["pt"])}</strong><br>{e(m["sabe"]["pt"])}</span></a></li>'
+        itens = "\n".join(f'        <li><a href="{m["numero"]:02d}/"><span class="num">{m["numero"]}</span> <span><strong>{e(m["nome"]["pt"])}: {e(m["tema"]["pt"])}</strong><br>{e(m["sabe"]["pt"])}</span></a></li>'
                           for m in C["mundos"] if m["ato"] == a)
         bicho = ("tico", "ruth", "tico", "ruth")[(a - 1) % 4]
         _, bw, bh = QUEM[bicho]

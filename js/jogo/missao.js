@@ -1,6 +1,6 @@
 // Ant.api: uma missão inteira em tela focada.
 // Abertura (o caso e a ideia) → etapas → caso novo (transferência) → regra para o diário → resultado.
-import { t, tx, L } from './i18n.js';
+import { t, tx, L, nomeMundo, attrNome } from './i18n.js';
 import { h, rico, fala, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
@@ -71,7 +71,7 @@ export function telaMissao(C, raiz, id) {
   });
   ev('licao_inicio', { licao: id });
 
-  const kicker = extra => h('p', { class: 'kicker' }, `${t('mundo', { n: mundo.numero })} · `, h('span', { lang: 'en' }, mundo.nome), ` · ${posNoMundo}/${mundo.missoes.length}${extra ? ` · ${extra}` : ''}`);
+  const kicker = extra => h('p', { class: 'kicker' }, `${t('mundo', { n: mundo.numero })} · `, h('span', attrNome(), nomeMundo(mundo)), ` · ${posNoMundo}/${mundo.missoes.length}${extra ? ` · ${extra}` : ''}`);
   const dizer = (txt, abrir) => { if (abrir) balao.dataset.abrir = '1'; limpar(balao).append(typeof txt === 'string' ? h('p', {}, txt) : rico(txt)); };
   const botao = (rot, cls, fn, attrs = {}) => h('button', { type: 'button', class: `btn ${cls || ''}`, onclick: fn, ...attrs }, rot);
 

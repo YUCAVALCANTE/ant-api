@@ -1,7 +1,7 @@
 // Ant.api: certificado do curso (todas as missões jogáveis), com código de validação e QR pela base comum do hub
 // (docs/certificados.md da Code Fauna: sigla ANT, emissão só para quem entrou e concluiu, conferida no banco).
 // Sem conta, o certificado aparece sem código, com o aviso de que só o emitido pela conta é validável.
-import { t, tx, L, getLang } from './i18n.js';
+import { t, tx, L, getLang, nomeMundo, attrNome } from './i18n.js';
 import { h, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { usuario, nomeUsuario, abrirConta, emitirCertificado, carregarAjudanteCert } from './conta.js';
@@ -115,7 +115,7 @@ export function telaCertificado(C, raiz) {
       : ['HTTP', 'contratos', 'validação e erros', 'persistência e idempotência', 'autenticação', 'arquitetura', 'cache e limites', 'filas e jobs', 'webhooks', 'GraphQL e gRPC', 'resiliência', 'versionamento e entrega']).map(x => h('li', {}, x))),
     h('p', { class: 'cert-l3' }, L('Escreveu rotas que o jogo conferiu pelo comportamento e resolveu cada caso novo.', 'Wrote routes the game checked by their behaviour and solved each new case.')),
     notaProjeto != null ? h('p', { class: 'cert-proj' }, L(`Projeto final “${tx(C.projeto.titulo)}” aprovado com ${notaProjeto} de 100 pontos.`, `Final project “${tx(C.projeto.titulo)}” passed with ${notaProjeto} out of 100 points.`)) : null,
-    h('ul', { class: 'cert-labs' }, C.mundos.map(m => h('li', {}, h('b', {}, L(`Mundo ${m.numero}`, `World ${m.numero}`)), ' · ', h('span', { lang: 'en' }, m.nome), ` · ${tx(m.tema)}`))),
+    h('ul', { class: 'cert-labs' }, C.mundos.map(m => h('li', {}, h('b', {}, L(`Mundo ${m.numero}`, `World ${m.numero}`)), ' · ', h('span', attrNome(), nomeMundo(m)), ` · ${tx(m.tema)}`))),
     carga,
     conquistas.length ? h('div', { class: 'cert-selos' }, conquistas.map(c => h('span', { class: 'selo' }, selo(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,
     h('p', { class: 'cert-data' }, dataLonga(quando)),

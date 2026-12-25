@@ -16,6 +16,9 @@ export function idiomaInicial() {
 }
 export const tx = o => o == null ? '' : typeof o === 'string' ? o : (o[lang] ?? o.pt ?? '');
 export const L = (pt, en) => lang === 'en' ? en : pt;
+// nome do mundo no idioma do jogo (em PT, o mesmo da ementa); o atributo lang só quando o nome está em inglês
+export const nomeMundo = m => tx(m.nome);
+export const attrNome = () => lang === 'en' ? { lang: 'en' } : {};
 
 const T = {
   pt: {

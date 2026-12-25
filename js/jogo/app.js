@@ -1,6 +1,6 @@
 // Ant.api: abertura do jogo, rotas e telas do formigueiro (início, mapa das câmaras, mundo, diário, selos).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado
-import { t, tx, L, getLang, setLang, idiomaInicial } from './i18n.js';
+import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo, attrNome } from './i18n.js';
 import { h, s, rico, anunciar, limpar, retrato } from './ui.js';
 import * as E from './estado.js';
 import { adaVivo } from './mascote.js';
@@ -157,14 +157,14 @@ function mapaFormigueiro() {
         h('h3', { id: `ato-${ai + 1}`, class: 'placa-ato' }, h('span', {}, t('ato', { n: ai + 1 })), ' ', tx(a.nome)),
         h('ul', { class: 'camaras' }, C.mundos.filter(m => m.ato === ai + 1).map(m => camara(m)),
           ai === C.atos.length - 1 && C.projeto ? h('li', { class: `camara final${tudo ? '' : ' travada'}${projetoFeito ? ' completa' : ''}` },
-            tudo ? h('a', { href: '#/projeto' }, conteudoCamara(13, 'Project', tx(C.projeto.titulo), projetoFeito ? 'cheia' : 'aberta', 'balanca', null, L('Projeto final', 'Final project')))
-              : h('span', { class: 'camara-in', 'aria-disabled': 'true' }, conteudoCamara(13, 'Project', tx(C.projeto.titulo), 'fechada', 'balanca', null, L('Abre quando todas as missões estiverem concluídas', 'Opens when every mission is complete')))) : null)))));
+            tudo ? h('a', { href: '#/projeto' }, conteudoCamara(13, L('Projeto', 'Project'), tx(C.projeto.titulo), projetoFeito ? 'cheia' : 'aberta', 'balanca', null, L('Projeto final', 'Final project')))
+              : h('span', { class: 'camara-in', 'aria-disabled': 'true' }, conteudoCamara(13, L('Projeto', 'Project'), tx(C.projeto.titulo), 'fechada', 'balanca', null, L('Abre quando todas as missões estiverem concluídas', 'Opens when every mission is complete')))) : null)))));
 }
 
 function conteudoCamara(num, nome, tema, estado, ic, folhas, oculto) {
   return [
     h('span', { class: `cm-boca cm-${estado}`, 'aria-hidden': 'true' }, h('img', { src: `img/camara-${estado}.webp`, alt: '', width: 150, height: 104, loading: 'lazy' }), icone(ic), h('span', { class: 'cm-num' }, String(num).padStart(2, '0'))),
-    h('span', { class: 'cm-tx' }, h('span', { class: 'cm-nome', lang: 'en' }, nome), h('span', { class: 'cm-tema' }, tema),
+    h('span', { class: 'cm-tx' }, h('span', { class: 'cm-nome', ...attrNome() }, nome), h('span', { class: 'cm-tema' }, tema),
       folhas ? h('span', { class: 'cm-folhas', 'aria-hidden': 'true' }, folhas) : null),
     oculto ? h('span', { class: 'visualmente-oculto' }, `. ${oculto}`) : null];
 }
@@ -174,7 +174,7 @@ function camara(m) {
   const f = feitasNoMundo(m), n = m.missoes.length;
   const estado = !lib ? 'fechada' : f === n ? 'cheia' : 'aberta';
   const folhas = m.missoes.map(id => h('i', { class: `${situacao(C, id) === 'concluida' ? 'cheia' : ''}${C.missoes[id].oficina ? ' oficina' : ''}` }));
-  const conteudo = conteudoCamara(m.numero, m.nome, tx(m.tema), estado, m.icone, folhas, lib ? t('missoesDe', { a: f, b: n }) : t('travado', { n: m.numero - 1 }));
+  const conteudo = conteudoCamara(m.numero, nomeMundo(m), tx(m.tema), estado, m.icone, folhas, lib ? t('missoesDe', { a: f, b: n }) : t('travado', { n: m.numero - 1 }));
   return h('li', { class: `camara${lib ? '' : ' travada'}${f === n ? ' completa' : f ? ' meio' : ''}`, 'data-mundo': m.numero },
     lib ? h('a', { href: `#/mundo/${m.numero}` }, conteudo) : h('span', { class: 'camara-in', 'aria-disabled': 'true' }, conteudo));
 }
@@ -236,7 +236,7 @@ function telaMundo(n) {
         h('span', { class: `mundo-boca cm-${tudo ? 'cheia' : 'aberta'}`, 'aria-hidden': 'true' }, h('img', { src: `img/camara-${tudo ? 'cheia' : 'aberta'}.webp`, alt: '', width: 150, height: 104 }), icone(m.icone)),
         h('div', { class: 'mundo-tit' },
           h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })} · ${tx(ato.nome)} · ${t('mundo', { n: m.numero })}`),
-          h('h1', { tabindex: '-1' }, h('span', { lang: 'en' }, m.nome), h('small', {}, tx(m.tema))),
+          h('h1', { tabindex: '-1' }, h('span', attrNome(), nomeMundo(m)), h('small', {}, tx(m.tema))),
           rico(m.missao, 'p', { class: 'lead' }))),
       h('section', { class: 'mundo-missoes', 'aria-labelledby': 'sum-t' },
         h('h2', { id: 'sum-t', class: 'visualmente-oculto' }, t('sumario')),
@@ -268,7 +268,7 @@ function telaDiario() {
       h('p', { class: 'sub' }, L('Cada missão concluída deixa a sua regra riscada na parede da câmara do mundo.', 'Each mission you complete leaves its rule scratched on the wall of that world\'s chamber.')),
       feitas.length ? h('div', { class: 'placas' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: `placa placa-areia ato-${m.ato}` },
         h('span', { class: 'placa-icone', 'aria-hidden': 'true' }, icone(m.icone)),
-        h('h2', {}, h('span', { class: 'placa-n' }, String(m.numero).padStart(2, '0')), ' ', h('span', { lang: 'en' }, m.nome), h('small', {}, tx(m.tema))),
+        h('h2', {}, h('span', { class: 'placa-n' }, String(m.numero).padStart(2, '0')), ' ', h('span', attrNome(), nomeMundo(m)), h('small', {}, tx(m.tema))),
         h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span')))))))
         : h('div', { class: 'vazio placa-areia' }, h('img', { src: 'img/retrato-ada.webp', alt: '', width: 72, height: 72 }),
           h('p', {}, L('O diário ainda está vazio. Cada missão concluída deixa aqui a sua regra.', 'The journal is still empty. Each mission you complete leaves its rule here.')))),

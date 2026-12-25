@@ -176,6 +176,7 @@ oficina_html = f'''
         <figure class="of-editor camara-escura" {aria(L("Exemplo de oficina: o código e o resultado dos testes", "Workshop example: the code and the test results"))}>
           <figcaption><span class="of-arq">{e(OF["arquivo"])}</span>{T(L("exemplo", "example"), "span", "of-ex")}</figcaption>
           <pre class="of-codigo" tabindex="0" role="region" {aria(L("Código de portao.js", "Code of portao.js"))}><code>{cod}</code></pre>
+          {T(L("arraste o código para o lado →", "drag the code sideways →"), "p", "of-rola-dica", ' aria-hidden="true"')}
           <ul class="of-testes">{of_testes}</ul>
           <div class="of-fala"><img src="../img/retrato-ruth.webp" alt="" width="144" height="144" loading="lazy"><p class="balao">{T(L("Dona Ruth", "Dona Ruth"), "b", "balao-tit")} {T(OF["fala"])}</p></div>
         </figure>

@@ -6,7 +6,7 @@ import { h, rico, fala, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { contexto, montarExercicio } from './exercicios.js';
-import { adaVivo } from './mascote.js';
+import { ruthViva } from './mascote.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 import { totalFeitas } from './progresso.js';
@@ -16,9 +16,9 @@ export function telaProjeto(C, raiz) {
   const P = C.projeto;
   if (totalFeitas(C) < C.ordem.length) { location.hash = '#/'; return; }
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o projeto', 'Close the project') });
-  const vivo = adaVivo({ classe: 'no-palco' });
+  const vivo = ruthViva({ classe: 'no-palco' });
   const balao = h('div', { class: 'balao', role: 'status' });
-  F.ada(vivo, balao);
+  F.ada(vivo, balao, L('Mostrar o que a Dona Ruth disse', 'Show what Dona Ruth said'));
   const dizer = txt => limpar(balao).append(rico(txt));
   const escolhas = [];
   const antes = idsGanhas(C, E.estado());

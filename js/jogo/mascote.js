@@ -30,3 +30,14 @@ export function adaVivo({ classe = '' } = {}) {
     },
   };
 }
+
+// a Dona Ruth no projeto final: é ela quem avalia o plano, então é ela que fica na câmara do lado (e no piso, no celular).
+// Mesma caixa da Ada (o CSS posiciona igual), com o tatuzinho apoiado no chão da câmara; balança devagar como a Ada.
+export function ruthViva({ classe = '' } = {}) {
+  const el = h('div', { class: `ada-viva ruth-viva ${classe}`, 'aria-hidden': 'true' },
+    h('div', { class: 'ada-balanca' }, h('img', { class: 'ruth-corpo', src: 'img/ruth.webp', alt: '', width: 205, height: 100, decoding: 'async' })));
+  return {
+    el,
+    reagir(tipo) { el.classList.remove(...ESTADOS); void el.offsetWidth; if (tipo === 'feliz' || tipo === 'pensa') el.classList.add(tipo); },
+  };
+}

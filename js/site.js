@@ -88,8 +88,9 @@
       var a = bocas[i], b = bocas[i + 1], d;
       if (!a.w || !b.w) continue;
       if (Math.abs(a.y - b.y) < a.h * .6) {
-        var sg = b.x > a.x ? 1 : -1, x1 = a.x + sg * a.w * .42, x2 = b.x - sg * b.w * .42, meio = (x1 + x2) / 2;
-        d = 'M' + x1 + ',' + a.y + ' C' + meio + ',' + (a.y + 26) + ' ' + meio + ',' + (b.y + 26) + ' ' + x2 + ',' + b.y;
+        // a barriga acompanha o vão: num vão curto (o ato 4, com quatro câmaras) desce menos e abre mais, sem dobra em V
+        var sg = b.x > a.x ? 1 : -1, x1 = a.x + sg * a.w * .42, x2 = b.x - sg * b.w * .42, vao = Math.abs(x2 - x1), fundo = Math.min(26, vao * .2);
+        d = 'M' + x1 + ',' + a.y + ' C' + (x1 + sg * vao * .3) + ',' + (a.y + fundo) + ' ' + (x2 - sg * vao * .3) + ',' + (b.y + fundo) + ' ' + x2 + ',' + b.y;
       } else {
         var y1 = a.y + a.h * .36, y2 = b.y - b.h * .5, dy = (y2 - y1) / 2;
         d = 'M' + a.x + ',' + y1 + ' C' + a.x + ',' + (y1 + dy) + ' ' + b.x + ',' + (y2 - dy) + ' ' + b.x + ',' + y2;

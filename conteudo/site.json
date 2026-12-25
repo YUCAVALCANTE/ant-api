@@ -3,10 +3,10 @@
  "nome": "Ant.api",
  "base": "Ant",
  "sufixo": ".api",
- "slogan": "Small requests. Powerful systems.",
+ "slogan": "Build APIs. Understand the back end.",
  "num": 8,
  "linha": "Core Learning Games",
- "versao_css": 5,
+ "versao_css": 6,
  "esquema": "light",
  "cores": {
   "fundo": "#4b3221"
@@ -37,8 +37,8 @@
    "en": "Back-end and APIs, from request to delivery"
   },
   "lead": {
-   "pt": "A colônia Atlas recebe pedidos de abastecimento o dia inteiro, e cada um precisa chegar a uma resposta confiável. Com a formiga Ada, você desenha contratos, valida dados, guarda o que importa e mantém os serviços de pé quando algo falha.",
-   "en": "The Atlas colony gets supply requests all day long, and every one of them has to reach a reliable response. With Ada the ant, you design contracts, validate data, store what matters and keep services running when something fails."
+   "pt": "Na Colônia Atlas, cada câmara do formigueiro é um serviço e cada túnel, uma chamada. Com a Ada, você atende os pedidos das estações vizinhas: lê o HTTP, escreve o contrato, valida, guarda sem duplicar, protege, coloca na fila, assina os avisos e entrega sem quebrar quem já usa.",
+   "en": "In the Atlas Colony, every chamber of the anthill is a service and every tunnel is a call. With Ada, you serve the requests from the neighbouring stations: read HTTP, write the contract, validate, store without duplicates, protect, queue, sign the notices and ship without breaking anyone who already depends on you."
   }
  },
  "widget": {
@@ -642,8 +642,8 @@
  ],
  "nivel": "Iniciante",
  "slogan_par": {
-  "pt": "Pedidos pequenos. Sistemas fortes.",
-  "en": "Small requests. Powerful systems."
+  "pt": "Construa APIs. Entenda o back-end.",
+  "en": "Build APIs. Understand the back end."
  },
  "pergunta": {
   "tipo": "rodadas",

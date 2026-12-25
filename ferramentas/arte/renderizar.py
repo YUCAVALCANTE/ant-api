@@ -86,7 +86,7 @@ def faixas_redondas(k, cores, ys, seed):
 def retratos():
     pos = {"ada": ("translate(34,40) scale(.36) translate(-50,48)", ada, (ANIL_C := "#a7c2d2", CREME, OCRE)),
            "tico": ("translate(35,44) scale(.4) translate(-8,18)", tico, (ANIL_C, OCRE, TERRA)),
-           "ruth": ("translate(35,41) scale(.38) translate(-4,22)", ruth, (CREME, OCRE, HUMUS))}
+           "ruth": ("translate(36,42) scale(.66) translate(-62,-4)", ruth, (CREME, OCRE, HUMUS))}
     for nome, (tf, fn, cores) in pos.items():
         k = "rt" + nome[:2]
         c = defs(k, .5)

@@ -285,7 +285,7 @@ main:focus { outline: none; box-shadow: none; }
 .chao-ada + .rodape, .volume:has(.toca-ada) > .rodape { margin-top: 16px; }
 /* a parede dos selos: uma faixa de húmus com os selos de argila apertados nela */
 .selos { list-style: none; margin: 0; padding: 46px 28px 58px; display: flex; flex-wrap: wrap; justify-content: center; gap: 26px 18px;
-  background: var(--grao), var(--humus); color: var(--creme); -webkit-mask: var(--esfarela); mask: var(--esfarela); }
+  background: var(--grao), var(--humus); color: var(--creme); -webkit-mask: var(--esfarela); mask: var(--esfarela); box-shadow: inset 4px 0 0 var(--parede), inset -4px 0 0 var(--parede); }
 .selos li { text-align: center; flex: 0 1 200px; min-width: 0; }
 .selos li:not(:has(.ganho)) .selo img { filter: brightness(1.45) contrast(1.15); }
 .selos li:not(:has(.ganho)) .selo-nome { color: var(--texto-esc); }
@@ -314,6 +314,12 @@ main:focus { outline: none; box-shadow: none; }
 .ada-viva.ada-esperando { opacity: 0; }
 .ada-balanca { position: absolute; inset: 0; transform-origin: 48% 92%; animation: ada-balanca 5s ease-in-out infinite; }
 .ada-viva img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* a Dona Ruth (projeto final) na mesma caixa: o tatuzinho deitado, apoiado no chão; sem os sinais de festa e dúvida da Ada */
+.ruth-viva img.ruth-corpo { object-fit: contain; object-position: 50% 88%; }
+.ruth-viva::before { display: none; }
+.lado-base > .ruth-viva.no-palco { width: 230px; }
+.ruth-viva img.ruth-corpo { filter: drop-shadow(0 0 7px rgba(242, 199, 92, .28)); }
+.ada-viva.ruth-viva.no-palco::after { left: 10%; right: 18%; bottom: 7%; }
 .ada-corpo, .ada-antenas { display: none; }
 .ada-viva:not(.feliz):not(.pensa):not(.murcha) .ada-corpo-normal, .ada-viva.feliz .ada-corpo-feliz, .ada-viva.pensa .ada-corpo-pensa, .ada-viva.murcha .ada-corpo-murcha { display: block; }
 .ada-antenas { transform-origin: 78.6% 61.5%; animation: ada-tateia 2.8s ease-in-out infinite; }
@@ -704,7 +710,16 @@ dialog .seg button { background: var(--grao), #e2c78f; }
 .pagina-cert > .lead { padding-bottom: 12px; }
 .pagina-cert > .acoes { margin: 0; padding: 4px 30px 46px; background: var(--leve), var(--creme); -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 37px) no-repeat, url(../img/borda-baixo.webp) bottom / 1200px 38px repeat-x; mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 37px) no-repeat, url(../img/borda-baixo.webp) bottom / 1200px 38px repeat-x; }
 .pagina-cert > .cartao { margin: 0; border-radius: 0; background: var(--grao), #e8c77f; -webkit-mask: none; mask: none; padding: 22px 30px; }
-.cert-emitir h2 { font-size: 1.15rem; }
+/* a emissão com código fica numa câmara escura cavada na faixa de areia, não num formulário solto: o nome e o botão na mesma linha */
+.pagina-cert > .cert-emitir { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: end; padding: 58px 74px 70px; color: var(--texto-esc);
+  background: url(../img/camara-caso.webp) 0 0 / 100% 100% no-repeat, var(--leve), var(--creme); }
+.cert-emitir > * { grid-column: 1 / -1; }
+.cert-emitir > .cert-campo { grid-column: 1; margin-bottom: 0; }
+.cert-emitir > .acoes { grid-column: 2; margin: 0; }
+.cert-emitir > .small, .cert-emitir .cert-campo small { margin: 12px 0 0; color: var(--texto-esc-s); }
+.cert-emitir h2 { font-size: 1.15rem; color: var(--clara); margin-bottom: 4px; }
+.cert-emitir .cert-campo label { color: var(--clara); }
+.cert-emitir :focus-visible, .cert-emitir .cert-campo input:focus { outline-color: var(--clara); }
 .cert-campo { display: grid; gap: 6px; }
 .cert-campo label { font-weight: 700; }
 /* o campo do nome: um sulco de areia clara num torrão com moldura de terra, como o campo de número das missões */
@@ -730,7 +745,7 @@ dialog .seg button { background: var(--grao), #e2c78f; }
 .cert-l3 { max-width: 52ch; margin: 0 auto 6px; text-wrap: balance; }
 .cert-proj { display: table; max-width: 54ch; text-wrap: balance; margin: 8px auto 16px; padding: 8px 18px; font-weight: 700; border-radius: 14px 18px 12px 16px; background: var(--grao), #ecd29a; box-shadow: inset 0 0 0 2px rgba(138, 90, 20, .45); }
 .cert-labs { list-style: none; padding: 0; margin: 0 auto 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 16px; text-align: left; font-size: .88rem; }
-.cert-selos { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 12px 0; }
+.cert-selos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 10px; max-width: 620px; margin: 14px auto; }
 .cert-selos > .selo { width: auto; height: auto; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; color: var(--tinta); }
 .cert-selos > .selo .selo { width: 56px; height: 56px; }
 .cert-selos > .selo .selo .ico { width: 22px; height: 22px; }
@@ -861,6 +876,7 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .placa-icone { left: 12px; }
   .selos { padding: 42px 14px 52px; gap: 22px 10px; }
   .selos li { flex: 0 1 calc(50% - 5px); }
+  .ga-ato { display: none; }
 
   /* tela focada no celular: uma coluna; a Ada fica no piso, à esquerda, e o balão tem um espaço próprio acima dos botões */
   .foco-topo { padding: 8px 12px; gap: 8px; }
@@ -868,7 +884,7 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .foco-topo .voltar-cf { padding: 0 10px; }
   .foco-barra { height: 26px; margin: 0 4px; }
   .foco-barra i::after { width: 32px; height: 29px; right: -16px; top: -6px; }
-  .palco { grid-template-columns: [main] minmax(0, 1fr); grid-template-rows: none; padding: 0 14px calc(var(--piso) + 60px); }
+  .palco { grid-template-columns: [main] minmax(0, 1fr); grid-template-rows: none; padding: 0 14px calc(var(--piso-alto, var(--piso)) + 44px); }
   .palco::before { margin-top: 2px; }
   .foco-corpo > .kicker { margin: 18px 0 3px; font-size: .72rem; }
   .foco-corpo > h1 { font-size: 1.2rem; line-height: 1.2; margin: 0 0 22px; }
@@ -923,7 +939,9 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .piso-dentro > .certeza .cz { flex: 1 1 auto; justify-content: center; min-height: 44px; padding: 0 8px; font-size: .82rem; white-space: nowrap; }
   /* a fala no celular é um balão: o bicho inteiro em cima, no chão de areia, e o balão embaixo apontando para ele */
   .fala { flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-height: 0; background: none; }
-  .fala-corpo { width: 118px !important; align-self: flex-start; order: 0; margin: 0 0 12px 22px; position: relative; }
+  /* o bicho fica de pé numa saliência de terra que sai da parede (não flutua sobre a areia) */
+  .fala-corpo { width: 118px !important; align-self: flex-start; order: 0; margin: 0 0 8px 8px; position: relative; padding: 0 14px 12px;
+    background: url(../img/ramo.webp) 50% 100% / 100% 20px no-repeat; }
   .fala-ruth .fala-corpo { width: 130px !important; }
   .fala::before { content: ""; order: 0; display: block; height: 0; }
   .fala-lamina { order: 1; padding: 14px 16px; box-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
@@ -978,11 +996,21 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .bc-op { min-height: 44px; padding: 0 12px; font-size: .86rem; }
   .bc-status, .of-status { font-size: .86rem; }
   /* oito linhas de código e a barra de rolagem: o "Rodar os testes" cabe acima do piso */
-  .of-editor { font-size: .78rem; line-height: 1.5; padding: 10px 12px; height: 14.8em; min-height: 120px; }
+  /* a altura do editor acompanha a tela: o "Rodar os testes" fica sempre acima da doca (que tem a fileira de certeza) */
+  .of-editor { font-size: .78rem; line-height: 1.5; padding: 10px 12px; height: clamp(118px, calc(100dvh - 512px), 14.8em); min-height: 118px; }
+  .of-vidro { margin-bottom: 10px; }
   .oficina-ex > .of-dica { grid-column: 1 / -1; order: 1; margin: 0 0 12px; }
+  /* "Rodar os testes" e "Voltar ao código inicial" lado a lado, logo abaixo do código: nenhum dos dois fica sob a doca */
+  .oficina-ex .bc-acoes { gap: 8px; }
+  .oficina-ex .of-rodar, .oficina-ex .of-recomecar { flex: 1 1 0; min-width: 0; min-height: 50px; padding: 0 10px; white-space: normal; line-height: 1.15; text-align: center; }
+  .oficina-ex .of-recomecar { font-size: .84rem; }
+  .oficina-ex .bc-acoes > .of-status { flex: 1 1 100%; }
   .oficina-ex > .lista-testes, .oficina-ex > .of-testes, .oficina-ex > .of-solucao { order: 2; }
   .certificado { padding: 28px 18px; }
   .cert-validacao { flex-direction: column; text-align: center; }
+  .pagina-cert > .cert-emitir { grid-template-columns: minmax(0, 1fr); padding: 80px 46px 80px; background: url(../img/camara-caso-cel.webp) 0 0 / 100% 100% no-repeat, var(--leve), var(--creme); }
+  .cert-emitir > .cert-campo, .cert-emitir > .acoes { grid-column: 1; }
+  .cert-emitir > .acoes { margin-top: 12px; }
   dialog { padding: 18px 18px; }
 }
 @media (max-width: 380px) {
@@ -996,7 +1024,13 @@ dialog .seg button { background: var(--grao), #e2c78f; }
   .placar dd small { font-size: .7rem; letter-spacing: -.01em; }
   .placar dt { font-size: .66rem; }
   .ga small { font-size: .62rem; left: 3px; padding: 0 4px; }
-  .ga-ato { display: none; }
+  .selos { margin: 0 8px; padding-left: 14px; padding-right: 14px; }
+  /* a fileira de certeza cabe com folga na doca estreita (a última pílula não encosta na borda) */
+  .piso-dentro { padding-right: 14px; }
+  .pagina-cert > .cert-emitir { padding-left: 38px; padding-right: 38px; }
+  .piso-dentro > .certeza { gap: 4px; }
+  .piso-dentro > .certeza legend { font-size: .76rem; }
+  .piso-dentro > .certeza .cz { padding: 0 6px; font-size: .78rem; }
   .ficha { font-size: .93rem; padding: 12px 16px 12px 12px; }
   .piso-dentro { grid-template-columns: 58px minmax(0, 1fr); padding-right: 10px; }
   .piso-dentro > .ada-viva.no-palco { width: 64px; }

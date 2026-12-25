@@ -15,7 +15,7 @@ export const CONQUISTAS = [
     medir: (C, st) => [Math.min(1, feitas(st, C.ordem)), 1] },
   doAto(1, { pt: 'Reconhecer', en: 'Recognise' }, 'olho'),
   doAto(2, { pt: 'Construir', en: 'Build' }, 'pote'),
-  doAto(3, { pt: 'Diagnosticar', en: 'Diagnose' }, 'lupa'),
+  doAto(3, { pt: 'Diagnosticar', en: 'Diagnose' }, 'estetoscopio'),
   doAto(4, { pt: 'Integrar', en: 'Integrate' }, 'pacote'),
   { id: 'oficina', icone: 'codigo', nome: { pt: 'Mão na massa', en: 'Hands on' }, desc: { pt: 'Passar em 12 oficinas escrevendo o código.', en: 'Pass 12 workshops by writing the code.' },
     medir: (C, st) => [Math.min(12, Object.entries(st.missoes).filter(([id, m]) => m.concluida && C.missoes[id]?.oficina).length * 3), 12] },

@@ -19,6 +19,7 @@ export const ICONES = {
   filtro: 'M4 4h16v16H4zM4 10h16M10 4v16M14 14h4v4h-4z',
   onda: 'M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0M2 18h20',
   pontos: 'M6 7h.01M9 9h.01M7 11h.01M16 15h.01M18 17h.01M15 18h.01M17 6h.01M4 20l16-16',
+  estetoscopio: 'M6 3v6a5 5 0 0 0 10 0V3M5 3h3M14 3h3M11 14v2a4 4 0 0 0 8 0v-2M19 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
   lupa: 'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M14.5 14.5L20 20M7 10h6',
   blocos: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   pincel: 'M19 3l-8 9 1 1 9-8zM11 12c-3 0-5 2-5 5 0 1-1 2-3 2 2 2 9 2 9-6z',

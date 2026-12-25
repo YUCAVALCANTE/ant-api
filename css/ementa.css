@@ -105,7 +105,7 @@ main { display: block; }
 .lead { font-size: 1.06rem; max-width: 60ch; }
 .acoes { display: flex; flex-wrap: wrap; gap: 14px 18px; margin: 18px 0 14px; }
 .status { margin: 0; font-size: .92rem; color: var(--marrom-s); font-weight: 600; }
-.painel { margin: 0; padding: 50px 40px 44px; background-image: url(../img/camara-caso-cel.webp); display: flex; flex-direction: column; min-height: 320px; }
+.painel { margin: 40px 0 0; padding: 60px 52px 50px 60px; background-image: url(../img/camara-caso-cel.webp); display: flex; flex-direction: column; min-height: 320px; }
 .painel figcaption { font: 600 .8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ouro-claro); margin-bottom: 14px; }
 .w-linhas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font: 400 .88rem/1.45 var(--mono); }
 .w-linhas li { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 10px; align-items: baseline; }
@@ -215,6 +215,7 @@ main { display: block; }
 .of-arq { text-transform: none; color: var(--clara); }
 .of-ex { color: var(--texto-esc-s); }
 .of-codigo { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: rgba(26, 17, 11, .55); box-shadow: inset 0 0 0 1.5px rgba(239, 224, 189, .18); font: 400 .84rem/1.55 var(--mono); color: var(--texto-esc); white-space: pre-wrap; overflow-wrap: anywhere; counter-reset: ln; }
+.of-rola-dica { display: none; }
 .of-codigo .ln { display: block; padding-left: 2.6em; text-indent: -2.6em; }
 .of-codigo .ln::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 2em; margin-right: .6em; text-indent: 0; text-align: right; color: #b79d78; }
 .of-testes { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; font-size: .9rem; }
@@ -404,9 +405,13 @@ main { display: block; }
   .placa { padding: 34px 28px 56px; }
   /* no celular o código não quebra no meio das expressões: rola para o lado */
   .of-codigo { font-size: .74rem; white-space: pre; overflow-wrap: normal; overflow-x: auto; }
+  /* o código rola para o lado: a borda direita esmaece em ouro enquanto houver mais código, e um aviso embaixo diz para arrastar */
+  .of-codigo { margin-bottom: 6px; background: linear-gradient(90deg, #22170f 40%, rgba(34, 23, 15, 0)) left / 36px 100% no-repeat local, linear-gradient(270deg, #22170f 40%, rgba(34, 23, 15, 0)) right / 36px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0)) left / 16px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(230, 180, 80, .6), rgba(230, 180, 80, 0)) right / 18px 100% no-repeat scroll, #22170f; }
+  .of-rola-dica { display: block; margin: 0 0 12px; text-align: right; font: 600 .74rem var(--mono); color: var(--ouro-claro); }
   .of-codigo .ln { padding-left: 0; text-indent: 0; }
   .of-codigo .ln::before { width: 1.6em; margin-right: .8em; }
-  .rubrica-caixa { padding: 96px 46px 104px; }
+  .rubrica-caixa { padding: 128px 46px 60px; }
   .ciclo { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 38px 16px 50px; }
   .princ { grid-template-columns: minmax(0, 1fr); padding: 46px 20px 52px; }
   .demo-linha { grid-template-columns: minmax(0, 1fr); }

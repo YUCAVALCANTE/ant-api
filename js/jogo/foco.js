@@ -40,12 +40,12 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
     // a Ada e o balão: no computador ficam na câmara ao lado; no celular, no piso. No celular o balão fica recolhido num
     // botãozinho de fala junto da Ada (o piso ocupa só uma linha); abre sozinho quando a fala é uma dica pedida
     // (balao.dataset.abrir = '1') e recolhe de novo depois do tempo de ler. Tocar no botão (ou na Ada) mostra a fala.
-    ada(vivo, balao) {
+    ada(vivo, balao, rotuloAbre) {
       const base = h('div', { class: 'lado-base' });
       lado.append(base);
       const cel = matchMedia('(max-width: 760px)');
       let recolher = null;
-      const abre = h('button', { type: 'button', class: 'balao-abre', 'aria-expanded': 'false', 'aria-label': L('Mostrar o que a Ada disse', 'Show what Ada said'),
+      const abre = h('button', { type: 'button', class: 'balao-abre', 'aria-expanded': 'false', 'aria-label': rotuloAbre || L('Mostrar o que a Ada disse', 'Show what Ada said'),
         onclick: () => (balao.classList.contains('recolhido') ? mostrar() : fechar()) }, h('span', { 'aria-hidden': 'true' }, '…'));
       const fechar = () => { clearTimeout(recolher); balao.classList.add('recolhido'); abre.setAttribute('aria-expanded', 'false'); requestAnimationFrame(medir); };
       const mostrar = () => {

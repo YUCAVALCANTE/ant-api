@@ -577,7 +577,7 @@ body.em-foco .topo { display: none; }
 .bancada-ex { margin: 0 0 16px; }
 .bc-modo { display: inline-block; margin: 0 0 10px; padding: 6px 14px; text-wrap: balance; font: 600 .82rem var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--creme); background: var(--grao), var(--humus); border-radius: 12px 16px 10px 14px; }
 /* as escolhas: uma câmara escura com uma fileira de fichas de areia por campo (rádios de verdade, à vista) */
-.bc-campos { position: relative; z-index: 1; margin: 0 0 14px; padding: 36px 44px 34px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 18px; color: var(--texto-esc); background: url(../img/camara-caso.webp) 0 0 / 100% 100% no-repeat; }
+.bc-campos { position: relative; z-index: 1; margin: 0 0 14px; padding: 52px 52px 42px 60px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 18px; color: var(--texto-esc); background: url(../img/camara-caso.webp) 0 0 / 100% 100% no-repeat; }
 .bc-campos-tit { grid-column: 1 / -1; margin: 0; font: 600 .78rem var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ouro-claro); }
 .bc-campo { margin: 0; padding: 0; border: 0; min-width: 0; }
 .bc-campo legend { float: left; width: 100%; padding: 0; margin: 0 0 6px; font-weight: 700; font-size: .95rem; color: var(--clara); }

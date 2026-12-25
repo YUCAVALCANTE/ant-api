@@ -56,7 +56,7 @@ export function rico(o, tag = 'p', attrs = {}) {
   String(tx(o)).split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(p => {
     if (/^\*\*[^*]+\*\*$/.test(p)) el.append(h('strong', {}, ...pedacos(p.slice(2, -2))));
     else if (/^`[^`]+`$/.test(p)) el.append(h('code', {}, p.slice(1, -1)));
-    else if (p) el.append(p);
+    else if (p) el.append(...semQuebraHifen(p));
   });
   return el;
 }

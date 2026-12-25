@@ -54,6 +54,8 @@ ok(st.xp > 1000, `XP acumulado (${st.xp})`);
 await p.goto(BASE);
 await p.locator('.entrada h1').waitFor();
 ok(await p.locator('.camara.completa[data-mundo]').count() === 12, 'as 12 câmaras completas');
+// os túneis são cavados no quadro seguinte ao desenho do mapa (requestAnimationFrame): espera por eles
+await p.waitForFunction(() => document.querySelectorAll('.tunel-chao.cheio').length >= 11, null, { timeout: 5000 }).catch(() => {});
 ok(await p.locator('.tunel-chao.cheio').count() >= 11, 'túneis com folhas entre as câmaras completas');
 await p.goto(`${BASE}#/mundo/5`);
 ok(await p.locator('.cap.concluida').count() === 3, 'mundo 5 com as 3 missões concluídas');

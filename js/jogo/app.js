@@ -77,7 +77,8 @@ const rodape = () => h('footer', { class: 'rodape' },
   h('p', {}, t('rodape')),
   h('p', { class: 'links' }, h('a', { href: '#/', 'aria-current': 'page' }, t('jogoLink')), h('a', { href: 'ementa/' }, t('ementa')), h('a', { href: 'aulas/' }, t('aulasLink')), h('a', { href: '/code-fauna/' }, t('todosJogos')),
     h('a', { href: '/code-fauna/privacidade/' }, t('privacidade')), h('a', { href: '/code-fauna/termos/' }, t('termosUso')), h('a', { href: 'https://github.com/YUCAVALCANTE/ant-api' }, t('codigo')), h('a', { href: 'https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/ant-api.md' }, t('gdd'))),
-  h('p', { class: 'licenca' }, t('licenca')));
+  // as licenças nunca quebram no hífen ("CC BY-" / "NC-SA 4.0")
+  h('p', { class: 'licenca' }, t('licenca').split(/(AGPL-3\.0|CC BY-NC-SA 4\.0)/).map((x, i) => i % 2 ? h('span', { class: 'sem-quebra' }, x) : x)));
 
 // ---------- início: o formigueiro vivo, a placa de entrada, o placar, os atalhos e o mapa das câmaras ----------
 function telaInicio() {
@@ -268,10 +269,10 @@ function telaDiario() {
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('article', { class: 'diario' }, h('h1', { tabindex: '-1' }, t('diario')),
       h('p', { class: 'sub' }, L('Cada missão concluída deixa a sua regra riscada na parede da câmara do mundo.', 'Each mission you complete leaves its rule scratched on the wall of that world\'s chamber.')),
-      feitas.length ? h('div', { class: 'placas' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: `placa placa-areia ato-${m.ato}` },
+      feitas.length ? h('div', { class: 'placas' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).flatMap((m, i) => [i ? h('div', { class: `rasgo-placa ato-${m.ato}`, 'aria-hidden': 'true' }) : null, h('section', { class: `placa placa-areia ato-${m.ato}` },
         h('span', { class: 'placa-icone', 'aria-hidden': 'true' }, icone(m.icone)),
         h('h2', {}, h('span', { class: 'placa-n' }, String(m.numero).padStart(2, '0')), ' ', h('span', attrNome(), nomeMundo(m)), h('small', {}, tx(m.tema))),
-        h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span')))))))
+        h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span')))))]))
         : h('div', { class: 'vazio placa-areia' }, h('img', { src: 'img/retrato-ada.webp', alt: '', width: 72, height: 72 }),
           h('p', {}, L('O diário ainda está vazio. Cada missão concluída deixa aqui a sua regra.', 'The journal is still empty. Each mission you complete leaves its rule here.')))),
     chaoComAda(feitas.length ? 'feliz' : 'pensa'),

@@ -66,7 +66,7 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=8">
+<link rel="stylesheet" href="{r}css/jogo.css?v=9">
 <link rel="stylesheet" href="{r}css/aula.css?v=6">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
@@ -91,7 +91,7 @@ def rodape(r, indice=False):
     return f'''<footer class="rodape">
   <p>Ant.api faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, sem cadastro, e roda no navegador.</p>
   <p class="links"><a href="{r}">Jogar</a> <a href="{r}ementa/">Ementa</a> <a href="{r}aulas/"{atual}>Aulas para ler</a> <a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a> <a href="https://github.com/YUCAVALCANTE/ant-api">Código no GitHub</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/ant-api.md">Documento de design (GDD)</a></p>
-  <p class="licenca">Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.</p>
+  <p class="licenca">Código sob <span class="sem-quebra">AGPL-3.0</span>, conteúdo e arte sob <span class="sem-quebra">CC BY-NC-SA 4.0</span>.</p>
 </footer>
 </body>
 </html>

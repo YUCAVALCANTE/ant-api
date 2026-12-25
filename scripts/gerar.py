@@ -258,7 +258,7 @@ pers_html = "".join(
     f'''
         <li class="revela p-{p["img"]}">
           <div class="p-camara" aria-hidden="true"><img src="../img/{p["img"]}.webp" alt="" width="{DIM[p["img"]][0]}" height="{DIM[p["img"]][1]}" loading="lazy"></div>
-          <div class="p-placa placa-areia"><h3>{e(p["nome"])}</h3>{T({i: v.replace("‑", "-") for i, v in p["papel"].items()}, "p", "p-papel")}{T(p["desc"], "p", "p-desc")}</div>
+          <div class="p-placa placa-areia"><h3>{e(p["nome"])}</h3><p class="p-papel">{T({i: v.split(" · ")[0] for i, v in p["papel"].items()})} · {T({i: v.split(" · ")[1].replace("‑", "-") for i, v in p["papel"].items()}, "span", "sem-quebra")}</p>{T(p["desc"], "p", "p-desc")}</div>
         </li>''' for p in S["personagens"])
 
 # ---------- projeto final, rubrica e o que tem no jogo ----------
@@ -441,7 +441,7 @@ pagina = f'''<!doctype html>
     <p><a class="marca" href="{JOGO}">{e(base)}<b>{e(suf)}</b></a></p>
     {T(L(f"{nome} faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, sem cadastro, e roda no navegador.", f"{nome} is part of Code Fauna, a free and open source collection of games to learn technology. The game is free, needs no sign-up and runs in the browser."), "p")}
     <p class="links"><a href="{JOGO}">{T(L("Jogar", "Play"))}</a><a href="./" aria-current="page">{T(L("Ementa", "Syllabus"))}</a><a href="../aulas/">{T(L("Aulas para ler", "Lessons to read"))}</a><a href="/code-fauna/">{T(L("Todos os jogos da Code Fauna", "All Code Fauna games"))}</a><a href="/code-fauna/privacidade/">{T(L("Privacidade", "Privacy"))}</a><a href="/code-fauna/termos/">{T(L("Termos de uso", "Terms of use"))}</a><a href="https://github.com/YUCAVALCANTE/{S["slug"]}">{T(L("Código no GitHub", "Code on GitHub"))}</a><a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/{S["slug"]}.md">{T(L("Documento de design (GDD)", "Design document (GDD)"))}</a></p>
-    {T(L("Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.", "Code under AGPL-3.0, content and art under CC BY-NC-SA 4.0."), "p", "licenca")}
+    <p class="licenca">{T(L("Código sob", "Code under"))} <span class="sem-quebra">AGPL-3.0</span>{T(L(", conteúdo e arte sob", ", content and art under"))} <span class="sem-quebra">CC BY-NC-SA 4.0</span>.</p>
     </div>
   </div>
 </footer>

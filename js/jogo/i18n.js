@@ -48,7 +48,7 @@ const T = {
     quemAda: 'Ada, guia da colônia', quemTico: 'Tico, aprendiz', quemRuth: 'Dona Ruth, mentora',
     rodape: 'Ant.api faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, roda no navegador e tem a primeira missão sem conta.', privacidade: 'Privacidade', termosUso: 'Termos de uso', ementa: 'Ementa', codigo: 'Código no GitHub', jogoLink: 'Jogar', aulasLink: 'Aulas para ler', todosJogos: 'Todos os jogos da Code Fauna', gdd: 'Documento de design (GDD)', licenca: 'Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.',
     erroCarregar: 'Não deu para abrir o jogo. Tente atualizar a página.', semArmazenamento: 'Este navegador não deixa guardar o progresso. Dá para jogar, mas ele some ao fechar.',
-    nivelNome1: 'Ovo', nivelNome2: 'Larva', nivelNome3: 'Operária', nivelNome4: 'Cortadeira', nivelNome5: 'Jardineira de fungo', nivelNome6: 'Engenheira de túneis', nivelNome7: 'Guardiã da Atlas',
+    nivelNome1: 'Ovo', nivelNome2: 'Larva', nivelNome3: 'Operária', nivelNome4: 'Cortadeira', nivelNome5: 'Jardineira de fungo', nivelNome6: 'Engenheira de túneis', nivelNome7: 'Guardiã da Atlas', nivelNome8: 'Arquiteta de câmaras', nivelNome9: 'Mensageira das colônias', nivelNome10: 'Rainha da Atlas',
   },
   en: {
     titulo: 'Free back-end and API course, as a game · Ant.api',
@@ -77,7 +77,7 @@ const T = {
     quemAda: 'Ada, colony guide', quemTico: 'Tico, apprentice', quemRuth: 'Dona Ruth, mentor',
     rodape: 'Ant.api is part of Code Fauna, a free and open source collection of games to learn technology. The game is free, runs in the browser and the first mission needs no account.', privacidade: 'Privacy', termosUso: 'Terms of use', ementa: 'Syllabus', codigo: 'Code on GitHub', jogoLink: 'Play', aulasLink: 'Lessons to read', todosJogos: 'All Code Fauna games', gdd: 'Design document (GDD)', licenca: 'Code under AGPL-3.0, content and art under CC BY-NC-SA 4.0.',
     erroCarregar: 'Could not open the game. Try reloading the page.', semArmazenamento: 'This browser won\'t let us save progress. You can play, but it is lost when you close it.',
-    nivelNome1: 'Egg', nivelNome2: 'Larva', nivelNome3: 'Worker', nivelNome4: 'Leafcutter', nivelNome5: 'Fungus gardener', nivelNome6: 'Tunnel engineer', nivelNome7: 'Atlas guardian',
+    nivelNome1: 'Egg', nivelNome2: 'Larva', nivelNome3: 'Worker', nivelNome4: 'Leafcutter', nivelNome5: 'Fungus gardener', nivelNome6: 'Tunnel engineer', nivelNome7: 'Atlas guardian', nivelNome8: 'Chamber architect', nivelNome9: 'Messenger of the colonies', nivelNome10: 'Queen of Atlas',
   },
 };
 

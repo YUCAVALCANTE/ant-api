@@ -92,7 +92,7 @@ def rodape(r, indice=False):
     """O mesmo rodapé do jogo e da ementa: texto, links e licença. r = caminho até a raiz do jogo."""
     atual = ' aria-current="page"' if indice else ''
     return f'''<footer class="rodape">
-  <p>Ant.api faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, sem cadastro, e roda no navegador.</p>
+  <p>Ant.api faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, roda no navegador e tem a primeira missão sem conta.</p>
   <p class="links"><a href="{r}">Jogar</a> <a href="{r}ementa/">Ementa</a> <a href="{r}aulas/"{atual}>Aulas para ler</a> <a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a> <a href="https://github.com/YUCAVALCANTE/ant-api">Código no GitHub</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/ant-api.md">Documento de design (GDD)</a></p>
   <p class="licenca">Código sob <span class="sem-quebra">AGPL-3.0</span>, conteúdo e arte sob <span class="sem-quebra">CC BY-NC-SA 4.0</span>.</p>
 </footer>

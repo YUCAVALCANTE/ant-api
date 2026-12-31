@@ -9,7 +9,7 @@ C = json.loads((RAIZ / "conteudo" / "jogo.json").read_text(encoding="utf-8"))
 e = lambda s: html.escape(str(s), quote=False)
 URL = "https://yucavalcante.com/ant-api/"
 DESC = ("Jogue o Ant.api: aprenda back-end e APIs de graça, cuidando dos túneis da Colônia Atlas: HTTP, contratos OpenAPI, validação, "
-        "idempotência, autenticação, cache, filas, webhooks, GraphQL, resiliência e versionamento, escrevendo rotas de verdade no navegador. Sem instalar nada e sem conta.")
+        "idempotência, autenticação, cache, filas, webhooks, GraphQL, resiliência e versionamento, escrevendo rotas de verdade no navegador. Sem instalar nada e com a primeira missão sem conta.")
 ld = {"@context": "https://schema.org", "@type": "Course", "name": "Ant.api · Curso de back-end e APIs grátis",
       "description": "Back-end e APIs, jogando: pedidos e respostas HTTP, contratos OpenAPI, validação e erros, persistência e idempotência, autenticação e autorização, arquitetura em camadas, cache e limites, filas e trabalhos assíncronos, eventos e webhooks, GraphQL e gRPC, resiliência e observabilidade, versionamento e entrega. Gratuito, em português e inglês.",
       "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": True, "url": URL, "image": URL + "img/og.jpg",

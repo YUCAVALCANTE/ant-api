@@ -1,5 +1,6 @@
 // Ant.api: tela focada das missões, da revisão e do teste "Já sei um pouco" (o mesmo jeito do Coral.py e do Silk.web):
 // topo com "‹ Code Fauna", a marca, a barra de progresso e o ✕; conteúdo no centro; botões fixos na base do aquário.
+import { oiDaTela } from './espera.js';
 import { L } from './i18n.js';
 import { h, limpar } from './ui.js';
 
@@ -38,6 +39,9 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
   addEventListener('scroll', aoRolar, { passive: true });
   addEventListener('resize', aoRolar, { passive: true });
   requestAnimationFrame(medir);
+  // com a pessoa parada, o bicho à vista dá um oi (o gesto é a classe `acena`, que não mexe na expressão dele)
+  const tela = raiz.querySelector('.foco');
+  oiDaTela(tela, () => [...tela.querySelectorAll('.no-palco'), ...tela.querySelectorAll('.fala img, .fala-rosto, .retrato')], () => {});
   return {
     corpo, lado, botoes, piso,
     // a Ada e o balão: no computador ficam na câmara ao lado; no celular, no piso. No celular o balão fica recolhido num
@@ -83,6 +87,7 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
       const p = Math.max(0.03, Math.min(1, frac)); // um fio de luz já no começo: a barra nunca parece um campo vazio
       barra.style.width = `${(p * 100).toFixed(1)}%`;
       caixa.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+      caixa.classList.remove('andando'); void caixa.offsetWidth; caixa.classList.add('andando'); // a formiga dá uns passinhos
     },
   };
 }

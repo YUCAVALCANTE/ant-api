@@ -1090,3 +1090,7 @@ h1 code, h2 code { font-size: .78em; font-weight: 600; padding: .02em .3em; vert
   .foco-lado:has(.etiquetas:not(:empty)) .balao { margin-bottom: 12px; }
 }
 .sem-quebra, .sq { white-space: nowrap; }
+
+/* janela de entrar: ícone do tamanho do texto */
+.marca-prov { width: 22px; height: 22px; flex: none; }
+.provedores .btn { display: flex; align-items: center; justify-content: center; gap: .7rem; width: 100%; }

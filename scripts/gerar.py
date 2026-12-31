@@ -359,7 +359,7 @@ pagina = f'''<!doctype html>
           <a class="btn grande" href="{JOGO}">{T(L("Jogar agora", "Play now"))}</a>
           <a class="btn couro grande" href="#jornada">{T(L("Ver a ementa", "See the syllabus"))}</a>
         </div>
-        <p class="status">{T(L("Grátis, sem conta e sem instalar nada. Roda no navegador.", "Free, no account and nothing to install. Runs in the browser."))}</p>
+        <p class="status">{T(L("Grátis, sem instalar nada e com a primeira missão sem conta. Roda no navegador.", "Free, nothing to install, and the first mission needs no account. Runs in the browser."))}</p>
       </div>
       {widget_html}
     </div>
@@ -442,7 +442,7 @@ pagina = f'''<!doctype html>
     <img class="rodape-ruth" src="../img/ruth.webp" alt="" width="410" height="200" loading="lazy">
     <div>
     <p><a class="marca" href="{JOGO}">{e(base)}<b>{e(suf)}</b></a></p>
-    {T(L(f"{nome} faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, sem cadastro, e roda no navegador.", f"{nome} is part of Code Fauna, a free and open source collection of games to learn technology. The game is free, needs no sign-up and runs in the browser."), "p")}
+    {T(L(f"{nome} faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo é gratuito, roda no navegador e tem a primeira missão sem conta.", f"{nome} is part of Code Fauna, a free and open source collection of games to learn technology. The game is free, runs in the browser and the first mission needs no account."), "p")}
     <p class="links"><a href="{JOGO}">{T(L("Jogar", "Play"))}</a><a href="./" aria-current="page">{T(L("Ementa", "Syllabus"))}</a><a href="../aulas/">{T(L("Aulas para ler", "Lessons to read"))}</a><a href="/code-fauna/">{T(L("Todos os jogos da Code Fauna", "All Code Fauna games"))}</a><a href="/code-fauna/privacidade/">{T(L("Privacidade", "Privacy"))}</a><a href="/code-fauna/termos/">{T(L("Termos de uso", "Terms of use"))}</a><a href="https://github.com/YUCAVALCANTE/{S["slug"]}">{T(L("Código no GitHub", "Code on GitHub"))}</a><a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/{S["slug"]}.md">{T(L("Documento de design (GDD)", "Design document (GDD)"))}</a></p>
     <p class="licenca">{T(L("Código sob", "Code under"))} <span class="sem-quebra">AGPL-3.0</span>{T(L(", conteúdo e arte sob", ", content and art under"))} <span class="sem-quebra">CC BY-NC-SA 4.0</span>.</p>
     </div>

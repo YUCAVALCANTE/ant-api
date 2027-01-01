@@ -1,6 +1,7 @@
 // Ant.api: a oficina. A pessoa escreve a função tratar(pedido, ctx) e roda a bateria de pedidos num Worker
 // (js/jogo/oficina-worker.js), com prazo: um laço infinito não trava a página. O código fica guardado neste aparelho.
 import { t, tx, L } from './i18n.js';
+import { trabalhando } from './espera.js';
 import { h } from './ui.js';
 
 let serie = 0;
@@ -77,7 +78,7 @@ export function oficina(ex) {
     if (travado || ocupado) return;
     ocupado = true; botao.disabled = true; status.textContent = L('Rodando os testes…', 'Running the tests…');
     const codigo = editor.value;
-    const r = await rodarNoWorker(codigo, ex.testes);
+    const r = await trabalhando(rodarNoWorker(codigo, ex.testes));
     ocupado = false; botao.disabled = travado;
     rodada = r; codigoRodado = codigo; lista.classList.remove('velho');
     if (r.erro) {

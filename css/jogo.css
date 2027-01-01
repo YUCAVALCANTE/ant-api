@@ -1118,3 +1118,10 @@ h1 code, h2 code { font-size: .78em; font-weight: 600; padding: .02em .3em; vert
 /* a formiga anda na barra: passinhos enquanto o progresso avança */
 .foco-barra.andando i::after { animation: passinhos .24s steps(2, jump-none) 4; }
 @keyframes passinhos { 0% { rotate: -5deg; translate: 0 0; } 100% { rotate: 4deg; translate: 0 -2px; } }
+
+/* a Ada vai de um mundo para o outro no mapa; clicar no bicho faz ele falar */
+.ada-viva { cursor: pointer; }
+.camara { position: relative; } .camara:has(.marco-anda) { z-index: 4; }
+.marco-anda { position: absolute; z-index: 5; pointer-events: none; left: calc(100% - 22px); top: -14px; width: 74px; } .marco-anda img { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) { .marco-anda { left: auto; right: 2px; top: -34px; width: 58px; } }
+.ada-viva.na-cena { pointer-events: auto; }

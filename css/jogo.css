@@ -1125,3 +1125,11 @@ h1 code, h2 code { font-size: .78em; font-weight: 600; padding: .02em .3em; vert
 .marco-anda { position: absolute; z-index: 5; pointer-events: none; left: calc(100% - 22px); top: -14px; width: 74px; } .marco-anda img { display: block; width: 100%; height: auto; }
 @media (max-width: 760px) { .marco-anda { left: auto; right: 2px; top: -34px; width: 58px; } }
 .ada-viva.na-cena { pointer-events: auto; }
+
+/* conquista nova: o selo de argila é apertado na parede: achata, volta e fica; uma vez só */
+.novas li > :first-child { animation: argila-aperta 0.75s cubic-bezier(.4, 0, .3, 1) 0.35s both; }
+.novas li:nth-child(2) > :first-child { animation-delay: 0.8s; }
+.novas li:nth-child(3) > :first-child { animation-delay: 1.25s; }
+@keyframes argila-aperta { 0% { opacity: 0; transform: scale(1.5); } 40% { opacity: 1; transform: scale(1.1, .84); } 60% { transform: scale(1.1, .84); } 80% { transform: scale(.97, 1.04); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .novas li > :first-child { animation: none; } }
+.sem-movimento .novas li > :first-child { animation: none; }

@@ -1,5 +1,6 @@
 // Ant.api: abertura do jogo, rotas e telas do formigueiro (início, mapa das câmaras, mundo, diário, selos).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado
+import { aindaFechada } from './cuidados.js';
 import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo, attrNome } from './i18n.js';
 import { h, s, rico, anunciar, limpar, retrato, cliqueSeparado } from './ui.js';
 import * as E from './estado.js';
@@ -244,7 +245,7 @@ function cavarTuneis() {
 // ---------- um mundo: a câmara aberta em corte, com as missões guardadas como folhas ----------
 function telaMundo(n) {
   const m = C.mundos[n - 1];
-  if (!m || !mundoLiberado(C, m)) { location.hash = '#/'; return; }
+  if (!m || !mundoLiberado(C, m)) { if (m) aindaFechada(); location.replace('#/'); return; }
   const ato = C.atos[m.ato - 1];
   const vivo = adaVivo({ classe: 'no-mundo' });
   const tudo = m.missoes.every(id => situacao(C, id) === 'concluida');

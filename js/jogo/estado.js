@@ -57,7 +57,7 @@ export function carregar() {
 }
 
 function gravar() {
-  try { juntarAparelho(); const x = JSON.stringify(E); localStorage.setItem(CHAVE, x); gravado = x; disponivel = true; } catch { disponivel = false; }
+  try { juntarAparelho(); const x = JSON.stringify(E); localStorage.setItem(CHAVE, x); gravado = x; disponivel = true; } catch { disponivel = false; globalThis.dispatchEvent?.(new Event('sem-guardar')); }
 }
 export function salvar() { gravar(); aoSalvar(); }
 export const armazenamentoOk = () => disponivel;
@@ -72,7 +72,9 @@ export function progresso() {
   return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp, ...(zero ? { zero } : {}) };
 }
 
-const melhor = (a, n) => !a || (a.demo && !n.demo) || (!n.demo && (n.pista || 0) < (a.pista || 0));
+// Entre duas resoluções da mesma etapa fica a melhor: sem o raciocínio pronto, com menos dicas, com menos erros de resposta.
+const custo = e => (e.demo ? 1000 : 0) + (e.pista || 0) * 50 + Math.min(e.erro || 0, 49);
+const melhor = (a, n) => !a || custo(n) < custo(a);
 // Junta o progresso da conta com o deste aparelho sem perder nada dos dois lados.
 function juntar(nuvem) {
   for (const [id, m] of Object.entries(nuvem.missoes || {})) {
@@ -171,11 +173,11 @@ export function registrarAtividade() {
 
 // Registra uma etapa resolvida. A primeira resolução vale; jogar de novo só melhora (tira a marca de exemplo ou usa
 // menos dicas), então o domínio mostrado no mundo é sempre o melhor que a pessoa já alcançou.
-export function registrarEtapa(id, indice, { pista = 0, demo = false, transf = false } = {}) {
+export function registrarEtapa(id, indice, { pista = 0, demo = false, transf = false, erro = 0 } = {}) {
   const m = missao(id);
-  const novoReg = { pista, demo, em: Date.now() };
+  const novoReg = { pista, demo, em: Date.now(), ...(erro ? { erro } : {}) };
   if (transf) m.transf = melhor(m.transf, novoReg) ? novoReg : m.transf;
-  else { const a = m.etapas[indice]; m.etapas[indice] = melhor(a, novoReg) ? novoReg : a; }
+  else if (melhor(m.etapas[indice], novoReg)) m.etapas[indice] = novoReg;
   registrarAtividade();
   salvar();
 }

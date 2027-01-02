@@ -2,7 +2,7 @@
 // (js/jogo/oficina-worker.js), com prazo: um laço infinito não trava a página. O código fica guardado neste aparelho.
 import { t, tx, L } from './i18n.js';
 import { trabalhando } from './espera.js';
-import { h } from './ui.js';
+import { h, cliqueSeparado } from './ui.js';
 
 let serie = 0;
 const PRAZO = 2500;
@@ -67,8 +67,9 @@ export function oficina(ex) {
   const lista = h('ol', { class: 'of-testes', 'aria-label': L('Resultado dos testes', 'Test results') });
   const status = h('p', { class: 'of-status', 'aria-live': 'polite' }, L('Escreva a função e aperte Rodar os testes.', 'Write the function and press Run the tests.'));
   const botao = h('button', { type: 'button', class: 'btn couro of-rodar', onclick: rodar }, L('Rodar os testes', 'Run the tests'));
-  const recomecar = h('button', { type: 'button', class: 'btn fino of-recomecar', onclick: () => {
-    if (travado) return;
+  const separado = cliqueSeparado();
+  const recomecar = h('button', { type: 'button', class: 'btn fino of-recomecar', onclick: e => {
+    if (travado || !separado(e)) return;
     if (!recomecar.dataset.confirma) { recomecar.dataset.confirma = '1'; recomecar.textContent = L('Apagar meu código? Clique de novo', 'Erase my code? Click again'); return; }
     delete recomecar.dataset.confirma; recomecar.textContent = L('Voltar ao código inicial', 'Back to the starting code');
     editor.value = ex.inicial; gravar(chave, null); editor.dispatchEvent(new Event('input')); editor.focus();

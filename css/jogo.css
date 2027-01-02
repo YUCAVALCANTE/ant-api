@@ -729,6 +729,7 @@ dialog .seg button { background: var(--grao), #e2c78f; }
 .cert-emitir > .cert-campo { grid-column: 1; margin-bottom: 0; }
 .cert-emitir > .acoes { grid-column: 2; margin: 0; }
 .cert-emitir > .small, .cert-emitir .cert-campo small { margin: 12px 0 0; color: var(--texto-esc-s); }
+.cert-emitir .erro { color: #ffb99c; }
 .cert-emitir h2 { font-size: 1.15rem; color: var(--clara); margin-bottom: 4px; }
 .cert-emitir .cert-campo label { color: var(--clara); }
 .cert-emitir :focus-visible, .cert-emitir .cert-campo input:focus { outline-color: var(--clara); }
